@@ -4,7 +4,7 @@ import type { EncryptedBiographyData } from "@/lib/profile/profile-module-data";
 import {
   BIO_LINE_MAX,
   BIO_PUBLIC_MAX,
-  sanitizeEncryptedBiography,
+  sanitizeEncryptedBiographyInput,
 } from "@/lib/profile/profile-module-data";
 import {
   defaultEncryptedBiographyData,
@@ -24,7 +24,7 @@ export function EncryptedBiographyEditor({ data, onChange }: EncryptedBiographyE
 
   function update(patch: Partial<EncryptedBiographyData>) {
     onChange(
-      sanitizeEncryptedBiography({
+      sanitizeEncryptedBiographyInput({
         ...current,
         ...patch,
         updatedAt: new Date().toISOString(),
@@ -34,7 +34,7 @@ export function EncryptedBiographyEditor({ data, onChange }: EncryptedBiographyE
 
   function resetStarter() {
     onChange(
-      sanitizeEncryptedBiography({
+      sanitizeEncryptedBiographyInput({
         ...defaultEncryptedBiographyData(),
         updatedAt: new Date().toISOString(),
       }),

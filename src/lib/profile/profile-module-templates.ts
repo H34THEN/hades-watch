@@ -2,6 +2,7 @@ import type {
   EncryptedBiographyData,
   CipherStandingData,
   NetNeighborLinksData,
+  MissionRecordsData,
   RelicModuleData,
 } from "@/lib/profile/profile-module-data";
 
@@ -59,11 +60,24 @@ export function defaultNetNeighborLinksData(): NetNeighborLinksData {
   };
 }
 
+export function defaultMissionRecordsData(): MissionRecordsData {
+  return {
+    title: "MISSION RECORDS",
+    intro:
+      "Field objectives, completed protocols, and mission echoes recorded in the Dead Index.",
+    displayMode: "full",
+    showFactionMarks: true,
+    showRewards: true,
+    showDates: true,
+  };
+}
+
 export function defaultRelicModuleData(): RelicModuleData {
   return {
     encryptedBiography: defaultEncryptedBiographyData(),
     cipherStanding: defaultCipherStandingData(),
     netNeighborLinks: defaultNetNeighborLinksData(),
+    missionRecords: defaultMissionRecordsData(),
   };
 }
 
@@ -83,6 +97,10 @@ export function mergeRelicModuleData(raw: RelicModuleData | undefined): RelicMod
     netNeighborLinks: {
       displayMode: rawLinks?.displayMode ?? defaultLinks.displayMode,
       entries: rawLinks?.entries ?? defaultLinks.entries,
+    },
+    missionRecords: {
+      ...defaults.missionRecords,
+      ...(raw?.missionRecords ?? {}),
     },
   };
 }

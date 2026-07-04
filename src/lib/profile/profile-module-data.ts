@@ -4,6 +4,7 @@ import {
 } from "@/lib/profile/profile-module-templates";
 import type { ProfileWorldData } from "@/lib/queries/profile-world";
 import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
+import { getCompletedMissionRecords } from "@/lib/profile/mission-records";
 
 export type BioClearanceLabel = "public" | "private";
 export type CipherDisplayMode = "compact" | "full" | "badges";
@@ -22,6 +23,17 @@ export interface CipherStandingData {
   motto?: string;
 }
 
+export type MissionDisplayMode = "compact" | "full" | "timeline";
+
+export interface MissionRecordsData {
+  title?: string;
+  intro?: string;
+  displayMode?: MissionDisplayMode;
+  showFactionMarks?: boolean;
+  showRewards?: boolean;
+  showDates?: boolean;
+}
+
 export interface NetNeighborLinkEntry {
   id: string;
   source: "approved";
@@ -37,6 +49,7 @@ export interface RelicModuleData {
   encryptedBiography?: EncryptedBiographyData;
   cipherStanding?: CipherStandingData;
   netNeighborLinks?: NetNeighborLinksData;
+  missionRecords?: MissionRecordsData;
 }
 
 export type ModuleContentStatus =
@@ -49,15 +62,20 @@ export const BIO_PUBLIC_MAX = 1500;
 export const BIO_LINE_MAX = 200;
 export const CIPHER_MOTTO_MAX = 200;
 export const MODULE_TITLE_MAX = 80;
+export const MISSION_INTRO_MAX = 300;
 
 const UNSAFE_URL_PREFIXES = ["javascript:", "data:", "file:", "vbscript:"];
 
-export function sanitizePlainText(raw: string, maxLen: number): string {
+export function sanitizePlainTextInput(raw: string, maxLen: number): string {
   return raw
     .replace(/<[^>]*>/g, "")
     .replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, "")
-    .trim()
     .slice(0, maxLen);
+}
+
+/** Trim edges — use on save/publish, not on live keystrokes (trim strips trailing spaces). */
+export function sanitizePlainText(raw: string, maxLen: number): string {
+  return sanitizePlainTextInput(raw, maxLen).trim();
 }
 
 export function isSafeHttpUrl(url: string): boolean {
@@ -81,7 +99,20 @@ export function parseRelicModuleData(raw: unknown): RelicModuleData {
     netNeighborLinks: data.netNeighborLinks
       ? sanitizeNetNeighborLinks(data.netNeighborLinks)
       : undefined,
+    missionRecords: data.missionRecords
+      ? sanitizeMissionRecords(data.missionRecords)
+      : undefined,
   });
+}
+
+export function sanitizeEncryptedBiographyInput(raw: EncryptedBiographyData): EncryptedBiographyData {
+  return {
+    title: sanitizePlainTextInput(raw.title ?? "", MODULE_TITLE_MAX) || undefined,
+    publicBio: sanitizePlainTextInput(raw.publicBio ?? "", BIO_PUBLIC_MAX),
+    encryptedLine: sanitizePlainTextInput(raw.encryptedLine ?? "", BIO_LINE_MAX),
+    clearanceLabel: raw.clearanceLabel === "private" ? "private" : "public",
+    updatedAt: raw.updatedAt,
+  };
 }
 
 export function sanitizeEncryptedBiography(raw: EncryptedBiographyData): EncryptedBiographyData {
@@ -94,6 +125,16 @@ export function sanitizeEncryptedBiography(raw: EncryptedBiographyData): Encrypt
   };
 }
 
+export function sanitizeCipherStandingInput(raw: CipherStandingData): CipherStandingData {
+  const mode = raw.displayMode;
+  const displayMode: CipherDisplayMode =
+    mode === "compact" || mode === "badges" ? mode : "full";
+  return {
+    displayMode,
+    motto: sanitizePlainTextInput(raw.motto ?? "", CIPHER_MOTTO_MAX),
+  };
+}
+
 export function sanitizeCipherStanding(raw: CipherStandingData): CipherStandingData {
   const mode = raw.displayMode;
   const displayMode: CipherDisplayMode =
@@ -101,6 +142,28 @@ export function sanitizeCipherStanding(raw: CipherStandingData): CipherStandingD
   return {
     displayMode,
     motto: sanitizePlainText(raw.motto ?? "", CIPHER_MOTTO_MAX),
+  };
+}
+
+export function sanitizeMissionRecordsInput(raw: MissionRecordsData): MissionRecordsData {
+  return sanitizeMissionRecords(raw, false);
+}
+
+export function sanitizeMissionRecords(
+  raw: MissionRecordsData,
+  trim = true,
+): MissionRecordsData {
+  const sanitize = trim ? sanitizePlainText : sanitizePlainTextInput;
+  const mode = raw.displayMode;
+  const displayMode: MissionDisplayMode =
+    mode === "compact" || mode === "timeline" ? mode : "full";
+  return {
+    title: sanitize(raw.title ?? "", MODULE_TITLE_MAX) || undefined,
+    intro: sanitize(raw.intro ?? "", MISSION_INTRO_MAX),
+    displayMode,
+    showFactionMarks: raw.showFactionMarks !== false,
+    showRewards: raw.showRewards !== false,
+    showDates: raw.showDates !== false,
   };
 }
 
@@ -155,8 +218,12 @@ export function hasCustomNetNeighborLinks(
   return false;
 }
 
+export function hasCustomMissionRecords(data: MissionRecordsData | undefined): boolean {
+  return !!data?.intro?.trim();
+}
+
 export function getModuleContentStatus(
-  moduleType: "bio" | "ciphers" | "links",
+  moduleType: "bio" | "ciphers" | "links" | "missions",
   visible: boolean,
   moduleData: RelicModuleData | undefined,
   world?: ProfileWorldData,
@@ -177,6 +244,14 @@ export function getModuleContentStatus(
       return hasCustomNetNeighborLinks(moduleData?.netNeighborLinks, world)
         ? "visible-custom"
         : "visible-starter";
+    case "missions": {
+      const completed = world
+        ? getCompletedMissionRecords(world.dossier).length > 0
+        : false;
+      return completed || hasCustomMissionRecords(moduleData?.missionRecords)
+        ? "visible-custom"
+        : "visible-starter";
+    }
     default:
       return "visible-starter";
   }

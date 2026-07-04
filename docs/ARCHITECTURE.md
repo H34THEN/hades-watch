@@ -201,4 +201,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). Live at `https://hadeswatch.com`.
 
 ## Profile World / Relic Zone modules
 
-Relic builds store module visibility + content in JSON (`RelicBuild.moduleConfig` wrapper). Render: `ProfileWorldView` + `src/components/profile/modules/*`. Docs: [PROFILE_WORLD_MODULES.md](PROFILE_WORLD_MODULES.md).
+Relic builds store module visibility + content in JSON (`RelicBuild.moduleConfig` wrapper). Render: `ProfileWorldView` + `src/components/profile/modules/*`. Docs: [PROFILE_WORLD_MODULES.md](PROFILE_WORLD_MODULES.md), [MISSION_RECORDS_MODULE.md](MISSION_RECORDS_MODULE.md). Text inputs use non-trimming sanitization during edit; `isEditableTarget` guards global keyboard handlers.

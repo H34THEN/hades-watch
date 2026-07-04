@@ -9,8 +9,9 @@ Relic Zone modules are visibility toggles plus optional **module content** store
 | `bio` | Encrypted Biography | `encryptedBiography` |
 | `ciphers` | Cipher Standing | `cipherStanding` |
 | `links` | Net Neighbor Links | `netNeighborLinks` |
+| `missions` | Mission Records | `missionRecords` |
 
-Other modules (`character_card`, `badges`, `faction`, `missions`, etc.) use dossier / customization data only.
+Other modules (`character_card`, `badges`, `faction`, etc.) use dossier / customization data only. See [MISSION_RECORDS_MODULE.md](./MISSION_RECORDS_MODULE.md) for layout under Mirror Chamber.
 
 ## Config shape
 
@@ -38,6 +39,14 @@ Published and draft builds store module visibility in `modules[]` and content in
     "netNeighborLinks": {
       "displayMode": "button-wall",
       "entries": [{ "id": "nn-1", "source": "approved", "neighborId": "..." }]
+    },
+    "missionRecords": {
+      "title": "MISSION RECORDS",
+      "intro": "Field objectives, completed protocols...",
+      "displayMode": "full",
+      "showFactionMarks": true,
+      "showRewards": true,
+      "showDates": true
     }
   }
 }
@@ -61,14 +70,21 @@ Enabled modules **never render blank**. If no custom content exists, a starter t
 - **Encrypted Biography** — redacted dossier frame + starter public copy
 - **Cipher Standing** — honest zero-state with relay status, rank, solved count (from dossier)
 - **Net Neighbor Links** — empty shelf copy + CTA to `/net-neighbors`
+- **Mission Records** — preview template rows under Mirror Chamber when no completions exist
 
 Editor-only hint (`MODULE AWAITING SIGNAL`) appears in preview/edit, not on public pages.
+
+## Text input / keyboard safety
+
+Biography and motto fields use `sanitizePlainTextInput` during live editing (no `.trim()` on keystrokes — trim only on save/publish via `sanitizePlainText`).
+
+Global nav keyboard handlers use `isEditableTarget()` (`src/lib/keyboard/is-editable-target.ts`) so Escape/Space handlers skip focused inputs, textareas, and selects.
 
 ## Edit flow
 
 1. Open `/profile/relic-zone`
 2. Toggle module visibility — preview updates immediately
-3. Click **Edit** on Encrypted Biography, Cipher Standing, or Net Neighbor Links
+3. Click **Edit** on Encrypted Biography, Cipher Standing, Net Neighbor Links, or Mission Records
 4. **Save Draft** or **Publish Profile**
 
 Disabled modules hide from preview; saved content is retained.

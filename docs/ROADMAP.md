@@ -110,7 +110,7 @@
 - **Canonical seed** — `npm run db:seed` / `db:release` via `prisma/scripts/seed-all.ts`
 - Models: `UserAvatar` (pose, customPartIds), `AvatarUserPart`, `UserProfileAsset`, `UserProfileCustomization`
 - See `docs/PROFILE_WORLDS.md`, `docs/PROFILE_WORLD.md`, `docs/AVATAR_BUILDER.md`
-- **Relic Zone modules** — Encrypted Biography, Cipher Standing, Net Neighbor Links with starter templates + edit flow — [PROFILE_WORLD_MODULES.md](PROFILE_WORLD_MODULES.md), [RELIC_ZONE.md](RELIC_ZONE.md)
+- **Mission Records** — completed participations + badges under Mirror Chamber — [MISSION_RECORDS_MODULE.md](./MISSION_RECORDS_MODULE.md)
 
 ## Phase 11 — Old-Web Social Features
 

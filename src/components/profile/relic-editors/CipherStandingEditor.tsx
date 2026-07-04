@@ -3,7 +3,7 @@
 import type { CipherStandingData } from "@/lib/profile/profile-module-data";
 import {
   CIPHER_MOTTO_MAX,
-  sanitizeCipherStanding,
+  sanitizeCipherStandingInput,
 } from "@/lib/profile/profile-module-data";
 import { defaultCipherStandingData } from "@/lib/profile/profile-module-templates";
 import styles from "@/components/profile/profile-pages.module.css";
@@ -17,7 +17,7 @@ export function CipherStandingEditor({ data, onChange }: CipherStandingEditorPro
   const current = { ...defaultCipherStandingData(), ...data };
 
   function update(patch: Partial<CipherStandingData>) {
-    onChange(sanitizeCipherStanding({ ...current, ...patch }));
+    onChange(sanitizeCipherStandingInput({ ...current, ...patch }));
   }
 
   return (

@@ -14,6 +14,7 @@ import {
   type NavContext,
 } from "@/lib/navigation/config";
 import { getHighestRole } from "@/lib/auth/roles";
+import { isEditableTarget } from "@/lib/keyboard/is-editable-target";
 import { cn } from "@/lib/utils";
 
 interface MobileNavDrawerProps {
@@ -44,6 +45,7 @@ export function MobileNavDrawer({
   useEffect(() => {
     if (!open) return;
     function handleKey(e: KeyboardEvent) {
+      if (isEditableTarget(e.target)) return;
       if (e.key === "Escape") onClose();
     }
     document.addEventListener("keydown", handleKey);

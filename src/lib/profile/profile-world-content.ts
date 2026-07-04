@@ -23,7 +23,7 @@ export function hasVisibleProfileWorldContent(
   if (moduleVisible(hidden, "badges") && (world.dossier.badges.length > 0 || world.dossier.dbBadges.length > 0)) {
     return true;
   }
-  if (moduleVisible(hidden, "missions") && world.dossier.missionBadges.length > 0) return true;
+  if (moduleVisible(hidden, "missions")) return true;
   if (moduleVisible(hidden, "ciphers")) return true;
   if (moduleVisible(hidden, "links")) return true;
   if (moduleVisible(hidden, "spotify") && world.spotifyEmbedUrl) return true;

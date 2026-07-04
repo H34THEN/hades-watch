@@ -1,0 +1,244 @@
+.missionRecordsHud {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.missionRecordsFrame {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  clip-path: polygon(
+    0 12px,
+    12px 0,
+    calc(100% - 48px) 0,
+    100% 48px,
+    100% calc(100% - 20px),
+    calc(100% - 20px) 100%,
+    20px 100%,
+    0 calc(100% - 20px)
+  );
+  background: linear-gradient(
+    145deg,
+    rgba(12, 8, 10, 0.72) 0%,
+    rgba(8, 10, 12, 0.78) 55%,
+    rgba(20, 4, 8, 0.7) 100%
+  );
+  border: 1px solid rgba(177, 18, 58, 0.45);
+  box-shadow:
+    0 0 40px rgba(177, 18, 58, 0.12),
+    inset 0 0 24px rgba(0, 0, 0, 0.18);
+}
+
+.missionRecordsTopPlate {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 16px 100%);
+  background: linear-gradient(90deg, rgba(177, 18, 58, 0.35), rgba(20, 4, 8, 0.85));
+  padding: 6px 20px 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 220, 220, 0.9);
+  pointer-events: none;
+}
+
+.missionRecordsCornerTL,
+.missionRecordsCornerBR {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(177, 18, 58, 0.8);
+  border-style: solid;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.missionRecordsCornerTL {
+  top: 10px;
+  left: 10px;
+  border-width: 2px 0 0 2px;
+}
+
+.missionRecordsCornerBR {
+  bottom: 10px;
+  right: 10px;
+  border-width: 0 2px 2px 0;
+}
+
+.missionRecordsBody {
+  padding: 2.5rem 1.25rem 1.25rem;
+  min-height: 280px;
+}
+
+.missionRecordsIntro {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+  margin-bottom: 0.85rem;
+}
+
+.missionStarterHeadline {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #eab308;
+  margin-bottom: 0.5rem;
+}
+
+.missionStarterBody {
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--foreground);
+  margin-bottom: 0.75rem;
+}
+
+.missionTemplateNote {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 0.75rem;
+}
+
+.missionListFull,
+.missionListCompact,
+.missionListTimeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.missionListTimeline {
+  border-left: 2px solid rgba(177, 18, 58, 0.35);
+  padding-left: 0.75rem;
+}
+
+.missionRowTemplate,
+.missionRowReal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px dashed rgba(177, 18, 58, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.missionRowReal {
+  border-style: solid;
+  border-color: rgba(177, 18, 58, 0.35);
+}
+
+.missionRowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.missionRowTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.missionRowReal .missionRowTitle:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.missionRowMeta {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  color: var(--muted-foreground);
+}
+
+.missionTemplateBadge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid rgba(234, 179, 8, 0.45);
+  color: #eab308;
+}
+
+.missionRowAside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.missionFactionMark {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  color: var(--primary);
+}
+
+.missionDate {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  color: var(--muted-foreground);
+}
+
+.missionStatusReal {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #22c55e;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  padding: 0.1rem 0.35rem;
+}
+
+.missionRewardsSection {
+  margin-top: 0.75rem;
+  border-top: 1px solid rgba(177, 18, 58, 0.2);
+  padding-top: 0.75rem;
+}
+
+.missionFactionFooter {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  color: var(--muted-foreground);
+  margin-top: 0.5rem;
+}
+
+.missionCtaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.missionCtaLink,
+.missionEditCta {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  color: var(--primary);
+}
+
+.missionEditCta {
+  display: inline-block;
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 900px) {
+  .missionRecordsFrame {
+    min-height: 280px;
+  }
+}

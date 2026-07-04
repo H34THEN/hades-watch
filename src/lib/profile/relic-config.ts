@@ -1,7 +1,6 @@
 import type { RelicLayoutKey } from "@/lib/profile/relic-frames";
 import {
   defaultRelicModuleData,
-  mergeRelicModuleData,
 } from "@/lib/profile/profile-module-templates";
 import {
   parseRelicModuleData,

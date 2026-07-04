@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import type { RoleName, UserAccountStatus } from "@/generated/prisma/client";
+import { isEditableTarget } from "@/lib/keyboard/is-editable-target";
 import { GlitchText } from "@/components/terminal/GlitchText";
 import { NavGroup } from "@/components/navigation/NavGroup";
 import { useBodyScrollLock } from "@/components/navigation/useBodyScrollLock";
@@ -36,6 +37,7 @@ export function SidebarNav({ open, onClose, roles, accountStatus }: SidebarNavPr
   useEffect(() => {
     if (!open) return;
     function handleKey(e: KeyboardEvent) {
+      if (isEditableTarget(e.target)) return;
       if (e.key === "Escape") onClose();
     }
     document.addEventListener("keydown", handleKey);

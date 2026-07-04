@@ -6,9 +6,9 @@ import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
 import type { RelicModuleData } from "@/lib/profile/profile-module-data";
 import { SandboxedProfileFrame } from "@/components/profile/SandboxedProfileFrame";
 import { DossierBadgeList } from "@/components/profile/DossierBadgeList";
-import { ProfileMissionBadgeGrid } from "@/components/profile/ProfileMissionBadgeGrid";
 import { EncryptedBiographyPanel } from "@/components/profile/modules/EncryptedBiographyPanel";
 import { CipherStandingPanel } from "@/components/profile/modules/CipherStandingPanel";
+import { MissionRecordsPanel } from "@/components/profile/modules/MissionRecordsPanel";
 import { NetNeighborLinksPanel } from "@/components/profile/modules/NetNeighborLinksPanel";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
 import Link from "next/link";
@@ -33,6 +33,12 @@ function isHidden(hidden: Set<string> | undefined, key: string) {
 
 function showCharacterHeader(hiddenModules: Set<string> | undefined) {
   return !isHidden(hiddenModules, "character_card");
+}
+
+function showMirrorColumn(hiddenModules: Set<string> | undefined) {
+  return (
+    !isHidden(hiddenModules, "character_card") || !isHidden(hiddenModules, "missions")
+  );
 }
 
 export function ProfileWorldView({
@@ -245,11 +251,6 @@ export function ProfileWorldView({
                 ) : null}
               </div>
 
-              {!isHidden(hiddenModules, "missions") && dossier.missionBadges.length > 0 && (
-                <TerminalPanel title={moduleTitles?.missions ?? "mission.records"}>
-                  <ProfileMissionBadgeGrid badges={dossier.missionBadges} />
-                </TerminalPanel>
-              )}
               {!isHidden(hiddenModules, "ciphers") ? (
                 <CipherStandingPanel
                   world={world}
@@ -308,38 +309,49 @@ export function ProfileWorldView({
             </div>
 
             <aside
-              className={`order-1 lg:sticky lg:top-6 lg:order-2 lg:self-start ${
-                isHidden(hiddenModules, "character_card") ? "hidden lg:hidden" : ""
+              className={`order-1 space-y-6 lg:sticky lg:top-6 lg:order-2 lg:self-start ${
+                showMirrorColumn(hiddenModules) ? "" : "hidden lg:hidden"
               }`}
             >
-              {world.avatar ? (
-                <AvatarHudFrame
-                  layers={world.avatar.layers}
-                  skinColor={world.avatar.skinColorHex}
-                  hairColor={world.avatar.hairColorHex}
-                  poseSlug={world.avatar.poseSlug}
-                  status={{
-                    speciesName: world.avatar.speciesName,
-                    poseSlug: world.avatar.poseSlug,
-                    factionName,
-                    hasBackground: world.avatar.hasCustomBackground,
-                    loadStatus: world.avatar.layers.length > 0 ? "stable" : "empty",
-                  }}
+              {!isHidden(hiddenModules, "character_card") ? (
+                <>
+                  {world.avatar ? (
+                    <AvatarHudFrame
+                      layers={world.avatar.layers}
+                      skinColor={world.avatar.skinColorHex}
+                      hairColor={world.avatar.hairColorHex}
+                      poseSlug={world.avatar.poseSlug}
+                      status={{
+                        speciesName: world.avatar.speciesName,
+                        poseSlug: world.avatar.poseSlug,
+                        factionName,
+                        hasBackground: world.avatar.hasCustomBackground,
+                        loadStatus: world.avatar.layers.length > 0 ? "stable" : "empty",
+                      }}
+                    />
+                  ) : (
+                    <AvatarHudFrame layers={[]} status={{ loadStatus: "empty" }} />
+                  )}
+                  {showEditLinks && !world.avatar ? (
+                    <p className="mt-4 text-center font-mono text-[10px] text-muted-foreground">
+                      <Link href="/profile/avatar" className="text-primary hover:underline">
+                        Open Avatar Builder
+                      </Link>{" "}
+                      to assemble your mirror chamber body.
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+
+              {!isHidden(hiddenModules, "missions") ? (
+                <MissionRecordsPanel
+                  world={world}
+                  data={moduleData?.missionRecords}
+                  title={moduleTitles?.missions}
+                  isPublicView={isPublicView || world.isPublicView}
+                  showEditLink={showEditLinks}
                 />
-              ) : (
-                <AvatarHudFrame
-                  layers={[]}
-                  status={{ loadStatus: "empty" }}
-                />
-              )}
-              {showEditLinks && !world.avatar && (
-                <p className="mt-4 text-center font-mono text-[10px] text-muted-foreground">
-                  <Link href="/profile/avatar" className="text-primary hover:underline">
-                    Open Avatar Builder
-                  </Link>{" "}
-                  to assemble your mirror chamber body.
-                </p>
-              )}
+              ) : null}
             </aside>
           </div>
         </div>

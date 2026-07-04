@@ -8,6 +8,7 @@ import {
   defaultEncryptedBiographyData,
   defaultCipherStandingData,
   defaultNetNeighborLinksData,
+  defaultMissionRecordsData,
 } from "@/lib/profile/profile-module-templates";
 import {
   getModuleContentStatus,
@@ -17,6 +18,7 @@ import {
 import { EncryptedBiographyEditor } from "@/components/profile/relic-editors/EncryptedBiographyEditor";
 import { CipherStandingEditor } from "@/components/profile/relic-editors/CipherStandingEditor";
 import { NetNeighborLinksEditor } from "@/components/profile/relic-editors/NetNeighborLinksEditor";
+import { MissionRecordsEditor } from "@/components/profile/relic-editors/MissionRecordsEditor";
 import styles from "@/components/profile/profile-pages.module.css";
 
 const MODULE_LABELS: Record<string, string> = {
@@ -35,9 +37,10 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   bio: "Semi-encrypted public biography panel for your Profile World.",
   ciphers: "Cipher progress, Oracular Relay standing, and puzzle identity.",
   links: "Approved old-web buttons and safe community links.",
+  missions: "Completed field objectives under the Mirror Chamber — same column footprint.",
 };
 
-const EDITABLE_MODULES = new Set(["bio", "ciphers", "links"]);
+const EDITABLE_MODULES = new Set(["bio", "ciphers", "links", "missions"]);
 
 const STATUS_LABELS: Record<ModuleContentStatus, string> = {
   hidden: "hidden",
@@ -92,6 +95,8 @@ export function RelicModuleManager({
       moduleData.cipherStanding = defaultCipherStandingData();
     } else if (type === "links") {
       moduleData.netNeighborLinks = defaultNetNeighborLinksData();
+    } else if (type === "missions") {
+      moduleData.missionRecords = defaultMissionRecordsData();
     }
     updateModuleData(moduleData);
   }
@@ -103,7 +108,7 @@ export function RelicModuleManager({
       {sorted.map((mod) => {
         const status = EDITABLE_MODULES.has(mod.type)
           ? getModuleContentStatus(
-              mod.type as "bio" | "ciphers" | "links",
+              mod.type as "bio" | "ciphers" | "links" | "missions",
               mod.visible,
               config.moduleData,
               world,
@@ -191,6 +196,14 @@ export function RelicModuleManager({
                 approvedNeighbors={approvedNeighbors}
                 onChange={(netNeighborLinks) =>
                   updateModuleData({ ...config.moduleData, netNeighborLinks })
+                }
+              />
+            ) : null}
+            {expanded === mod.type && mod.type === "missions" ? (
+              <MissionRecordsEditor
+                data={config.moduleData?.missionRecords}
+                onChange={(missionRecords) =>
+                  updateModuleData({ ...config.moduleData, missionRecords })
                 }
               />
             ) : null}

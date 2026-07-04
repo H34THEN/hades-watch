@@ -8,6 +8,7 @@ import {
   type NavContext,
 } from "@/lib/navigation/config";
 import { NavLink } from "@/components/navigation/NavLink";
+import { isEditableTarget } from "@/lib/keyboard/is-editable-target";
 import { cn } from "@/lib/utils";
 
 interface NavDropdownProps {
@@ -32,6 +33,7 @@ export function NavDropdown({ group, ctx, pathname }: NavDropdownProps) {
       }
     }
     function handleKey(e: KeyboardEvent) {
+      if (isEditableTarget(e.target)) return;
       if (e.key === "Escape") setOpen(false);
     }
     document.addEventListener("mousedown", handleClick);
