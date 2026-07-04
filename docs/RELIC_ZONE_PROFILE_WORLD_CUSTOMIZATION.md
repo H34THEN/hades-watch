@@ -51,3 +51,8 @@ Allowed: background/panel/text/accent colors, approved fonts, border style, glow
 - Moderator reset UI (documented; use admin patterns)
 - Module drag-and-drop reorder
 - Safe uploaded background images in editor
+- Manual Net Neighbor URL entry in Relic Zone (approved picker only for MVP)
+
+## Module content
+
+See `docs/PROFILE_WORLD_MODULES.md` for Encrypted Biography, Cipher Standing, and Net Neighbor Links data shapes, starter templates, and safety rules.

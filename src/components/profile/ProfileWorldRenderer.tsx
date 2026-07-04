@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { ProfileWorldData } from "@/lib/queries/profile-world";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
 import type { RelicBuildConfig } from "@/lib/profile/relic-config";
 import { relicThemeToCssVars } from "@/lib/profile/relic-config";
 import { ProfileWorldView } from "@/components/profile/ProfileWorldView";
@@ -14,6 +15,7 @@ import styles from "@/components/profile/profile-pages.module.css";
 interface ProfileWorldRendererProps {
   world: ProfileWorldData;
   relicConfig?: RelicBuildConfig | null;
+  resolvedNetNeighbors?: NetNeighborPublicCard[];
   showEditLinks?: boolean;
   isPreview?: boolean;
   isPublicView?: boolean;
@@ -24,6 +26,7 @@ interface ProfileWorldRendererProps {
 export function ProfileWorldRenderer({
   world,
   relicConfig,
+  resolvedNetNeighbors = [],
   showEditLinks = false,
   isPreview = false,
   isPublicView = false,
@@ -81,8 +84,11 @@ export function ProfileWorldRenderer({
               )
             : undefined
         }
+        moduleData={config?.moduleData}
+        resolvedNetNeighbors={resolvedNetNeighbors}
         relicAccent={config?.theme.accent}
         compact={isPreview || embedded}
+        isPublicView={isPublicView}
       />
     </div>
   );

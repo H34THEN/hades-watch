@@ -3,8 +3,12 @@ import { prisma } from "@/lib/prisma";
 import {
   createDefaultRelicBuild,
   parseRelicBuildConfig,
+  parseRelicBuildFromParts,
+  serializeModuleConfig,
   type RelicBuildConfig,
 } from "@/lib/profile/relic-config";
+import { getApprovedNetNeighborsByIds } from "@/lib/queries/net-neighbors";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
 
 export interface RelicZoneEditorData {
   activeConfig: RelicBuildConfig;
@@ -31,25 +35,25 @@ export async function getRelicZoneForUser(userId: string): Promise<RelicZoneEdit
   ]);
 
   const activeFromBuild = profileWorld?.activeRelicBuild
-    ? parseRelicBuildConfig({
+    ? parseRelicBuildFromParts({
         layout: profileWorld.activeRelicBuild.layoutKey,
         theme: profileWorld.activeRelicBuild.themeConfig,
-        modules: profileWorld.activeRelicBuild.moduleConfig,
+        moduleStore: profileWorld.activeRelicBuild.moduleConfig,
       })
     : null;
 
   const activeFromCustomization =
     customization?.relicThemeConfig || customization?.relicModuleConfig
-      ? parseRelicBuildConfig({
+      ? parseRelicBuildFromParts({
           layout: customization.activeLayout ?? "standard_dossier",
           theme: customization.relicThemeConfig,
-          modules: customization.relicModuleConfig,
+          moduleStore: customization.relicModuleConfig,
         })
       : profileWorld?.globalThemeConfig || profileWorld?.moduleConfig
-        ? parseRelicBuildConfig({
+        ? parseRelicBuildFromParts({
             layout: profileWorld.activeLayout,
             theme: profileWorld.globalThemeConfig,
-            modules: profileWorld.moduleConfig,
+            moduleStore: profileWorld.moduleConfig,
           })
         : null;
 
@@ -70,6 +74,14 @@ export async function getRelicZoneForUser(userId: string): Promise<RelicZoneEdit
 export async function getActiveRelicConfigForUser(userId: string): Promise<RelicBuildConfig> {
   const data = await getRelicZoneForUser(userId);
   return data.activeConfig;
+}
+
+export async function resolveNetNeighborsForConfig(
+  config: RelicBuildConfig,
+): Promise<NetNeighborPublicCard[]> {
+  const ids =
+    config.moduleData?.netNeighborLinks?.entries?.map((entry) => entry.neighborId) ?? [];
+  return getApprovedNetNeighborsByIds(ids);
 }
 
 export async function saveRelicDraft(
@@ -104,7 +116,7 @@ export async function publishRelicBuild(
       name: buildName,
       layoutKey: config.layout,
       themeConfig: config.theme as unknown as Prisma.InputJsonValue,
-      moduleConfig: config.modules as unknown as Prisma.InputJsonValue,
+      moduleConfig: serializeModuleConfig(config) as unknown as Prisma.InputJsonValue,
       isActive: true,
       isDraft: false,
       updatedAt: new Date(),
@@ -121,7 +133,7 @@ export async function publishRelicBuild(
     data: {
       activeLayout: config.layout,
       globalThemeConfig: config.theme as unknown as Prisma.InputJsonValue,
-      moduleConfig: config.modules as unknown as Prisma.InputJsonValue,
+      moduleConfig: serializeModuleConfig(config) as unknown as Prisma.InputJsonValue,
       activeRelicBuildId: build.id,
       updatedAt: new Date(),
     },
@@ -133,13 +145,13 @@ export async function publishRelicBuild(
       userId,
       activeLayout: config.layout,
       relicThemeConfig: config.theme as unknown as Prisma.InputJsonValue,
-      relicModuleConfig: config.modules as unknown as Prisma.InputJsonValue,
+      relicModuleConfig: serializeModuleConfig(config) as unknown as Prisma.InputJsonValue,
       relicDraftConfig: Prisma.JsonNull,
     },
     update: {
       activeLayout: config.layout,
       relicThemeConfig: config.theme as unknown as Prisma.InputJsonValue,
-      relicModuleConfig: config.modules as unknown as Prisma.InputJsonValue,
+      relicModuleConfig: serializeModuleConfig(config) as unknown as Prisma.InputJsonValue,
       relicDraftConfig: Prisma.JsonNull,
     },
   });
@@ -159,7 +171,7 @@ export async function resetRelicToDefault(userId: string): Promise<void> {
       data: {
         activeLayout: defaultConfig.layout,
         globalThemeConfig: defaultConfig.theme as unknown as Prisma.InputJsonValue,
-        moduleConfig: defaultConfig.modules as unknown as Prisma.InputJsonValue,
+        moduleConfig: serializeModuleConfig(defaultConfig) as unknown as Prisma.InputJsonValue,
         activeRelicBuildId: null,
         updatedAt: new Date(),
       },
@@ -172,13 +184,13 @@ export async function resetRelicToDefault(userId: string): Promise<void> {
       userId,
       activeLayout: defaultConfig.layout,
       relicThemeConfig: defaultConfig.theme as unknown as Prisma.InputJsonValue,
-      relicModuleConfig: defaultConfig.modules as unknown as Prisma.InputJsonValue,
+      relicModuleConfig: serializeModuleConfig(defaultConfig) as unknown as Prisma.InputJsonValue,
       relicDraftConfig: Prisma.JsonNull,
     },
     update: {
       activeLayout: defaultConfig.layout,
       relicThemeConfig: defaultConfig.theme as unknown as Prisma.InputJsonValue,
-      relicModuleConfig: defaultConfig.modules as unknown as Prisma.InputJsonValue,
+      relicModuleConfig: serializeModuleConfig(defaultConfig) as unknown as Prisma.InputJsonValue,
       relicDraftConfig: Prisma.JsonNull,
     },
   });

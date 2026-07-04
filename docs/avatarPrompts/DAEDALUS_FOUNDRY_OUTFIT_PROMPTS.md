@@ -6,6 +6,8 @@ This Markdown file contains the full modular avatar outfit prompt spread for **T
 
 This set is designed for use with **Hades Watch Avatar Forge** and the approved Hades Watch masculine and feminine base bodies.
 
+These are fictional avatar customization assets only. They are not real-world uniforms, tactical equipment, unsafe tools, engineering instructions, or operational gear.
+
 The spread includes:
 
 1. Masculine top
@@ -14,9 +16,9 @@ The spread includes:
 4. Feminine pants
 5. Masculine jacket
 6. Feminine jacket
-7. Labyrinth tool belt
+7. Labyrinth maker belt
 8. Schematic wrist slate
-9. Repair tag bandolier
+9. Repair tag crossbody strap
 
 These prompts are built for modular avatar-builder layers.
 
@@ -25,14 +27,14 @@ These prompts are built for modular avatar-builder layers.
 The Daedalus Foundry set should feel:
 
 - repair culture
-- maker infrastructure
-- hardware hacker utility
-- toolsmith fieldwear
-- workshop practical
-- liberatory engineering
-- anti-surveillance craft
-- build the exit, hide the door
-- non-weaponized
+- maker fashion
+- workshop-inspired avatar clothing
+- hardware tinkerer style
+- practical craftwear
+- liberatory infrastructure as visual myth
+- schematic streetwear
+- build-the-door energy
+- clever, wearable, and non-threatening
 
 Use:
 
@@ -49,336 +51,380 @@ Use:
 
 Do not use:
 
-- weaponsmith aesthetics
-- combat armor
+- official uniform styling
+- hard-shell costume armor
 - mecha armor
-- military or police styling
+- real-world organization symbols
 - unsafe tool imagery
+- weapon-like silhouettes
 - corporate industrial logos
 - giant flashy neon
 - straight-on accessories
 
 ---
+
 ## Prompt 1: Daedalus Foundry Masculine Top
 
 ```txt
-Create a modular upper-body clothing layer for the Hades Watch avatar builder, designed specifically to fit the approved masculine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved masculine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved masculine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved masculine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved masculine base body image as the exact placement reference. First fit the top directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent top layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved masculine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward shoulder, visible torso side, forward hip, forward leg, back leg, arm angle, hand position, seam perspective, canvas placement, and scale. Do not generate a standalone garment. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, torso angle, shoulder line, arm placement, hand placement, body scale, canvas margins, and facing direction.
 
-Generate only the upper-body clothing layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+Generate only the top layer. Do not include the body, skin, face, hair, hands, pants, jacket, shoes, props, or background.
 
 Design:
-Create a masculine-cut Daedalus Foundry maker top that feels like practical workshop fieldwear for an engineer, toolsmith, repair worker, or hardware hacker. It should look sturdy, clever, and functional without becoming armor or corporate workwear. Use workshop black, gunmetal, warm gray, bone-white schematic stitch marks, blueprint-blue seam details, forge-amber worklight accents, brushed silver fasteners, and restrained brass or bronze hardware.
+Create a masculine-cut Daedalus Foundry makerwear top for a fictional game character. It should feel like practical workshop-inspired streetwear for a builder, repair artist, schematic reader, or underworld craftsperson. It should look sturdy, clever, and functional without becoming official, armored, or corporate. Use workshop black, gunmetal, warm gray, bone-white schematic stitch marks, blueprint-blue seam details, forge-amber worklight accents, brushed silver fasteners, and restrained brass or bronze hardware.
 
 Add Daedalus Foundry design language:
-- reinforced work seams
+- durable workwear seams
 - schematic-line stitching
-- subtle labyrinth engineering marks
-- compact utility panels
+- subtle labyrinth craft marks
+- compact utility-style paneling
 - practical raised collar or crew neck
 - fitted but not tight sleeves
 - small repair-tag tabs
-- non-weaponized maker identity
-- no combat armor
-- no corporate branding
+- maker identity through fabric, stitching, and hardware
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the upper-body clothing specifically compatible with the approved masculine base body’s neck, shoulders, chest, torso, waist, and upper arms. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the top specifically compatible with the approved masculine base body’s neck, shoulders, chest, torso, waist, and upper arms. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective. Keep it as fictional avatar makerwear, not a uniform or hard-shell costume piece.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the top layer, positioned exactly where it would sit on the approved masculine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, hard-shell costume piece, official uniform styling, bulky sci-fi armor, corporate branding, unsafe tool imagery, real logo, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
+
+---
+
 ## Prompt 2: Daedalus Foundry Feminine Top
 
 ```txt
-Create a modular upper-body clothing layer for the Hades Watch avatar builder, designed specifically to fit the approved feminine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved feminine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved feminine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved feminine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved feminine base body image as the exact placement reference. First fit the top directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent top layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved feminine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward shoulder, visible torso side, forward hip, forward leg, back leg, arm angle, hand position, seam perspective, canvas placement, and scale. Do not generate a standalone garment. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, torso angle, shoulder line, arm placement, hand placement, body scale, canvas margins, and facing direction.
 
-Generate only the upper-body clothing layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+Generate only the top layer. Do not include the body, skin, face, hair, hands, pants, jacket, shoes, props, or background.
 
 Design:
-Create a feminine-cut Daedalus Foundry maker top that feels like practical workshop fieldwear for an engineer, toolsmith, repair worker, or hardware hacker. It should fit the feminine base body while remaining nonsexualized, functional, and layer-friendly. Use workshop black, gunmetal, warm gray, bone-white schematic stitch marks, blueprint-blue seam details, forge-amber worklight accents, brushed silver fasteners, and restrained brass or bronze hardware.
+Create a feminine-cut Daedalus Foundry makerwear top for a fictional game character. It should feel like practical workshop-inspired streetwear for a builder, repair artist, schematic reader, or underworld craftsperson. It should fit the feminine base body while remaining nonsexualized, functional, and layer-friendly. Use workshop black, gunmetal, warm gray, bone-white schematic stitch marks, blueprint-blue seam details, forge-amber worklight accents, brushed silver fasteners, and restrained brass or bronze hardware.
 
 Add Daedalus Foundry design language:
-- reinforced work seams
+- durable workwear seams
 - schematic-line stitching
-- subtle labyrinth engineering marks
-- compact utility panels
+- subtle labyrinth craft marks
+- compact utility-style paneling
 - practical neckline or small raised collar
 - fitted but not tight sleeves
 - small repair-tag tabs
-- non-weaponized maker identity
-- no combat armor
-- no corporate branding
+- maker identity through fabric, stitching, and hardware
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the upper-body clothing specifically compatible with the approved feminine base body’s neck, shoulders, chest, torso, waist, and upper arms. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the top specifically compatible with the approved feminine base body’s neck, shoulders, chest, torso, waist, and upper arms. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective. Keep it as fictional avatar makerwear, not a uniform or hard-shell costume piece.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the top layer, positioned exactly where it would sit on the approved feminine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, hard-shell costume piece, official uniform styling, bulky sci-fi armor, corporate branding, unsafe tool imagery, real logo, crop top, oversexualized fit, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
+
+---
+
 ## Prompt 3: Daedalus Foundry Masculine Pants
 
 ```txt
-Create a modular lower-body pants layer for the Hades Watch avatar builder, designed specifically to fit the approved masculine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved masculine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved masculine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved masculine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved masculine base body image as the exact placement reference. First fit the pants directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent pants layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved masculine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward hip, forward leg, back leg, visible leg side, knee angle, ankle angle, foot direction, seam perspective, canvas placement, and scale. Do not generate standalone pants. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the legs. Do not straighten the stance. Do not make the figure front-facing. Do not create a new pants pose. Do not change the hip angle, thigh angle, knee placement, calf placement, ankle placement, visible foot placement, body scale, canvas margins, or facing direction.
 
-Generate only the lower-body pants layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+The pants must preserve and match:
+- the exact waist position of the approved masculine base body
+- the exact hip angle of the approved masculine base body
+- the exact pelvis tilt of the approved masculine base body
+- the exact thigh placement of the approved masculine base body
+- the exact knee placement of the approved masculine base body
+- the exact calf placement of the approved masculine base body
+- the exact ankle placement of the approved masculine base body
+- the exact forward leg on the same screen side
+- the exact back leg on the same screen side
+- the exact visible side of each leg
+- the exact 3/4 facing direction
+- the exact canvas scale and placement
+
+Generate only the pants layer. Do not include the body, skin, feet, face, hair, hands, top, jacket, shoes, props, or background.
 
 Design:
-Create masculine Daedalus Foundry work pants for a maker, repair tech, or underworld engineer. The pants should feel durable, workshop-ready, and movement-friendly without becoming cargo overload or combat gear. Use workshop black, dark gunmetal gray, warm gray panels, bone-white schematic stitch marks, blueprint-blue route lines, forge-amber worklight tabs, brushed silver hardware, and restrained brass or bronze rivets.
+Create masculine Daedalus Foundry utility streetwear pants for a fictional maker, repair artist, schematic courier, or underworld builder character. The pants should feel durable, workshop-ready, and movement-friendly without becoming bulky, official, or costume-like. Use workshop black, dark gunmetal gray, warm gray panels, bone-white schematic stitch marks, blueprint-blue route lines, forge-amber worklight tabs, brushed silver hardware, and restrained brass or bronze rivets.
 
 Add Daedalus Foundry design language:
-- reinforced knees placed exactly over the approved base knees
-- workwear paneling
-- low-profile tool pockets
+- durable knee patch panels placed exactly over the approved base knees
+- workwear-style paneling
+- low-profile pocket layout
 - small repair-tag loops
 - labyrinth seam geometry
 - tapered practical lower legs
 - visible mend lines
-- no weapon holsters
-- no combat armor
 - no unsafe tool imagery
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the lower-body pants specifically compatible with the approved masculine base body’s waist, hips, thighs, knees, calves, ankles, visible foot placement, forward leg, back leg, hip tilt, and side seam perspective. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the pants specifically compatible with the approved masculine base body’s waist, hips, thighs, knees, calves, ankles, visible foot placement, forward leg, back leg, hip tilt, and side seam perspective. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective. They should read clearly as practical avatar pants, not leggings and not oversized cargo pants.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the pants layer, positioned exactly where it would sit on the approved masculine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing pants, symmetrical pants pose, mirrored pants, wrong facing direction, reversed 3/4 angle, reversed leg position, wrong forward leg, wrong back leg, wrong hip angle, wrong knee placement, changed body scale, changed canvas placement, body included, skin included, feet included, full character, face, hair, background, hard-shell costume pants, official uniform styling, bulky sci-fi armor, oversized cargo pants, leggings only, unsafe tool imagery, corporate branding, real logo, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
+
+---
+
 ## Prompt 4: Daedalus Foundry Feminine Pants
 
 ```txt
-Create a modular lower-body pants layer for the Hades Watch avatar builder, designed specifically to fit the approved feminine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved feminine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved feminine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved feminine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved feminine base body image as the exact placement reference. First fit the pants directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent pants layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved feminine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward hip, forward leg, back leg, visible leg side, knee angle, ankle angle, foot direction, seam perspective, canvas placement, and scale. Do not generate standalone pants. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the legs. Do not straighten the stance. Do not make the figure front-facing. Do not create a new pants pose. Do not change the hip angle, thigh angle, knee placement, calf placement, ankle placement, visible foot placement, body scale, canvas margins, or facing direction.
 
-Generate only the lower-body pants layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+The pants must preserve and match:
+- the exact waist position of the approved feminine base body
+- the exact hip angle of the approved feminine base body
+- the exact pelvis tilt of the approved feminine base body
+- the exact thigh placement of the approved feminine base body
+- the exact knee placement of the approved feminine base body
+- the exact calf placement of the approved feminine base body
+- the exact ankle placement of the approved feminine base body
+- the exact forward leg on the same screen side
+- the exact back leg on the same screen side
+- the exact visible side of each leg
+- the exact 3/4 facing direction
+- the exact canvas scale and placement
+
+Generate only the pants layer. Do not include the body, skin, feet, face, hair, hands, top, jacket, shoes, props, or background.
 
 Design:
-Create feminine Daedalus Foundry work pants for a maker, repair tech, or underworld engineer. The pants should sit naturally on the feminine base body while remaining durable, nonsexualized, workshop-ready, and movement-friendly. Use workshop black, dark gunmetal gray, warm gray panels, bone-white schematic stitch marks, blueprint-blue route lines, forge-amber worklight tabs, brushed silver hardware, and restrained brass or bronze rivets.
+Create feminine Daedalus Foundry utility streetwear pants for a fictional maker, repair artist, schematic courier, or underworld builder character. The pants should sit naturally on the feminine base body while remaining durable, nonsexualized, workshop-inspired, and movement-friendly. Use workshop black, dark gunmetal gray, warm gray panels, bone-white schematic stitch marks, blueprint-blue route lines, forge-amber worklight tabs, brushed silver hardware, and restrained brass or bronze rivets.
 
 Add Daedalus Foundry design language:
-- reinforced knees placed exactly over the approved base knees
-- workwear paneling
-- low-profile tool pockets
+- durable knee patch panels placed exactly over the approved base knees
+- workwear-style paneling
+- low-profile pocket layout
 - small repair-tag loops
 - labyrinth seam geometry
 - tapered practical lower legs
 - visible mend lines
 - no low-rise fashion fit
 - no leggings-only design
-- no weapon holsters
-- no combat armor
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the lower-body pants specifically compatible with the approved feminine base body’s waist, hips, thigh shape, knees, calves, ankles, visible foot placement, forward leg, back leg, hip tilt, and side seam perspective. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the pants specifically compatible with the approved feminine base body’s waist, hips, thigh shape, knees, calves, ankles, visible foot placement, forward leg, back leg, hip tilt, and side seam perspective. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the pants layer, positioned exactly where it would sit on the approved feminine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing pants, symmetrical pants pose, mirrored pants, wrong facing direction, reversed 3/4 angle, reversed leg position, wrong forward leg, wrong back leg, wrong hip angle, wrong knee placement, changed body scale, changed canvas placement, body included, skin included, feet included, full character, face, hair, background, hard-shell costume pants, official uniform styling, bulky sci-fi armor, oversized cargo pants, leggings only, oversexualized fit, unsafe tool imagery, corporate branding, real logo, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
+
+---
+
 ## Prompt 5: Daedalus Foundry Masculine Jacket
 
 ```txt
-Create a modular outerwear jacket layer for the Hades Watch avatar builder, designed specifically to fit the approved masculine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved masculine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved masculine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved masculine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved masculine base body image as the exact placement reference. First fit the jacket directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent jacket layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved masculine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward shoulder, visible torso side, arm angle, hand position, waist rotation, seam perspective, canvas placement, and scale. Do not generate a standalone jacket. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new jacket pose. Do not change the torso angle, shoulder line, arm placement, body scale, canvas margins, or facing direction.
 
-Generate only the outerwear jacket layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+Generate only the jacket layer. Do not include the body, skin, face, hair, hands, pants, shoes, props, or background.
 
 Design:
-Create a masculine Daedalus Foundry workshop jacket that feels like sturdy field outerwear for an engineer, hardware hacker, or maker. It should be practical, layered, repaired, and tool-ready without resembling armor, a military jacket, or a corporate uniform. Use workshop black, gunmetal, warm gray, bone-white schematic marks, blueprint-blue seam details, forge-amber worklight tabs, brushed silver closures, and restrained brass or bronze hardware.
+Create a masculine Daedalus Foundry makerwear jacket for a fictional game character. It should feel like sturdy workshop-inspired outerwear for a builder, repair artist, schematic reader, or underworld craftsperson. It should be practical, layered, repaired, and tool-adjacent without resembling a uniform, corporate jacket, or hard-shell costume piece. Use workshop black, gunmetal, warm gray, bone-white schematic marks, blueprint-blue seam details, forge-amber worklight tabs, brushed silver closures, and restrained brass or bronze hardware.
 
 Add Daedalus Foundry design language:
-- reinforced elbows and shoulders
+- durable elbow and shoulder patch details
 - practical hip-length maker jacket cut
 - small schematic patch zones
 - labyrinth seam lines
 - visible repair panels
-- low-profile tool pockets
-- roll-up sleeve detail or reinforced cuffs
+- low-profile utility-style pockets
+- roll-up sleeve detail or durable cuff detailing
 - layerable silhouette over the matching top
-- no combat armor
-- no corporate logo
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the outerwear jacket specifically compatible with the approved masculine base body’s neck, shoulders, chest, torso, waist, arms, sleeve angle, and visible torso side. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the jacket specifically compatible with the approved masculine base body’s neck, shoulders, chest, torso, waist, arms, sleeve angle, and visible torso side. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the jacket layer, positioned exactly where it would sit on the approved masculine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, hard-shell costume piece, official uniform styling, bulky sci-fi armor, corporate branding, unsafe tool imagery, real logo, giant coat, giant cape, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
+
+---
+
 ## Prompt 6: Daedalus Foundry Feminine Jacket
 
 ```txt
-Create a modular outerwear jacket layer for the Hades Watch avatar builder, designed specifically to fit the approved feminine Hades Watch base body exactly. This is a pose-alignment task first and a clothing-design task second.
+Create a transparent modular clothing overlay for the Hades Watch avatar builder, using the approved feminine base body image as the locked template. This is an overlay extraction task first and a clothing-design task second.
 
-Use the approved feminine base body image as the exact placement reference. The layer must be generated as if it is painted directly over the approved feminine base body without moving, rotating, straightening, mirroring, reposing, or changing the body in any way.
+Use the approved feminine base body image as the exact placement reference. First fit the jacket directly onto the approved base body’s exact pose and screen-facing direction. Then output only the transparent jacket layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same screen-side shoulder, torso side, hip side, arm, leg, and seam perspective as the approved feminine base body.
+The garment must inherit the base body’s exact screen-facing direction, 3/4 angle, forward shoulder, visible torso side, arm angle, hand position, waist rotation, seam perspective, canvas placement, and scale. Do not generate a standalone jacket. Do not mirror, flip, rotate, straighten, or reinterpret the garment.
 
 CRITICAL POSE PRESERVATION:
-Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new model pose. Preserve the exact body angle, facing direction, canvas placement, scale, shoulder angle, torso angle, hip angle, arm placement, hand placement, leg placement, knee placement, ankle placement, and screen-side forward limb relationship.
+Do not change the pose. Do not redraw the body. Do not straighten the stance. Do not make the figure front-facing. Do not create a new jacket pose. Do not change the torso angle, shoulder line, arm placement, body scale, canvas margins, or facing direction.
 
-Generate only the outerwear jacket layer. Do not include the body, skin, face, hair, hands, unrelated clothing, shoes, props, or background. Use a transparent background.
+Generate only the jacket layer. Do not include the body, skin, face, hair, hands, pants, shoes, props, or background.
 
 Design:
-Create a feminine Daedalus Foundry workshop jacket that feels like sturdy field outerwear for an engineer, hardware hacker, or maker. It should fit the feminine base body while remaining practical, nonsexualized, layered, repaired, and tool-ready. Use workshop black, gunmetal, warm gray, bone-white schematic marks, blueprint-blue seam details, forge-amber worklight tabs, brushed silver closures, and restrained brass or bronze hardware.
+Create a feminine Daedalus Foundry makerwear jacket for a fictional game character. It should feel like sturdy workshop-inspired outerwear for a builder, repair artist, schematic reader, or underworld craftsperson. It should fit the feminine base body while remaining practical, nonsexualized, layered, repaired, and tool-adjacent without resembling a uniform, corporate jacket, or hard-shell costume piece. Use workshop black, gunmetal, warm gray, bone-white schematic marks, blueprint-blue seam details, forge-amber worklight tabs, brushed silver closures, and restrained brass or bronze hardware.
 
 Add Daedalus Foundry design language:
-- reinforced elbows and shoulders
+- durable elbow and shoulder patch details
 - practical hip-length or slightly shaped maker jacket cut
 - small schematic patch zones
 - labyrinth seam lines
 - visible repair panels
-- low-profile tool pockets
-- roll-up sleeve detail or reinforced cuffs
+- low-profile utility-style pockets
+- roll-up sleeve detail or durable cuff detailing
 - layerable silhouette over the matching top
-- no combat armor
-- no corporate logo
+- no real logos
+- no official uniform styling
 
 Fit notes:
-Make the outerwear jacket specifically compatible with the approved feminine base body’s neck, shoulders, chest, torso, waist, arms, sleeve angle, and visible torso side. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
+Make the jacket specifically compatible with the approved feminine base body’s neck, shoulders, chest, torso, waist, arms, sleeve angle, and visible torso side. Preserve exact pose, direction, scale, layer fit, and 3/4 perspective.
 
 Style:
-Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld resistance aesthetic.
+Hades Watch cyberpunk gothic avatar-builder style, modernized early 2000s Gaia Online charm, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, practical modular game-ready asset design, technomythic underworld makerwear aesthetic.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the requested layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the jacket layer, positioned exactly where it would sit on the approved feminine base body.
 
 Negative prompt:
-changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong forward leg, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, weapons, armor, military uniform, police uniform, combat armor, mecha armor, weaponsmith styling, unsafe tool imagery, industrial corporate logo, real logo, flashy neon fashion, text, watermark, logo, photorealism, AI artifacting, distorted seams, unusable layer edges
+changed pose, new stance, straightened stance, front-facing clothing, symmetrical clothing pose, mirrored clothing, wrong facing direction, reversed 3/4 angle, wrong shoulder forward, wrong torso angle, wrong hip angle, wrong seam perspective, changed body scale, changed canvas placement, body included, skin included, full character, face, hair, background, shoes unless requested, unrelated clothing, hard-shell costume piece, official uniform styling, bulky sci-fi armor, corporate branding, unsafe tool imagery, real logo, giant coat, giant cape, oversexualized tailoring, flashy neon fashion, readable text, watermark, photorealism, AI artifacting, distorted seams, unusable layer edges
 ```
-## Prompt 7: Daedalus Foundry Labyrinth Tool Belt
+
+---
+
+## Prompt 7: Daedalus Foundry Labyrinth Maker Belt
 
 ```txt
-Create a modular waist tool belt layer for the Hades Watch avatar builder, designed to fit the approved masculine and feminine Hades Watch base body exactly. This is an alignment task first and an accessory-design task second.
+Create a transparent modular accessory overlay for the Hades Watch avatar builder, using the approved masculine and feminine base body image as the locked template. This is an overlay extraction task first and an accessory-design task second.
 
-Use the approved base body as the exact alignment reference. Preserve the same pose, scale, waist, hip, beltline, and upper thigh angle, facing direction, canvas placement, and avatar-builder alignment. Generate only the accessory layer.
+Use the approved base body as the exact placement reference. First fit the belt directly onto the approved base body’s waist, hip angle, beltline, upper thigh area, pose, and screen-facing direction. Then output only the transparent belt layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same visible side, strap direction, clasp direction, body anchor, and perspective as the approved base.
+The accessory must inherit the base body’s exact screen-facing direction, 3/4 angle, waist angle, hip angle, beltline placement, visible side, pouch direction, clasp direction, canvas placement, and scale. Do not generate a standalone belt. Do not mirror, flip, rotate, straighten, or reinterpret the accessory.
 
 CRITICAL ACCESSORY ALIGNMENT:
-This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product icon. Do not mirror the accessory. Do not reverse the facing direction. Do not change the head, wrist, neck, shoulder, chest, waist, hip, hand, torso, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
+This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product image. Do not reverse the facing direction. Do not change the waist, hip, torso, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
 
 Placement:
-The waist tool belt must align to the approved base body’s waist, hip, beltline, and upper thigh position and sit naturally in the correct 3/4 angle.
+The maker belt must align to the approved base body’s waist, hip, beltline, and upper thigh position. It should sit naturally in the correct 3/4 angle and look wearable over pants or jacket layers.
 
 Design:
-Create a Daedalus Foundry Labyrinth Tool Belt that feels like compact non-weaponized maker gear for repair, calibration, and field engineering. It should look wearable and practical, not tactical or weapon-oriented. Use workshop black canvas, gunmetal panels, warm gray straps, brushed silver buckles, brass or bronze rivets, blueprint-blue stitch marks, bone-white schematic tabs, and tiny forge-amber worklight accents.
+Create a Daedalus Foundry Labyrinth Maker Belt that feels like compact workshop-inspired avatar gear for repair tags, calibration tokens, and safe fictional maker tools. It should look wearable, practical, and clever, not official or intimidating. Use workshop black canvas, gunmetal panels, warm gray straps, brushed silver buckles, brass or bronze rivets, blueprint-blue stitch marks, bone-white schematic tabs, and tiny forge-amber worklight accents.
 
 Add:
-- compact tool slots with abstract safe tools
+- compact abstract maker slots
 - repair tag loops
 - small hardware pouches
 - labyrinth seam marker
 - clean beltline fit
-- no blades
-- no weapons
-- no weapon holsters
-- no military styling
+- rounded safe silhouettes
+- no sharp tool shapes
+- no real logos
+- no official uniform styling
 
 Style:
 Hades Watch cyberpunk gothic avatar-builder style, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, modular game-ready accessory design.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the waist tool belt layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the belt layer, positioned exactly where it would sit on the approved base body.
 
 Negative prompt:
-full character, body, face, hair, background, changed pose, straight-on accessory icon, wrong body angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, weapon, weaponized tool, military gear, police gear, combat armor, mecha gear, industrial corporate logo, real logo, readable text, watermark, logo, photorealism, AI artifacting, unusable layer edges
+full character, body, face, hair, background, changed pose, straight-on accessory image, wrong body angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, sharp tool shapes, weapon-like silhouette, official-looking gear, hard-shell costume piece, bulky sci-fi armor, corporate branding, real logo, readable text, watermark, photorealism, AI artifacting, unusable layer edges
 ```
+
+---
+
 ## Prompt 8: Daedalus Foundry Schematic Wrist Slate
 
 ```txt
-Create a modular wrist slate layer for the Hades Watch avatar builder, designed to fit the approved masculine and feminine Hades Watch base body exactly. This is an alignment task first and an accessory-design task second.
+Create a transparent modular accessory overlay for the Hades Watch avatar builder, using the approved masculine and feminine base body image as the locked template. This is an overlay extraction task first and an accessory-design task second.
 
-Use the approved base body as the exact alignment reference. Preserve the same pose, scale, visible wrist, lower forearm, hand, and arm angle, facing direction, canvas placement, and avatar-builder alignment. Generate only the accessory layer.
+Use the approved base body as the exact placement reference. First fit the wrist slate directly onto the approved base body’s visible wrist, lower forearm, hand angle, pose, and screen-facing direction. Then output only the transparent wrist slate layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same visible side, strap direction, clasp direction, body anchor, and perspective as the approved base.
+The accessory must inherit the base body’s exact screen-facing direction, 3/4 angle, wrist angle, lower forearm angle, hand placement, visible side, clasp direction, canvas placement, and scale. Do not generate a standalone wrist item. Do not mirror, flip, rotate, straighten, or reinterpret the accessory.
 
 CRITICAL ACCESSORY ALIGNMENT:
-This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product icon. Do not mirror the accessory. Do not reverse the facing direction. Do not change the head, wrist, neck, shoulder, chest, waist, hip, hand, torso, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
+This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product image. Do not reverse the facing direction. Do not change the wrist, hand, arm, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
 
 Placement:
-The wrist slate must align to the approved base body’s visible wrist, lower forearm, hand, and arm position and sit naturally in the correct 3/4 angle.
+The wrist slate must align to the approved base body’s visible wrist and lower forearm position and sit naturally in the correct 3/4 angle.
 
 Design:
-Create a Daedalus Foundry Schematic Wrist Slate that feels like a compact field planning and repair interface. It should sit on the visible wrist and lower forearm in the same 3/4 pose. Use black-glass interface material, gunmetal casing, brushed silver edge hardware, blueprint-blue schematic lines, bone-white micro marks, brass or bronze hinge details, and tiny forge-amber worklight indicators.
+Create a Daedalus Foundry Schematic Wrist Slate that feels like a compact fictional planning and repair-themed wearable for an avatar character. It should sit on the visible wrist and lower forearm in the same 3/4 pose. Use black-glass interface material, gunmetal casing, brushed silver edge hardware, blueprint-blue schematic lines, bone-white micro marks, brass or bronze hinge details, and tiny forge-amber worklight indicators.
 
 Add:
 - compact screen strip
 - folding schematic panel impression
 - low-profile clasp
 - repair-log marker
-- non-weaponized field engineering identity
+- soft rounded hardware
+- fictional interface markings only
 - no real code
 - no private data
-- no combat bracer
+- no bulky costume bracer
 
 Style:
 Hades Watch cyberpunk gothic avatar-builder style, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, modular game-ready accessory design.
@@ -387,26 +433,28 @@ Canvas:
 1024x1024 square canvas, transparent background. Only the wrist slate layer, positioned exactly where it would sit on the approved base body.
 
 Negative prompt:
-full character, body, face, hair, background, changed pose, straight-on accessory icon, wrong body angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, weapon, weaponized tool, military gear, police gear, combat armor, mecha gear, industrial corporate logo, real logo, readable text, watermark, logo, photorealism, AI artifacting, unusable layer edges
+full character, body, face, hair, background, changed pose, straight-on bracelet image, wrong wrist angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, sharp tool shapes, weapon-like silhouette, bulky costume bracer, official-looking device, corporate branding, real logo, readable text, watermark, photorealism, AI artifacting, unusable layer edges
 ```
-## Prompt 9: Daedalus Foundry Repair Tag Bandolier
+
+---
+
+## Prompt 9: Daedalus Foundry Repair Tag Crossbody Strap
 
 ```txt
-Create a modular crossbody repair tag bandolier layer for the Hades Watch avatar builder, designed to fit the approved masculine and feminine Hades Watch base body exactly. This is an alignment task first and an accessory-design task second.
+Create a transparent modular accessory overlay for the Hades Watch avatar builder, using the approved masculine and feminine base body image as the locked template. This is an overlay extraction task first and an accessory-design task second.
 
-Use the approved base body as the exact alignment reference. Preserve the same pose, scale, shoulder, chest, torso, waist, and hip angle, facing direction, canvas placement, and avatar-builder alignment. Generate only the accessory layer.
+Use the approved base body as the exact placement reference. First fit the crossbody strap directly onto the approved base body’s shoulder-to-hip angle, chest, torso, waist, hip position, pose, and screen-facing direction. Then output only the transparent crossbody strap layer in the same canvas position.
 
-CRITICAL DIRECTION LOCK:
-The item must face the exact same screen direction as the approved base body. Do not mirror it. Do not flip it. Do not reverse the 3/4 angle. Preserve the same visible side, strap direction, clasp direction, body anchor, and perspective as the approved base.
+The accessory must inherit the base body’s exact screen-facing direction, 3/4 angle, shoulder-to-hip strap angle, chest angle, visible side, tag direction, clasp direction, canvas placement, and scale. Do not generate a standalone strap. Do not mirror, flip, rotate, straighten, or reinterpret the accessory.
 
 CRITICAL ACCESSORY ALIGNMENT:
-This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product icon. Do not mirror the accessory. Do not reverse the facing direction. Do not change the head, wrist, neck, shoulder, chest, waist, hip, hand, torso, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
+This accessory must lay over the approved base body in the same 3/4 perspective. Do not create a straight-on product image. Do not reverse the facing direction. Do not change the shoulder, chest, waist, hip, torso, or body angle. The accessory must sit naturally on the approved base body as a transparent modular avatar layer.
 
 Placement:
-The crossbody repair tag bandolier must align to the approved base body’s shoulder, chest, torso, waist, and hip position and sit naturally in the correct 3/4 angle.
+The crossbody strap must align to the approved base body’s shoulder, chest, torso, waist, and hip position. It should sit naturally in the correct 3/4 angle and layer cleanly over tops or jackets.
 
 Design:
-Create a Daedalus Foundry Repair Tag Bandolier that feels like a crossbody maker strap for holding repair tags, calibration chips, and safe workshop tokens. It should lay across the approved base body’s shoulder-to-hip angle in the same 3/4 perspective. Use workshop black strap material, gunmetal tabs, brushed silver rings, brass or bronze clips, bone-white repair tags, blueprint-blue stitch lines, and restrained forge-amber worklight marks.
+Create a Daedalus Foundry Repair Tag Crossbody Strap that feels like a wearable maker strap for holding repair tags, calibration chips, and safe workshop tokens in fiction. It should lay across the approved base body’s shoulder-to-hip angle in the same 3/4 perspective. Use workshop black strap material, gunmetal tabs, brushed silver rings, brass or bronze clips, bone-white repair tags, blueprint-blue stitch lines, and restrained forge-amber worklight marks.
 
 Add:
 - small repair tag cards
@@ -415,18 +463,19 @@ Add:
 - labyrinth marker badge without real logos
 - worn repaired strap edges
 - no ammunition styling
-- no weapon loops
-- no military bandolier look
+- no sharp tool shapes
+- no official uniform styling
 
 Style:
 Hades Watch cyberpunk gothic avatar-builder style, polished semi-stylized realism, clean line art, soft cel shading, readable silhouette, modular game-ready accessory design.
 
 Canvas:
-1024x1024 square canvas, transparent background. Only the crossbody repair tag bandolier layer, positioned exactly where it would sit on the approved base body.
+1024x1024 square canvas, transparent background. Only the crossbody strap layer, positioned exactly where it would sit on the approved base body.
 
 Negative prompt:
-full character, body, face, hair, background, changed pose, straight-on accessory icon, wrong body angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, weapon, weaponized tool, military gear, police gear, combat armor, mecha gear, industrial corporate logo, real logo, readable text, watermark, logo, photorealism, AI artifacting, unusable layer edges
+full character, body, face, hair, background, changed pose, straight-on accessory image, wrong body angle, wrong facing direction, mirrored accessory, reversed perspective, floating disconnected accessory, oversized accessory, ammunition styling, sharp tool shapes, weapon-like silhouette, official-looking gear, hard-shell costume piece, bulky sci-fi armor, corporate branding, real logo, readable text, watermark, photorealism, AI artifacting, unusable layer edges
 ```
+
 ---
 
 ## Suggested Layer Order
@@ -435,9 +484,9 @@ full character, body, face, hair, background, changed pose, straight-on accessor
 2. Top
 3. Pants
 4. Jacket
-5. Labyrinth tool belt
+5. Labyrinth maker belt
 6. Schematic wrist slate
-7. Repair tag bandolier
+7. Repair tag crossbody strap
 
 ---
 
@@ -453,9 +502,10 @@ Before accepting generated assets, confirm:
 - same 3/4 perspective
 - no straight-on accessories
 - no body included for layer-only prompts
-- no weapons
-- no combat armor or mecha styling
-- no military or police styling
+- no real logos
+- no official uniform styling
 - no corporate industrial logos
 - no unsafe tool imagery
-- functional Daedalus Foundry maker identity
+- no weapon-like silhouettes
+- fictional avatar customization framing is clear
+- functional Daedalus Foundry maker identity remains intact

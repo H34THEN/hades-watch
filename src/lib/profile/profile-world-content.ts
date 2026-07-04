@@ -18,25 +18,16 @@ export function hasVisibleProfileWorldContent(
   const hidden = hiddenModuleSet(config);
 
   if (moduleVisible(hidden, "character_card")) return true;
-  if (moduleVisible(hidden, "bio") && (world.motto || world.avatar?.bio || world.favoriteSignal)) {
-    return true;
-  }
+  if (moduleVisible(hidden, "bio")) return true;
   if (moduleVisible(hidden, "faction")) return true;
   if (moduleVisible(hidden, "badges") && (world.dossier.badges.length > 0 || world.dossier.dbBadges.length > 0)) {
     return true;
   }
   if (moduleVisible(hidden, "missions") && world.dossier.missionBadges.length > 0) return true;
-  if (moduleVisible(hidden, "ciphers") && world.dossier.cipherBadges.length > 0) return true;
-  if (
-    moduleVisible(hidden, "links") &&
-    (world.links.length > 0 || world.profileButtons.length > 0)
-  ) {
-    return true;
-  }
+  if (moduleVisible(hidden, "ciphers")) return true;
+  if (moduleVisible(hidden, "links")) return true;
   if (moduleVisible(hidden, "spotify") && world.spotifyEmbedUrl) return true;
-  if (moduleVisible(hidden, "relic_iframe") && world.showRelicZone && world.relicSrcDoc) {
-    return true;
-  }
+  if (moduleVisible(hidden, "relic_iframe") && world.showRelicZone) return true;
   if (world.avatar && world.avatar.layers.length > 0 && moduleVisible(hidden, "character_card")) {
     return true;
   }

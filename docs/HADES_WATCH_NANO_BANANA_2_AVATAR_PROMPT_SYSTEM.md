@@ -129,7 +129,7 @@ Tiefling features: curved horns, pointed ears, subtle ember-like underworld mark
 
 Negative prompt: extra characters, cropped limbs, missing hands, missing feet, warped anatomy, scrawny doll body, exaggerated skinny limbs, unrealistic proportions, extreme perspective, action pose, bulky clothing, detailed outfit, props attached to base body, hair, background clutter, text, watermark, logo, signature, photorealistic uncanny face, oversexualized body, gore, violence, weapons, messy artifacts, asymmetrical unintended clothing, AI artifacting, fused fingers, distorted hands, wrong number of fingers.
 ```
-
+tiefling
 ### Complete Species Asset Prompt
 
 ```txt

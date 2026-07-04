@@ -1,0 +1,106 @@
+# Profile World Modules
+
+Relic Zone modules are visibility toggles plus optional **module content** stored in the Active Relic / draft config.
+
+## Module inventory
+
+| Module key | UI name | Content stored in `moduleData` |
+|------------|---------|----------------------------------|
+| `bio` | Encrypted Biography | `encryptedBiography` |
+| `ciphers` | Cipher Standing | `cipherStanding` |
+| `links` | Net Neighbor Links | `netNeighborLinks` |
+
+Other modules (`character_card`, `badges`, `faction`, `missions`, etc.) use dossier / customization data only.
+
+## Config shape
+
+Published and draft builds store module visibility in `modules[]` and content in `moduleData`:
+
+```json
+{
+  "layout": "standard_dossier",
+  "theme": { "...": "..." },
+  "modules": [
+    { "type": "bio", "region": "main", "title": "Encrypted Biography", "visible": true, "sortOrder": 1 }
+  ],
+  "moduleData": {
+    "encryptedBiography": {
+      "title": "ENCRYPTED BIOGRAPHY",
+      "publicBio": "",
+      "encryptedLine": "BIOGRAPHY STATUS: PARTIALLY REDACTED // AWAITING USER INPUT",
+      "clearanceLabel": "public",
+      "updatedAt": "2026-06-29T12:00:00.000Z"
+    },
+    "cipherStanding": {
+      "displayMode": "full",
+      "motto": ""
+    },
+    "netNeighborLinks": {
+      "displayMode": "button-wall",
+      "entries": [{ "id": "nn-1", "source": "approved", "neighborId": "..." }]
+    }
+  }
+}
+```
+
+In PostgreSQL, `RelicBuild.moduleConfig` and `UserProfileCustomization.relicModuleConfig` use a **wrapper** for backward compatibility:
+
+```json
+{
+  "modules": [ "...visibility array..." ],
+  "moduleData": { "...content..." }
+}
+```
+
+Legacy rows that store only a `modules` array are still parsed; content defaults apply.
+
+## Fallback / starter templates
+
+Enabled modules **never render blank**. If no custom content exists, a starter template is shown:
+
+- **Encrypted Biography** — redacted dossier frame + starter public copy
+- **Cipher Standing** — honest zero-state with relay status, rank, solved count (from dossier)
+- **Net Neighbor Links** — empty shelf copy + CTA to `/net-neighbors`
+
+Editor-only hint (`MODULE AWAITING SIGNAL`) appears in preview/edit, not on public pages.
+
+## Edit flow
+
+1. Open `/profile/relic-zone`
+2. Toggle module visibility — preview updates immediately
+3. Click **Edit** on Encrypted Biography, Cipher Standing, or Net Neighbor Links
+4. **Save Draft** or **Publish Profile**
+
+Disabled modules hide from preview; saved content is retained.
+
+## Public render
+
+`/profile/world` and `/profile/world/[callsign]` respect published `modules` + `moduleData`.
+
+- Private biography (`clearanceLabel: private`) shows restricted copy publicly, full text in owner preview
+- Cipher solve counts and badges come from dossier — not editable in Relic Zone
+- Net Neighbor entries must reference **approved** neighbors only
+
+## Safety
+
+- Biography / motto: plain text only (`sanitizePlainText`), max lengths enforced
+- No raw HTML, scripts, iframes, or tracking pixels in module text fields
+- External links: `https://` / `http://` only; `rel="noopener noreferrer nofollow ugc"`
+- Manual Net Neighbor URLs: **deferred** — approved picker only for MVP
+
+## Code locations
+
+| Area | Path |
+|------|------|
+| Types / sanitize | `src/lib/profile/profile-module-data.ts` |
+| Starter copy | `src/lib/profile/profile-module-templates.ts` |
+| Cipher rank | `src/lib/profile/cipher-standing.ts` |
+| Render panels | `src/components/profile/modules/*` |
+| Editors | `src/components/profile/relic-editors/*` |
+| Persistence | `src/lib/queries/relic-zone.ts`, `src/lib/profile/relic-config.ts` |
+
+## Deferred
+
+- Manual Net Neighbor link submission + moderator review in Relic Zone
+- Guild-only biography clearance
+- Module drag-and-drop reorder

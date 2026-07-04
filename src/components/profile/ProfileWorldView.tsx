@@ -2,10 +2,14 @@
 
 import type { CSSProperties } from "react";
 import type { ProfileWorldData } from "@/lib/queries/profile-world";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
+import type { RelicModuleData } from "@/lib/profile/profile-module-data";
 import { SandboxedProfileFrame } from "@/components/profile/SandboxedProfileFrame";
 import { DossierBadgeList } from "@/components/profile/DossierBadgeList";
 import { ProfileMissionBadgeGrid } from "@/components/profile/ProfileMissionBadgeGrid";
-import { ProfileCipherBadgeGrid } from "@/components/profile/ProfileCipherBadgeGrid";
+import { EncryptedBiographyPanel } from "@/components/profile/modules/EncryptedBiographyPanel";
+import { CipherStandingPanel } from "@/components/profile/modules/CipherStandingPanel";
+import { NetNeighborLinksPanel } from "@/components/profile/modules/NetNeighborLinksPanel";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
 import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
@@ -16,8 +20,11 @@ interface ProfileWorldViewProps {
   showEditLinks?: boolean;
   hiddenModules?: Set<string>;
   moduleTitles?: Record<string, string>;
+  moduleData?: RelicModuleData;
+  resolvedNetNeighbors?: NetNeighborPublicCard[];
   relicAccent?: string;
   compact?: boolean;
+  isPublicView?: boolean;
 }
 
 function isHidden(hidden: Set<string> | undefined, key: string) {
@@ -25,9 +32,7 @@ function isHidden(hidden: Set<string> | undefined, key: string) {
 }
 
 function showCharacterHeader(hiddenModules: Set<string> | undefined) {
-  return (
-    !isHidden(hiddenModules, "character_card") || !isHidden(hiddenModules, "bio")
-  );
+  return !isHidden(hiddenModules, "character_card");
 }
 
 export function ProfileWorldView({
@@ -35,8 +40,11 @@ export function ProfileWorldView({
   showEditLinks = false,
   hiddenModules,
   moduleTitles,
+  moduleData,
+  resolvedNetNeighbors = [],
   relicAccent,
   compact = false,
+  isPublicView = false,
 }: ProfileWorldViewProps) {
   const { dossier } = world;
   const bgStyle = world.backgroundImageUrl
@@ -145,13 +153,20 @@ export function ProfileWorldView({
                     {world.motto}
                   </blockquote>
                 )}
-                {!isHidden(hiddenModules, "bio") && world.avatar?.bio && (
-                  <p className="max-w-3xl text-sm leading-relaxed text-foreground/90">{world.avatar.bio}</p>
-                )}
                 {!isHidden(hiddenModules, "bio") && world.favoriteSignal && (
                   <p className="font-mono text-xs text-primary">Signal: {world.favoriteSignal}</p>
                 )}
               </header>
+              ) : null}
+
+              {!isHidden(hiddenModules, "bio") ? (
+                <EncryptedBiographyPanel
+                  world={world}
+                  data={moduleData?.encryptedBiography}
+                  title={moduleTitles?.bio}
+                  isPublicView={isPublicView || world.isPublicView}
+                  showEditLink={showEditLinks}
+                />
               ) : null}
 
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -235,45 +250,26 @@ export function ProfileWorldView({
                   <ProfileMissionBadgeGrid badges={dossier.missionBadges} />
                 </TerminalPanel>
               )}
-              {!isHidden(hiddenModules, "ciphers") && dossier.cipherBadges.length > 0 && (
-                <TerminalPanel title={moduleTitles?.ciphers ?? "cipher.standing"}>
-                  <ProfileCipherBadgeGrid badges={dossier.cipherBadges} />
-                </TerminalPanel>
-              )}
+              {!isHidden(hiddenModules, "ciphers") ? (
+                <CipherStandingPanel
+                  world={world}
+                  data={moduleData?.cipherStanding}
+                  title={moduleTitles?.ciphers}
+                  isPublicView={isPublicView || world.isPublicView}
+                  showEditLink={showEditLinks}
+                />
+              ) : null}
 
-              {!isHidden(hiddenModules, "links") &&
-              (world.links.length > 0 || world.profileButtons.length > 0) && (
-                <TerminalPanel title={moduleTitles?.links ?? "net.neighbor.buttons"}>
-                  <div className="flex flex-wrap gap-3">
-                    {world.profileButtons.map((btn) => (
-                      <a
-                        key={`${btn.label}-${btn.url}`}
-                        href={btn.url}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow ugc"
-                        className="inline-block border border-border/60 bg-black/40 px-3 py-2 font-mono text-xs hover:border-primary/50"
-                      >
-                        {btn.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={btn.imageUrl} alt="" width={88} height={31} className="mb-1 block" />
-                        ) : null}
-                        {btn.label}
-                      </a>
-                    ))}
-                    {world.links.map((link) => (
-                      <a
-                        key={`${link.label}-${link.url}`}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer nofollow ugc"
-                        className="font-mono text-xs text-primary hover:underline"
-                      >
-                        {link.label} →
-                      </a>
-                    ))}
-                  </div>
-                </TerminalPanel>
-              )}
+              {!isHidden(hiddenModules, "links") ? (
+                <NetNeighborLinksPanel
+                  world={world}
+                  data={moduleData?.netNeighborLinks}
+                  resolvedNeighbors={resolvedNetNeighbors}
+                  title={moduleTitles?.links}
+                  isPublicView={isPublicView || world.isPublicView}
+                  showEditLink={showEditLinks}
+                />
+              ) : null}
 
               {!isHidden(hiddenModules, "spotify") && world.spotifyEmbedUrl && (
                 <TerminalPanel title={moduleTitles?.spotify ?? "signal.soundtrack"}>

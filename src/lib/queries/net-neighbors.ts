@@ -142,6 +142,31 @@ export async function getNetNeighborById(id: string) {
   return prisma.netNeighbor.findUnique({ where: { id } });
 }
 
+export async function getApprovedNetNeighborsByIds(
+  ids: string[],
+): Promise<NetNeighborPublicCard[]> {
+  if (ids.length === 0) return [];
+  const rows = await prisma.netNeighbor.findMany({
+    where: { id: { in: ids }, status: "APPROVED" },
+    select: {
+      id: true,
+      title: true,
+      slug: true,
+      url: true,
+      description: true,
+      bannerPath: true,
+      bannerUrl: true,
+      bannerText: true,
+      bannerStyle: true,
+      tags: true,
+      sortOrder: true,
+      createdAt: true,
+    },
+  });
+  const byId = new Map(rows.map((row) => [row.id, toPublicCard(row)]));
+  return ids.map((id) => byId.get(id)).filter((n): n is NetNeighborPublicCard => !!n);
+}
+
 export async function updateNetNeighborStatus(
   id: string,
   status: NetNeighborStatus,

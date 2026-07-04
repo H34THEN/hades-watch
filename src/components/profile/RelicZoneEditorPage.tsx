@@ -14,9 +14,11 @@ import {
   saveRelicDraftAction,
 } from "@/lib/actions/relic-zone";
 import type { ProfileWorldData } from "@/lib/queries/profile-world";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
 import type { RelicZoneEditorData } from "@/lib/queries/relic-zone";
 import {
   checkSignalStability,
+  createDefaultRelicBuild,
   type RelicBuildConfig,
 } from "@/lib/profile/relic-config";
 import { getRelicFrame } from "@/lib/profile/relic-frames";
@@ -25,9 +27,14 @@ import styles from "@/components/profile/profile-pages.module.css";
 interface RelicZoneEditorPageProps {
   world: ProfileWorldData;
   editorData: RelicZoneEditorData;
+  approvedNeighbors: NetNeighborPublicCard[];
 }
 
-export function RelicZoneEditorPage({ world, editorData }: RelicZoneEditorPageProps) {
+export function RelicZoneEditorPage({
+  world,
+  editorData,
+  approvedNeighbors,
+}: RelicZoneEditorPageProps) {
   const [config, setConfig] = useState<RelicBuildConfig>(editorData.draftConfig);
   const [message, setMessage] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -85,8 +92,10 @@ export function RelicZoneEditorPage({ world, editorData }: RelicZoneEditorPagePr
           <section className={styles.relicPanel}>
             <h2 className={styles.relicPanelTitle}>Relic Modules</h2>
             <RelicModuleManager
-              modules={config.modules}
-              onChange={(modules) => updateConfig({ modules })}
+              config={config}
+              world={world}
+              approvedNeighbors={approvedNeighbors}
+              onChange={setConfig}
             />
           </section>
 
@@ -134,6 +143,7 @@ export function RelicZoneEditorPage({ world, editorData }: RelicZoneEditorPagePr
                   setMessage(null);
                   const result = await resetRelicDefaultAction();
                   if (result.success) {
+                    setConfig(createDefaultRelicBuild());
                     setMessage("Relic reset to Standard Dossier.");
                   } else {
                     setMessage(result.error ?? "Reset failed.");
@@ -164,7 +174,7 @@ export function RelicZoneEditorPage({ world, editorData }: RelicZoneEditorPagePr
 
         <section className={styles.relicPanel}>
           <h2 className={styles.relicPanelTitle}>Live Preview</h2>
-          <RelicPreview world={world} config={config} />
+          <RelicPreview world={world} config={config} approvedNeighbors={approvedNeighbors} />
         </section>
       </div>
     </ProfilePageShell>

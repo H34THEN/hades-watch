@@ -93,3 +93,7 @@ mkdir -p storage/uploads/net-neighbors/banners
 npm run db:deploy
 npm run db:seed:net-neighbors  # optional canonical placeholder
 ```
+
+## Profile World integration
+
+Approved neighbors can be pinned on a user's public Profile World via the **Net Neighbor Links** Relic Zone module (`/profile/relic-zone`). Only `APPROVED` records are selectable; manual URL entry in the editor is deferred. See [PROFILE_WORLD_MODULES.md](./PROFILE_WORLD_MODULES.md).

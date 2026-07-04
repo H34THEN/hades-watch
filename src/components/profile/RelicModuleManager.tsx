@@ -1,11 +1,27 @@
 "use client";
 
-import type { RelicModuleConfig } from "@/lib/profile/relic-config";
+import { useState } from "react";
+import type { ProfileWorldData } from "@/lib/queries/profile-world";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
+import type { RelicBuildConfig, RelicModuleConfig } from "@/lib/profile/relic-config";
+import {
+  defaultEncryptedBiographyData,
+  defaultCipherStandingData,
+  defaultNetNeighborLinksData,
+} from "@/lib/profile/profile-module-templates";
+import {
+  getModuleContentStatus,
+  type ModuleContentStatus,
+  type RelicModuleData,
+} from "@/lib/profile/profile-module-data";
+import { EncryptedBiographyEditor } from "@/components/profile/relic-editors/EncryptedBiographyEditor";
+import { CipherStandingEditor } from "@/components/profile/relic-editors/CipherStandingEditor";
+import { NetNeighborLinksEditor } from "@/components/profile/relic-editors/NetNeighborLinksEditor";
 import styles from "@/components/profile/profile-pages.module.css";
 
 const MODULE_LABELS: Record<string, string> = {
   character_card: "Character Card",
-  bio: "Biography",
+  bio: "Encrypted Biography",
   badges: "Badge / Relic Display",
   faction: "Faction Display",
   missions: "Mission Records",
@@ -15,49 +31,172 @@ const MODULE_LABELS: Record<string, string> = {
   spotify: "Signal Soundtrack",
 };
 
+const MODULE_DESCRIPTIONS: Record<string, string> = {
+  bio: "Semi-encrypted public biography panel for your Profile World.",
+  ciphers: "Cipher progress, Oracular Relay standing, and puzzle identity.",
+  links: "Approved old-web buttons and safe community links.",
+};
+
+const EDITABLE_MODULES = new Set(["bio", "ciphers", "links"]);
+
+const STATUS_LABELS: Record<ModuleContentStatus, string> = {
+  hidden: "hidden",
+  "visible-starter": "starter template",
+  "visible-custom": "custom content",
+  "needs-review": "needs review",
+};
+
 interface RelicModuleManagerProps {
-  modules: RelicModuleConfig[];
-  onChange: (modules: RelicModuleConfig[]) => void;
+  config: RelicBuildConfig;
+  world: ProfileWorldData;
+  approvedNeighbors: NetNeighborPublicCard[];
+  onChange: (config: RelicBuildConfig) => void;
 }
 
-export function RelicModuleManager({ modules, onChange }: RelicModuleManagerProps) {
+export function RelicModuleManager({
+  config,
+  world,
+  approvedNeighbors,
+  onChange,
+}: RelicModuleManagerProps) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  function updateModules(modules: RelicModuleConfig[]) {
+    onChange({ ...config, modules });
+  }
+
+  function updateModuleData(moduleData: RelicModuleData) {
+    onChange({ ...config, moduleData });
+  }
+
   function toggle(type: string) {
-    onChange(
-      modules.map((m) => (m.type === type ? { ...m, visible: !m.visible } : m)),
+    updateModules(
+      config.modules.map((m) => (m.type === type ? { ...m, visible: !m.visible } : m)),
     );
   }
 
   function updateTitle(type: string, title: string) {
-    onChange(
-      modules.map((m) => (m.type === type ? { ...m, title: title || undefined } : m)),
+    updateModules(
+      config.modules.map((m) => (m.type === type ? { ...m, title: title || undefined } : m)),
     );
   }
 
-  const sorted = [...modules].sort((a, b) => a.sortOrder - b.sortOrder);
+  function resetModuleTemplate(type: string) {
+    const moduleData = { ...config.moduleData };
+    if (type === "bio") {
+      moduleData.encryptedBiography = {
+        ...defaultEncryptedBiographyData(),
+        updatedAt: new Date().toISOString(),
+      };
+    } else if (type === "ciphers") {
+      moduleData.cipherStanding = defaultCipherStandingData();
+    } else if (type === "links") {
+      moduleData.netNeighborLinks = defaultNetNeighborLinksData();
+    }
+    updateModuleData(moduleData);
+  }
+
+  const sorted = [...config.modules].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <div>
-      {sorted.map((mod) => (
-        <div key={mod.type} className={styles.moduleRow}>
-          <span>{MODULE_LABELS[mod.type] ?? mod.type}</span>
-          <div className="flex items-center gap-2">
-            <input
-              type="text"
-              className={styles.themeInput}
-              value={mod.title ?? ""}
-              placeholder="Module title"
-              onChange={(e) => updateTitle(mod.type, e.target.value)}
-              aria-label={`Title for ${MODULE_LABELS[mod.type] ?? mod.type}`}
-            />
-            <input
-              type="checkbox"
-              checked={mod.visible}
-              onChange={() => toggle(mod.type)}
-              aria-label={`Show ${MODULE_LABELS[mod.type] ?? mod.type}`}
-            />
+      {sorted.map((mod) => {
+        const status = EDITABLE_MODULES.has(mod.type)
+          ? getModuleContentStatus(
+              mod.type as "bio" | "ciphers" | "links",
+              mod.visible,
+              config.moduleData,
+              world,
+            )
+          : mod.visible
+            ? "visible-custom"
+            : "hidden";
+
+        return (
+          <div key={mod.type} className={styles.moduleCard}>
+            <div className={styles.moduleRow}>
+              <div className={styles.moduleRowMain}>
+                <span className={styles.moduleName}>
+                  {MODULE_LABELS[mod.type] ?? mod.type}
+                </span>
+                {MODULE_DESCRIPTIONS[mod.type] ? (
+                  <span className={styles.moduleDesc}>{MODULE_DESCRIPTIONS[mod.type]}</span>
+                ) : null}
+                <span className={`${styles.moduleStatusChip} ${styles[`moduleStatus_${status.replace(/-/g, "_")}`]}`}>
+                  {STATUS_LABELS[status]}
+                </span>
+              </div>
+              <div className={styles.moduleRowControls}>
+                <label className={styles.moduleSwitchLabel}>
+                  <span className="sr-only">Show {MODULE_LABELS[mod.type]}</span>
+                  <input
+                    type="checkbox"
+                    checked={mod.visible}
+                    onChange={() => toggle(mod.type)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className={styles.moduleRowSecondary}>
+              <input
+                type="text"
+                className={styles.themeInput}
+                value={mod.title ?? ""}
+                placeholder="Module title"
+                onChange={(e) => updateTitle(mod.type, e.target.value)}
+                aria-label={`Title for ${MODULE_LABELS[mod.type] ?? mod.type}`}
+              />
+              {EDITABLE_MODULES.has(mod.type) ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.moduleEditBtn}
+                    onClick={() =>
+                      setExpanded(expanded === mod.type ? null : mod.type)
+                    }
+                  >
+                    {expanded === mod.type ? "Close" : "Edit"}
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.moduleResetBtn}
+                    onClick={() => resetModuleTemplate(mod.type)}
+                  >
+                    Reset template
+                  </button>
+                </>
+              ) : null}
+            </div>
+
+            {expanded === mod.type && mod.type === "bio" ? (
+              <EncryptedBiographyEditor
+                data={config.moduleData?.encryptedBiography}
+                onChange={(encryptedBiography) =>
+                  updateModuleData({ ...config.moduleData, encryptedBiography })
+                }
+              />
+            ) : null}
+            {expanded === mod.type && mod.type === "ciphers" ? (
+              <CipherStandingEditor
+                data={config.moduleData?.cipherStanding}
+                onChange={(cipherStanding) =>
+                  updateModuleData({ ...config.moduleData, cipherStanding })
+                }
+              />
+            ) : null}
+            {expanded === mod.type && mod.type === "links" ? (
+              <NetNeighborLinksEditor
+                data={config.moduleData?.netNeighborLinks}
+                approvedNeighbors={approvedNeighbors}
+                onChange={(netNeighborLinks) =>
+                  updateModuleData({ ...config.moduleData, netNeighborLinks })
+                }
+              />
+            ) : null}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

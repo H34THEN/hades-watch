@@ -3,6 +3,7 @@
 import { ProfileWorldRenderer } from "@/components/profile/ProfileWorldRenderer";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
 import type { ProfileWorldData } from "@/lib/queries/profile-world";
+import type { NetNeighborPublicCard } from "@/lib/queries/net-neighbors";
 import type { RelicBuildConfig } from "@/lib/profile/relic-config";
 import { hasVisibleProfileWorldContent } from "@/lib/profile/profile-world-content";
 import styles from "@/components/profile/profile-pages.module.css";
@@ -10,6 +11,7 @@ import styles from "@/components/profile/profile-pages.module.css";
 interface ProfileWorldPreviewSectionProps {
   world: ProfileWorldData;
   relicConfig: RelicBuildConfig;
+  resolvedNetNeighbors?: NetNeighborPublicCard[];
   showEditLinks?: boolean;
   buildName?: string | null;
 }
@@ -17,6 +19,7 @@ interface ProfileWorldPreviewSectionProps {
 export function ProfileWorldPreviewSection({
   world,
   relicConfig,
+  resolvedNetNeighbors = [],
   showEditLinks = false,
   buildName,
 }: ProfileWorldPreviewSectionProps) {
@@ -34,6 +37,7 @@ export function ProfileWorldPreviewSection({
         <ProfileWorldRenderer
           world={world}
           relicConfig={relicConfig}
+          resolvedNetNeighbors={resolvedNetNeighbors}
           showEditLinks={showEditLinks}
           embedded
         />

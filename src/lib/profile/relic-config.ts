@@ -1,4 +1,12 @@
 import type { RelicLayoutKey } from "@/lib/profile/relic-frames";
+import {
+  defaultRelicModuleData,
+  mergeRelicModuleData,
+} from "@/lib/profile/profile-module-templates";
+import {
+  parseRelicModuleData,
+  type RelicModuleData,
+} from "@/lib/profile/profile-module-data";
 
 export type RelicFontKey = "terminal" | "sans" | "serif";
 export type RelicBorderKey = "solid" | "double" | "dashed";
@@ -46,7 +54,10 @@ export interface RelicBuildConfig {
   layout: RelicLayoutKey;
   theme: RelicThemeConfig;
   modules: RelicModuleConfig[];
+  moduleData?: RelicModuleData;
 }
+
+export type { RelicModuleData };
 
 export const DEFAULT_RELIC_THEME: RelicThemeConfig = {
   background: "#08080d",
@@ -82,6 +93,7 @@ export function createDefaultRelicBuild(layout: RelicLayoutKey = "standard_dossi
     layout,
     theme: { ...DEFAULT_RELIC_THEME },
     modules: DEFAULT_RELIC_MODULES.map((m) => ({ ...m })),
+    moduleData: defaultRelicModuleData(),
   };
 }
 
@@ -90,17 +102,80 @@ export function parseRelicBuildConfig(raw: unknown): RelicBuildConfig {
   const data = raw as Partial<RelicBuildConfig>;
   const layout = data.layout ?? "standard_dossier";
   const theme = { ...DEFAULT_RELIC_THEME, ...(data.theme ?? {}) };
-  const modules =
-    Array.isArray(data.modules) && data.modules.length > 0
-      ? data.modules.map((m, i) => ({
-          type: (m as RelicModuleConfig).type ?? "bio",
-          region: (m as RelicModuleConfig).region ?? "main",
-          title: (m as RelicModuleConfig).title,
-          visible: (m as RelicModuleConfig).visible !== false,
-          sortOrder: (m as RelicModuleConfig).sortOrder ?? i,
-        }))
-      : DEFAULT_RELIC_MODULES.map((m) => ({ ...m }));
-  return { layout, theme, modules };
+
+  let modules: RelicModuleConfig[];
+  let moduleData: RelicModuleData;
+
+  if (data.moduleData) {
+    modules = parseRelicModulesList(data.modules);
+    moduleData = parseRelicModuleData(data.moduleData);
+  } else {
+    const stored = parseStoredModuleConfig(data.modules);
+    modules = stored.modules;
+    moduleData = stored.moduleData;
+  }
+
+  return { layout, theme, modules, moduleData };
+}
+
+export interface StoredRelicModuleConfig {
+  modules: RelicModuleConfig[];
+  moduleData: RelicModuleData;
+}
+
+function parseRelicModulesList(raw: unknown): RelicModuleConfig[] {
+  if (!Array.isArray(raw) || raw.length === 0) {
+    return DEFAULT_RELIC_MODULES.map((m) => ({ ...m }));
+  }
+  return raw.map((m, i) => ({
+    type: (m as RelicModuleConfig).type ?? "bio",
+    region: (m as RelicModuleConfig).region ?? "main",
+    title: (m as RelicModuleConfig).title,
+    visible: (m as RelicModuleConfig).visible !== false,
+    sortOrder: (m as RelicModuleConfig).sortOrder ?? i,
+  }));
+}
+
+/** Parse module visibility list + module content from DB (array legacy or object wrapper). */
+export function parseStoredModuleConfig(raw: unknown): StoredRelicModuleConfig {
+  if (Array.isArray(raw)) {
+    return {
+      modules: parseRelicModulesList(raw),
+      moduleData: defaultRelicModuleData(),
+    };
+  }
+  if (raw && typeof raw === "object" && Array.isArray((raw as StoredRelicModuleConfig).modules)) {
+    const stored = raw as StoredRelicModuleConfig;
+    return {
+      modules: parseRelicModulesList(stored.modules),
+      moduleData: parseRelicModuleData(stored.moduleData),
+    };
+  }
+  return {
+    modules: DEFAULT_RELIC_MODULES.map((m) => ({ ...m })),
+    moduleData: defaultRelicModuleData(),
+  };
+}
+
+export function serializeModuleConfig(config: RelicBuildConfig): StoredRelicModuleConfig {
+  return {
+    modules: config.modules,
+    moduleData: config.moduleData ?? defaultRelicModuleData(),
+  };
+}
+
+export function parseRelicBuildFromParts(parts: {
+  layout?: string | null;
+  theme?: unknown;
+  moduleStore?: unknown;
+}): RelicBuildConfig {
+  const { modules, moduleData } = parseStoredModuleConfig(parts.moduleStore);
+  return {
+    layout: (parts.layout as RelicLayoutKey) ?? "standard_dossier",
+    theme: { ...DEFAULT_RELIC_THEME, ...((parts.theme as Partial<RelicThemeConfig>) ?? {}) },
+    modules,
+    moduleData,
+  };
 }
 
 export function relicThemeToCssVars(theme: RelicThemeConfig): Record<string, string> {

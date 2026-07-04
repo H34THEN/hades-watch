@@ -7,7 +7,7 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import { requireAuth, isApprovedUser } from "@/lib/auth/session";
 import { getProfileWorldPublishStatus } from "@/lib/profile/profile-world-status";
 import { getProfileWorldForUser } from "@/lib/queries/profile-world";
-import { getActiveRelicConfigForUser } from "@/lib/queries/relic-zone";
+import { getActiveRelicConfigForUser, resolveNetNeighborsForConfig } from "@/lib/queries/relic-zone";
 
 export const metadata = { title: "Profile World" };
 
@@ -19,6 +19,7 @@ export default async function ProfileWorldOwnerPage() {
   let world;
   let relicConfig;
   let publishStatus;
+  let resolvedNetNeighbors;
 
   try {
     [world, relicConfig, publishStatus] = await Promise.all([
@@ -26,6 +27,7 @@ export default async function ProfileWorldOwnerPage() {
       getActiveRelicConfigForUser(user.id),
       getProfileWorldPublishStatus(user.id),
     ]);
+    resolvedNetNeighbors = await resolveNetNeighborsForConfig(relicConfig);
   } catch {
     return (
       <ProfilePageShell
@@ -83,6 +85,7 @@ export default async function ProfileWorldOwnerPage() {
         <ProfileWorldPreviewSection
           world={world}
           relicConfig={relicConfig}
+          resolvedNetNeighbors={resolvedNetNeighbors}
           showEditLinks={isApprovedUser(user)}
           buildName={publishStatus.buildName}
         />

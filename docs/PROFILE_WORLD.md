@@ -42,6 +42,16 @@ npm run db:backfill:profile-slugs
 
 Component: `src/components/profile/ProfileWorldView.tsx`
 
+## Relic Zone modules (Encrypted Biography, Cipher Standing, Net Neighbor Links)
+
+Configurable modules with starter templates, edit flows, and public render. See [PROFILE_WORLD_MODULES.md](./PROFILE_WORLD_MODULES.md).
+
+- Editor: `/profile/relic-zone`
+- Owner preview: `/profile/world`
+- Public: `/profile/world/[callsign]`
+
+Enabled modules always show content (custom or starter). Toggles persist in Active Relic / draft config.
+
 ## Mirror Chamber HUD
 
 The avatar is not a plain square card. It renders inside `AvatarHudFrame`:

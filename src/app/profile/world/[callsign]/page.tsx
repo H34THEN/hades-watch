@@ -3,7 +3,7 @@ import { ProfileWorldRenderer } from "@/components/profile/ProfileWorldRenderer"
 import { AccessDenied } from "@/components/layout/AccessDenied";
 import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { getPublicProfileByHandle } from "@/lib/queries/profile-world";
-import { getActiveRelicConfigForUser } from "@/lib/queries/relic-zone";
+import { getActiveRelicConfigForUser, resolveNetNeighborsForConfig } from "@/lib/queries/relic-zone";
 import { RESERVED_CALLSIGNS } from "@/lib/profile/callsign";
 import { prisma } from "@/lib/prisma";
 
@@ -41,11 +41,15 @@ export default async function PublicProfileWorldPage({
   const relicConfig = character
     ? await getActiveRelicConfigForUser(character.userId)
     : null;
+  const resolvedNetNeighbors = relicConfig
+    ? await resolveNetNeighborsForConfig(relicConfig)
+    : [];
 
   return (
     <ProfileWorldRenderer
       world={world}
       relicConfig={relicConfig}
+      resolvedNetNeighbors={resolvedNetNeighbors}
       showEditLinks={world.isOwner}
       isPublicView={!world.isOwner}
     />

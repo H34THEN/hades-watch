@@ -374,6 +374,11 @@ Deployment runbooks finalized for Hostinger VPS (`hadeswatch.com`). Operator exe
 | `npm run db:generate` | Generate Prisma client |
 | `npm run db:migrate` | Run Prisma migrations (dev only) |
 | `npm run db:deploy` | Apply migrations (production) |
+| `npm run db:seed` | Canonical upsert seed (production-safe) |
+| `npm run db:release` | Migrate + generate + canonical seed |
+| `npm run deploy:update` | Same as `db:release` — post-pull DB + seed |
+| `npm run deploy:full` | `deploy:update` + `build` — typical VPS deploy |
+| `npm run assets:sync` | Migrate source PNGs + regenerate avatar registry (dev) |
 | `npm run db:seed` | Seed roles and dev invites (dev only) |
 | `npm run db:bootstrap` | One-time Owner invite (production, gated) |
 | `npm run db:studio` | Prisma Studio |

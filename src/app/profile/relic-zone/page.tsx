@@ -2,6 +2,7 @@ import { RelicZoneEditorPage } from "@/components/profile/RelicZoneEditorPage";
 import { AccessDenied } from "@/components/layout/AccessDenied";
 import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { getProfileWorldForUser } from "@/lib/queries/profile-world";
+import { getApprovedNetNeighbors } from "@/lib/queries/net-neighbors";
 import { getRelicZoneForUser } from "@/lib/queries/relic-zone";
 
 export const metadata = { title: "Relic Zone" };
@@ -25,9 +26,10 @@ export default async function RelicZoneRoutePage() {
     );
   }
 
-  const [world, editorData] = await Promise.all([
+  const [world, editorData, approvedNeighbors] = await Promise.all([
     getProfileWorldForUser(user.id, { viewerId: user.id }),
     getRelicZoneForUser(user.id),
+    getApprovedNetNeighbors(),
   ]);
 
   if (!world) {
@@ -36,5 +38,11 @@ export default async function RelicZoneRoutePage() {
     );
   }
 
-  return <RelicZoneEditorPage world={world} editorData={editorData} />;
+  return (
+    <RelicZoneEditorPage
+      world={world}
+      editorData={editorData}
+      approvedNeighbors={approvedNeighbors}
+    />
+  );
 }
