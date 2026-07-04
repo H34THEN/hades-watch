@@ -4,6 +4,10 @@ import { revalidatePath } from "next/cache";
 import { writeAuditLog } from "@/lib/audit";
 import { requireAuth } from "@/lib/auth/session";
 import { requireAdminUser } from "@/lib/auth/guards";
+import {
+  PROFILE_WORLD_REVALIDATE_PATHS,
+  recordMissionCompletionFieldLog,
+} from "@/lib/missions/completion-hooks";
 import { prisma } from "@/lib/prisma";
 import {
   resolveAlliance,
@@ -406,6 +410,22 @@ export async function completeMissionAction(questId: string): Promise<ActionResu
     data: { status: "Completed", completedAt: new Date() },
   });
 
+  const quest = await prisma.quest.findUnique({
+    where: { id: questId },
+    select: { title: true },
+  });
+  const character = await prisma.character.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  if (quest) {
+    await recordMissionCompletionFieldLog({
+      userId: user.id,
+      missionTitle: quest.title,
+      characterId: character?.id,
+    });
+  }
+
   await writeAuditLog({
     action: "mission.complete",
     actorId: user.id,
@@ -415,6 +435,9 @@ export async function completeMissionAction(questId: string): Promise<ActionResu
 
   revalidatePath("/mmo");
   revalidatePath("/mmo/missions");
+  for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
+    revalidatePath(path);
+  }
   return { success: true };
 }
 

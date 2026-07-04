@@ -3,6 +3,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { MmoNav } from "@/components/mmo/MmoNav";
 import { MissionBadgePlaceholder } from "@/components/mmo/MissionBadgePlaceholder";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
+import { CommandButton } from "@/components/terminal/CommandButton";
 import {
   FIRST_DESCENT_PACK_INTRO,
   FIRST_DESCENT_PACK_ID,
@@ -132,6 +133,27 @@ export default async function MissionsPage() {
         </p>
       </TerminalPanel>
       <MissionList missions={underwatchCivic} />
+
+      {firstDescent.length === 0 && underwatchCivic.length === 0 ? (
+        <TerminalPanel title="mission.empty" className="mt-8">
+          <p className="text-sm text-muted-foreground">
+            No active field missions are seeded yet. Run mission seed scripts or open field
+            assignments while the Dead Index syncs.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/mmo/assignments">
+              <CommandButton size="sm" variant="outline">
+                View Field Assignments
+              </CommandButton>
+            </Link>
+            <Link href="/mmo/play">
+              <CommandButton size="sm" variant="outline">
+                Open Play Hub
+              </CommandButton>
+            </Link>
+          </div>
+        </TerminalPanel>
+      ) : null}
     </PageShell>
   );
 }

@@ -90,7 +90,7 @@ export function MmoDeadDropForm({
     return (
       <div>
         <CommandButton disabled={isPending} onClick={markRemembered}>
-          Mark Remembered
+          Mark Ready
         </CommandButton>
         {error && <SystemAlert title="Error" message={error} variant="error" />}
         {success && <SystemAlert title="Remembered" message={success} variant="success" />}

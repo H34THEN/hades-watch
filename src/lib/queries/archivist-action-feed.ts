@@ -19,6 +19,7 @@ export async function getArchivistActionFeed(): Promise<{
     archivePending,
     mmoSubmissions,
     playSubmissions,
+    missionSubmissions,
     modReports,
     communitySubs,
     volunteerResponses,
@@ -54,6 +55,15 @@ export async function getArchivistActionFeed(): Promise<{
       take: 50,
       include: {
         prompt: { select: { title: true, slug: true, functionSlug: true } },
+        user: { select: { name: true, email: true } },
+      },
+    }),
+    prisma.missionSubmission.findMany({
+      where: { status: "Pending" },
+      orderBy: { submittedAt: "asc" },
+      take: 50,
+      include: {
+        quest: { select: { title: true, slug: true } },
         user: { select: { name: true, email: true } },
       },
     }),
@@ -172,6 +182,23 @@ export async function getArchivistActionFeed(): Promise<{
         { action: "request_revision", label: "Request Revision", requiresNote: true },
         { action: "open", label: "Open MMO Submissions" },
       ],
+    });
+  }
+
+  for (const s of missionSubmissions) {
+    items.push({
+      id: `mission_submission:${s.id}`,
+      sourceType: "mission_submission",
+      sourceId: s.id,
+      title: s.quest.title,
+      summary: `Field mission proof pending review · ${s.quest.slug}`,
+      status: "pending",
+      priority: "normal",
+      category: "Missions",
+      createdAt: s.submittedAt,
+      actorName: actorLabel(s.user.name, s.user.email),
+      targetUrl: "/admin/missions",
+      actions: [{ action: "open", label: "Open Mission Admin" }],
     });
   }
 
@@ -341,6 +368,7 @@ export async function getArchivistActionFeed(): Promise<{
     netNeighbors: netNeighbors.length,
     archive: archivePending.length,
     mmoDeadDrops: mmoSubmissions.length,
+    missionSubmissions: missionSubmissions.length,
     moderation: modReports.length,
     community:
       communitySubs.length + volunteerResponses.length + guildsPending.length + loreSubmissions.length,

@@ -10,8 +10,19 @@ Relic Zone modules are visibility toggles plus optional **module content** store
 | `ciphers` | Cipher Standing | `cipherStanding` |
 | `links` | Net Neighbor Links | `netNeighborLinks` |
 | `missions` | Mission Records | `missionRecords` |
+| `spotify` | Signal Soundtrack | `signalSoundtrack` |
 
 Other modules (`character_card`, `badges`, `faction`, etc.) use dossier / customization data only. See [MISSION_RECORDS_MODULE.md](./MISSION_RECORDS_MODULE.md) for layout under Mirror Chamber.
+
+## Right aside stack (Mirror column)
+
+When enabled, modules render in this order:
+
+1. **Mirror Chamber** (`character_card` / Avatar HUD)
+2. **Mission Records** (`missions`) — if visible
+3. **Signal Soundtrack** (`spotify`) — if visible
+
+Signal Soundtrack is not rendered in the main column; it shares the HUD frame style with Mission Records.
 
 ## Config shape
 
@@ -71,6 +82,7 @@ Enabled modules **never render blank**. If no custom content exists, a starter t
 - **Cipher Standing** — honest zero-state with relay status, rank, solved count (from dossier)
 - **Net Neighbor Links** — empty shelf copy + CTA to `/net-neighbors`
 - **Mission Records** — preview template rows under Mirror Chamber when no completions exist
+- **Signal Soundtrack** — preview template broadcast rows when no playlist is configured; Spotify embed is user-controlled (no autoplay)
 
 Editor-only hint (`MODULE AWAITING SIGNAL`) appears in preview/edit, not on public pages.
 
@@ -84,7 +96,7 @@ Global nav keyboard handlers use `isEditableTarget()` (`src/lib/keyboard/is-edit
 
 1. Open `/profile/relic-zone`
 2. Toggle module visibility — preview updates immediately
-3. Click **Edit** on Encrypted Biography, Cipher Standing, Net Neighbor Links, or Mission Records
+3. Click **Edit** on Encrypted Biography, Cipher Standing, Net Neighbor Links, Mission Records, or Signal Soundtrack
 4. **Save Draft** or **Publish Profile**
 
 Disabled modules hide from preview; saved content is retained.

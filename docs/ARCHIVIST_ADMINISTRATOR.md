@@ -9,6 +9,7 @@ Aggregates pending signals from existing admin/moderation systems into one actio
 - Net Neighbor submissions
 - Archive items (`PENDING_REVIEW`)
 - MMO Dead Drop submissions
+- Mission submissions (`MissionSubmission` status `Pending`)
 - Moderation reports (Open/Reviewing)
 - Community builder submissions
 - Volunteer responses
@@ -31,6 +32,7 @@ Missing modules are skipped gracefully — the page never crashes on empty sourc
 | Net Neighbor | ✓ | ✓ | — | ✓ |
 | Archive item | Publish | Remove | — | ✓ |
 | MMO Dead Drop submission | ✓ | ✓ | ✓ | ✓ |
+| Mission submission | — | — | — | ✓ (Open Mission Admin) |
 | Community submission | Accept | Reject | ✓ | ✓ |
 | Volunteer response | Accept | Decline | — | ✓ |
 | Avatar Forge access | ✓ (Owner) | ✓ (Owner) | — | ✓ |

@@ -19,6 +19,8 @@ import { EncryptedBiographyEditor } from "@/components/profile/relic-editors/Enc
 import { CipherStandingEditor } from "@/components/profile/relic-editors/CipherStandingEditor";
 import { NetNeighborLinksEditor } from "@/components/profile/relic-editors/NetNeighborLinksEditor";
 import { MissionRecordsEditor } from "@/components/profile/relic-editors/MissionRecordsEditor";
+import { SignalSoundtrackEditor } from "@/components/profile/relic-editors/SignalSoundtrackEditor";
+import { defaultSignalSoundtrackData } from "@/lib/profile/signal-soundtrack";
 import styles from "@/components/profile/profile-pages.module.css";
 
 const MODULE_LABELS: Record<string, string> = {
@@ -38,9 +40,10 @@ const MODULE_DESCRIPTIONS: Record<string, string> = {
   ciphers: "Cipher progress, Oracular Relay standing, and puzzle identity.",
   links: "Approved old-web buttons and safe community links.",
   missions: "Completed field objectives under the Mirror Chamber — same column footprint.",
+  spotify: "Spotify broadcast chamber under Mission Records in the Mirror column stack.",
 };
 
-const EDITABLE_MODULES = new Set(["bio", "ciphers", "links", "missions"]);
+const EDITABLE_MODULES = new Set(["bio", "ciphers", "links", "missions", "spotify"]);
 
 const STATUS_LABELS: Record<ModuleContentStatus, string> = {
   hidden: "hidden",
@@ -97,6 +100,8 @@ export function RelicModuleManager({
       moduleData.netNeighborLinks = defaultNetNeighborLinksData();
     } else if (type === "missions") {
       moduleData.missionRecords = defaultMissionRecordsData();
+    } else if (type === "spotify") {
+      moduleData.signalSoundtrack = defaultSignalSoundtrackData();
     }
     updateModuleData(moduleData);
   }
@@ -204,6 +209,14 @@ export function RelicModuleManager({
                 data={config.moduleData?.missionRecords}
                 onChange={(missionRecords) =>
                   updateModuleData({ ...config.moduleData, missionRecords })
+                }
+              />
+            ) : null}
+            {expanded === mod.type && mod.type === "spotify" ? (
+              <SignalSoundtrackEditor
+                data={config.moduleData?.signalSoundtrack}
+                onChange={(signalSoundtrack) =>
+                  updateModuleData({ ...config.moduleData, signalSoundtrack })
                 }
               />
             ) : null}

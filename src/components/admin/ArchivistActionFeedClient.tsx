@@ -86,6 +86,14 @@ export function ArchivistActionFeedClient({ items, stats }: ArchivistActionFeedC
           <p className={styles.statValue}>{stats.netNeighbors}</p>
         </div>
         <div className={styles.statChip}>
+          <p className={styles.statLabel}>Dead Drops</p>
+          <p className={styles.statValue}>{stats.mmoDeadDrops}</p>
+        </div>
+        <div className={styles.statChip}>
+          <p className={styles.statLabel}>Missions</p>
+          <p className={styles.statValue}>{stats.missionSubmissions}</p>
+        </div>
+        <div className={styles.statChip}>
           <p className={styles.statLabel}>Moderation</p>
           <p className={styles.statValue}>{stats.moderation}</p>
         </div>
@@ -96,7 +104,7 @@ export function ArchivistActionFeedClient({ items, stats }: ArchivistActionFeedC
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {["all", "urgent", "archive", "moderation", "net", "community", "dead"].map((f) => (
+        {["all", "urgent", "archive", "moderation", "net", "community", "dead", "missions"].map((f) => (
           <CommandButton
             key={f}
             size="sm"

@@ -6,6 +6,11 @@ import { requireModeratorUser } from "@/lib/auth/guards";
 import { isApprovedUser, requireApprovedAuth } from "@/lib/auth/session";
 import { getMissionDefinitionBySlug } from "@/lib/missions/registry";
 import { getMissionDetailForUser } from "@/lib/missions/queries";
+import {
+  PROFILE_WORLD_REVALIDATE_PATHS,
+  recordMissionCompletionFieldLog,
+  recordMissionSubmissionFieldLog,
+} from "@/lib/missions/completion-hooks";
 import { prisma } from "@/lib/prisma";
 
 export type ActionResult =
@@ -156,10 +161,23 @@ export async function submitMissionProofAction(
     metadata: { slug: questSlug },
   });
 
+  const character = await prisma.character.findUnique({
+    where: { userId: user.id },
+    select: { id: true },
+  });
+  await recordMissionSubmissionFieldLog({
+    userId: user.id,
+    missionTitle: mission.title,
+    characterId: character?.id,
+    approved: false,
+  });
+
   revalidatePath("/mmo/missions");
   revalidatePath(`/mmo/missions/${questSlug}`);
-  revalidatePath("/profile");
   revalidatePath("/admin/missions");
+  for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
+    revalidatePath(path);
+  }
   return { success: true };
 }
 
@@ -258,6 +276,16 @@ export async function approveMissionSubmissionAction(
         },
         update: { status: "Completed", completedAt: new Date() },
       });
+
+      const character = await prisma.character.findUnique({
+        where: { userId: submission.userId },
+        select: { id: true },
+      });
+      await recordMissionCompletionFieldLog({
+        userId: submission.userId,
+        missionTitle: submission.quest.title,
+        characterId: character?.id,
+      });
     }
   }
 
@@ -287,7 +315,9 @@ export async function approveMissionSubmissionAction(
   revalidatePath("/admin/missions");
   revalidatePath("/mmo/missions");
   revalidatePath(`/mmo/missions/${submission.quest.slug}`);
-  revalidatePath("/profile");
+  for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
+    revalidatePath(path);
+  }
   return { success: true };
 }
 

@@ -242,7 +242,12 @@ export async function markDeadDropRememberedAction(dropSlug: string): Promise<Te
   });
 
   revalidatePath(`/mmo/dead-drops/${dropSlug}`);
+  revalidatePath(`/dead-drops/${dropSlug}`);
+  revalidatePath("/dead-drops");
   revalidatePath("/mmo/field-log");
+  for (const path of ["/profile/world", "/profile/relic-zone"]) {
+    revalidatePath(path);
+  }
   return { success: true, message: drop.successText };
 }
 

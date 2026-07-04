@@ -47,6 +47,7 @@ export interface ArchivistFeedStats {
   netNeighbors: number;
   archive: number;
   mmoDeadDrops: number;
+  missionSubmissions: number;
   moderation: number;
   community: number;
   media: number;

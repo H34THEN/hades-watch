@@ -9,6 +9,7 @@ import { DossierBadgeList } from "@/components/profile/DossierBadgeList";
 import { EncryptedBiographyPanel } from "@/components/profile/modules/EncryptedBiographyPanel";
 import { CipherStandingPanel } from "@/components/profile/modules/CipherStandingPanel";
 import { MissionRecordsPanel } from "@/components/profile/modules/MissionRecordsPanel";
+import { SignalSoundtrackPanel } from "@/components/profile/modules/SignalSoundtrackPanel";
 import { NetNeighborLinksPanel } from "@/components/profile/modules/NetNeighborLinksPanel";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
 import Link from "next/link";
@@ -37,7 +38,9 @@ function showCharacterHeader(hiddenModules: Set<string> | undefined) {
 
 function showMirrorColumn(hiddenModules: Set<string> | undefined) {
   return (
-    !isHidden(hiddenModules, "character_card") || !isHidden(hiddenModules, "missions")
+    !isHidden(hiddenModules, "character_card") ||
+    !isHidden(hiddenModules, "missions") ||
+    !isHidden(hiddenModules, "spotify")
   );
 }
 
@@ -272,18 +275,6 @@ export function ProfileWorldView({
                 />
               ) : null}
 
-              {!isHidden(hiddenModules, "spotify") && world.spotifyEmbedUrl && (
-                <TerminalPanel title={moduleTitles?.spotify ?? "signal.soundtrack"}>
-                  <iframe
-                    title="Spotify playlist"
-                    src={world.spotifyEmbedUrl}
-                    className="h-80 w-full border border-border/40"
-                    loading="lazy"
-                    allow="encrypted-media"
-                  />
-                </TerminalPanel>
-              )}
-
               {!isHidden(hiddenModules, "relic_iframe") && world.showRelicZone && (
                 <div>
                   {world.relicSrcDoc ? (
@@ -348,6 +339,15 @@ export function ProfileWorldView({
                   world={world}
                   data={moduleData?.missionRecords}
                   title={moduleTitles?.missions}
+                  isPublicView={isPublicView || world.isPublicView}
+                  showEditLink={showEditLinks}
+                />
+              ) : null}
+              {!isHidden(hiddenModules, "spotify") ? (
+                <SignalSoundtrackPanel
+                  world={world}
+                  data={moduleData?.signalSoundtrack}
+                  title={moduleTitles?.spotify}
                   isPublicView={isPublicView || world.isPublicView}
                   showEditLink={showEditLinks}
                 />

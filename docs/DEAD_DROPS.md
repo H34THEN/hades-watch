@@ -8,6 +8,17 @@ Safe real-world-adjacent readiness prompts seeded as `MmoDeadDrop` records with 
 
 See [REAL_WORLD_READINESS_DEAD_DROPS.md](./REAL_WORLD_READINESS_DEAD_DROPS.md).
 
+### Completion pipeline
+
+```
+/dead-drops/[slug] → Mark Ready (read-only) OR submit → MmoDeadDropSubmission
+  → field log + reward hook → revalidate /dead-drops, /profile/world
+```
+
+Seed: `npm run db:seed:dead-drops:real-world` (idempotent, no fake completions).
+
+Category label for gear: **Fictional Props & Tech Gear** (not weapons).
+
 ## Text MMO Micro-Quest Cache (`/mmo/dead-drops`)
 
 Playable Underwatch micro-quests tied to rooms and loops. Seeded via `npm run db:seed:text-mmo`.

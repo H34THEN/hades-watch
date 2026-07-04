@@ -5,6 +5,7 @@ import type {
   MissionRecordsData,
   RelicModuleData,
 } from "@/lib/profile/profile-module-data";
+import { defaultSignalSoundtrackData } from "@/lib/profile/signal-soundtrack";
 
 export const ENCRYPTED_BIO_DEFAULT_TITLE = "ENCRYPTED BIOGRAPHY";
 
@@ -78,6 +79,7 @@ export function defaultRelicModuleData(): RelicModuleData {
     cipherStanding: defaultCipherStandingData(),
     netNeighborLinks: defaultNetNeighborLinksData(),
     missionRecords: defaultMissionRecordsData(),
+    signalSoundtrack: defaultSignalSoundtrackData(),
   };
 }
 
@@ -101,6 +103,10 @@ export function mergeRelicModuleData(raw: RelicModuleData | undefined): RelicMod
     missionRecords: {
       ...defaults.missionRecords,
       ...(raw?.missionRecords ?? {}),
+    },
+    signalSoundtrack: {
+      ...defaults.signalSoundtrack,
+      ...(raw?.signalSoundtrack ?? {}),
     },
   };
 }

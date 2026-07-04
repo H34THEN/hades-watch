@@ -111,6 +111,8 @@
 - Models: `UserAvatar` (pose, customPartIds), `AvatarUserPart`, `UserProfileAsset`, `UserProfileCustomization`
 - See `docs/PROFILE_WORLDS.md`, `docs/PROFILE_WORLD.md`, `docs/AVATAR_BUILDER.md`
 - **Mission Records** — completed participations + badges under Mirror Chamber — [MISSION_RECORDS_MODULE.md](./MISSION_RECORDS_MODULE.md)
+- **Signal Soundtrack** — right-stack broadcast panel under Mission Records — [PROFILE_WORLD_MODULES.md](./PROFILE_WORLD_MODULES.md)
+- **Mission completion pipeline** — [MISSION_COMPLETION_PIPELINE.md](./MISSION_COMPLETION_PIPELINE.md)
 
 ## Phase 11 — Old-Web Social Features
 

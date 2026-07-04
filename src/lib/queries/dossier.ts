@@ -144,8 +144,7 @@ export async function getDossierForUser(userId: string): Promise<DossierData | n
       createdInvites: { orderBy: { createdAt: "desc" }, take: 10 },
       missionParticipations: {
         include: { quest: true },
-        orderBy: { updatedAt: "desc" },
-        take: 10,
+        orderBy: [{ completedAt: "desc" }, { updatedAt: "desc" }],
       },
       cipherSolves: {
         include: { cipher: true },
@@ -356,7 +355,15 @@ export async function getDossierForUser(userId: string): Promise<DossierData | n
       activeMissions,
       ciphersSolved: cipherSolveCount,
       loreUnlocks: loreUnlockCount,
-      recentMissions: user.missionParticipations.slice(0, 5).map((m) => ({
+      recentMissions: user.missionParticipations
+        .filter((m) => m.status === "Completed" || m.completedAt != null)
+        .sort((a, b) => {
+          const aTime = a.completedAt?.getTime() ?? a.updatedAt.getTime();
+          const bTime = b.completedAt?.getTime() ?? b.updatedAt.getTime();
+          return bTime - aTime;
+        })
+        .slice(0, 10)
+        .map((m) => ({
         id: m.id,
         slug: m.quest.slug,
         title: m.quest.title,

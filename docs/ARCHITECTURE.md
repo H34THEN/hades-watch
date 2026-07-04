@@ -60,9 +60,9 @@ Responsive page width is controlled by `PageShell` / `AdminShell` and shared CSS
 ## Field Care Dead Drops & Archivist Feed
 
 - `/dead-drops` — safe readiness MmoDeadDrop library (`field-care-cache` loop)
-- `/admin/archivist` — Owner/Admin unified action feed
+- `/admin/archivist` — Owner/Admin unified action feed (Dead Drop + mission pending submissions)
 
-See [DEAD_DROPS.md](DEAD_DROPS.md) and [ARCHIVIST_ADMINISTRATOR.md](ARCHIVIST_ADMINISTRATOR.md).
+See [DEAD_DROPS.md](DEAD_DROPS.md), [MISSION_COMPLETION_PIPELINE.md](MISSION_COMPLETION_PIPELINE.md), and [ARCHIVIST_ADMINISTRATOR.md](ARCHIVIST_ADMINISTRATOR.md).
 
 ## Profile Dossier (Phase 7)
 
@@ -201,4 +201,4 @@ See [DEPLOYMENT.md](DEPLOYMENT.md). Live at `https://hadeswatch.com`.
 
 ## Profile World / Relic Zone modules
 
-Relic builds store module visibility + content in JSON (`RelicBuild.moduleConfig` wrapper). Render: `ProfileWorldView` + `src/components/profile/modules/*`. Docs: [PROFILE_WORLD_MODULES.md](PROFILE_WORLD_MODULES.md), [MISSION_RECORDS_MODULE.md](MISSION_RECORDS_MODULE.md). Text inputs use non-trimming sanitization during edit; `isEditableTarget` guards global keyboard handlers.
+Relic builds store module visibility + content in JSON (`RelicBuild.moduleConfig` wrapper). Render: `ProfileWorldView` + `src/components/profile/modules/*`. Right aside: Mirror Chamber → Mission Records → Signal Soundtrack. Docs: [PROFILE_WORLD_MODULES.md](PROFILE_WORLD_MODULES.md), [MISSION_RECORDS_MODULE.md](MISSION_RECORDS_MODULE.md), [MISSION_SYSTEM.md](MISSION_SYSTEM.md). Text inputs use non-trimming sanitization during edit; `isEditableTarget` guards global keyboard handlers.

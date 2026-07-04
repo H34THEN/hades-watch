@@ -34,6 +34,11 @@ export interface MissionRecordsData {
   showDates?: boolean;
 }
 
+export interface SignalSoundtrackData {
+  title?: string;
+  intro?: string;
+}
+
 export interface NetNeighborLinkEntry {
   id: string;
   source: "approved";
@@ -50,6 +55,7 @@ export interface RelicModuleData {
   cipherStanding?: CipherStandingData;
   netNeighborLinks?: NetNeighborLinksData;
   missionRecords?: MissionRecordsData;
+  signalSoundtrack?: SignalSoundtrackData;
 }
 
 export type ModuleContentStatus =
@@ -101,6 +107,9 @@ export function parseRelicModuleData(raw: unknown): RelicModuleData {
       : undefined,
     missionRecords: data.missionRecords
       ? sanitizeMissionRecords(data.missionRecords)
+      : undefined,
+    signalSoundtrack: data.signalSoundtrack
+      ? sanitizeSignalSoundtrack(data.signalSoundtrack)
       : undefined,
   });
 }
@@ -164,6 +173,21 @@ export function sanitizeMissionRecords(
     showFactionMarks: raw.showFactionMarks !== false,
     showRewards: raw.showRewards !== false,
     showDates: raw.showDates !== false,
+  };
+}
+
+export function sanitizeSignalSoundtrackInput(raw: SignalSoundtrackData): SignalSoundtrackData {
+  return sanitizeSignalSoundtrack(raw, false);
+}
+
+export function sanitizeSignalSoundtrack(
+  raw: SignalSoundtrackData,
+  trim = true,
+): SignalSoundtrackData {
+  const sanitize = trim ? sanitizePlainText : sanitizePlainTextInput;
+  return {
+    title: sanitize(raw.title ?? "", MODULE_TITLE_MAX) || undefined,
+    intro: sanitize(raw.intro ?? "", MISSION_INTRO_MAX),
   };
 }
 

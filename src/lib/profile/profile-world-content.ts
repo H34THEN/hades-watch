@@ -24,6 +24,7 @@ export function hasVisibleProfileWorldContent(
     return true;
   }
   if (moduleVisible(hidden, "missions")) return true;
+  if (moduleVisible(hidden, "spotify")) return true;
   if (moduleVisible(hidden, "ciphers")) return true;
   if (moduleVisible(hidden, "links")) return true;
   if (moduleVisible(hidden, "spotify") && world.spotifyEmbedUrl) return true;
