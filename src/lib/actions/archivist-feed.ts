@@ -134,7 +134,12 @@ export async function executeArchivistQuickAction(
         targetId: sourceId,
         metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
       });
-      revalidateArchivistPaths(["/mmo/play"]);
+      revalidateArchivistPaths([
+        "/mmo/daily-signals",
+        "/mmo/faction-calls",
+        "/community/public-works",
+        "/mmo/play",
+      ]);
       return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
     }
 

@@ -4,6 +4,8 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/mmo", label: "Hub" },
   { href: "/mmo/play", label: "Play" },
+  { href: "/mmo/daily-signals", label: "Daily Signals" },
+  { href: "/mmo/faction-calls", label: "Faction Calls" },
   { href: "/mmo/rooms", label: "Rooms" },
   { href: "/mmo/dead-drops", label: "Dead Drops" },
   { href: "/mmo/field-log", label: "Field Log" },

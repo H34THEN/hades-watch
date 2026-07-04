@@ -31,9 +31,21 @@ Text MMO actions create field logs via `src/lib/mmo/text-mmo-rewards.ts` when dr
 
 Public field logs require explicit opt-in and safe content.
 
+## Expanded play (Daily Signals, Faction Calls, Public Works)
+
+Created in `src/lib/actions/expanded-play.ts`:
+
+- Daily auto-complete: `[callsign] answered a Daily Signal.` (template per prompt)
+- Rest: `[callsign] logged a Rest Signal.`
+- Faction submit (private): `[callsign] submitted a Weekly Faction Call for review.`
+- Public Works submit (private): `[callsign] filed a Public Works signal for review: [task title].`
+- Public Works approved: `[callsign] completed a Public Works task: [task title].`
+
+Private proof body, URLs, and review notes are **never** shown in public feeds or Archivist summaries.
+
 ## UI
 
-Recent logs: `/mmo/field-log` — player-centric Dead Index trace with filters (missions, Dead Drops, rewards, pending).
+Recent logs: `/mmo/field-log` — filters include Daily Signals, Faction Calls, Public Works, missions, Dead Drops, rewards, pending.
 
 Dossier summary: `/profile/dossier/history`
 

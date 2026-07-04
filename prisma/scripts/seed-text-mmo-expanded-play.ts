@@ -13,6 +13,7 @@ import {
   MENTOR_GUIDE_PROMPTS,
   MICRO_MISSION_TEMPLATES,
   PROFILE_WORLD_CHALLENGES,
+  PUBLIC_WORKS_PROMPT,
   PUBLIC_WORKS_TASKS,
   RELIC_SETS,
   ROOM_STATE_DEFINITIONS,
@@ -347,6 +348,7 @@ async function main() {
 
   await seedPrompts(DAILY_SIGNALS, "daily signals");
   await seedPrompts(WEEKLY_FACTION_CALLS, "weekly faction calls");
+  await seedPrompts([PUBLIC_WORKS_PROMPT], "public works submission prompt");
   await seedPrompts(FIELD_ASSIGNMENTS, "field assignments");
   await seedPrompts(GUILD_PROJECTS, "guild projects");
   await seedPrompts(FORUM_QUESTS, "forum quests");

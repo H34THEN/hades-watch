@@ -49,6 +49,9 @@
     "db:seed:starter-rewards": "tsx prisma/scripts/seed-starter-rewards.ts",
     "db:seed:mmo-rewards": "tsx prisma/scripts/seed-mmo-rewards.ts",
     "db:seed:text-mmo-expanded": "tsx prisma/scripts/seed-text-mmo-expanded-play.ts",
+    "db:seed:daily-signals": "tsx prisma/scripts/seed-daily-signals.ts",
+    "db:seed:weekly-faction-calls": "tsx prisma/scripts/seed-weekly-faction-calls.ts",
+    "db:seed:public-works": "tsx prisma/scripts/seed-public-works.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh"
   },
   "dependencies": {

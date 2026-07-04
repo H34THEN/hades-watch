@@ -9,9 +9,10 @@ interface PlayPromptCardProps {
   href?: string;
   showForm?: boolean;
   highlight?: boolean;
+  returnHref?: string;
 }
 
-export function PlayPromptCard({ prompt, href, showForm = false, highlight = false }: PlayPromptCardProps) {
+export function PlayPromptCard({ prompt, href, showForm = false, highlight = false, returnHref }: PlayPromptCardProps) {
   const content = (
     <TerminalPanel title={`prompt.${prompt.slug}`} className={highlight ? styles.highlight : undefined}>
       <div className={styles.cardHeader}>
@@ -45,7 +46,13 @@ export function PlayPromptCard({ prompt, href, showForm = false, highlight = fal
           Go to route →
         </Link>
       )}
-      {showForm && <PlayPromptCompleteForm prompt={prompt} showBody={!["REST_SIGNAL", "READ_SIGNAL"].includes(prompt.actionType)} />}
+      {showForm && (
+        <PlayPromptCompleteForm
+          prompt={prompt}
+          showBody={!["REST_SIGNAL", "READ_SIGNAL"].includes(prompt.actionType)}
+          returnHref={returnHref}
+        />
+      )}
     </TerminalPanel>
   );
 

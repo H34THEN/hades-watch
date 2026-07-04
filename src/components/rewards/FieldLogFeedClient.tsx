@@ -11,6 +11,9 @@ const FILTERS: { id: PlayerTraceFilter; label: string }[] = [
   { id: "all", label: "All" },
   { id: "missions", label: "Missions" },
   { id: "dead_drops", label: "Dead Drops" },
+  { id: "daily_signals", label: "Daily Signals" },
+  { id: "faction_calls", label: "Faction Calls" },
+  { id: "public_works", label: "Public Works" },
   { id: "rewards", label: "Rewards" },
   { id: "pending", label: "Pending" },
   { id: "approved", label: "Approved" },
@@ -44,8 +47,8 @@ export function FieldLogFeedClient({ items }: FieldLogFeedClientProps) {
 
       {visible.length === 0 ? (
         <p className="font-mono text-sm text-muted-foreground">
-          No traces in this filter yet. Complete a mission or mark a Dead Drop ready to begin your
-          record.
+          No traces in this filter yet. Complete a Daily Signal, Faction Call, Public Works task,
+          mission, or Dead Drop to begin your record.
         </p>
       ) : (
         <div className={styles.traceList}>

@@ -10,6 +10,23 @@ function deadDropHref(slug: string) {
   return `/dead-drops/${slug}`;
 }
 
+function mapPlaySubmissionStatus(status: string): string {
+  switch (status) {
+    case "PENDING":
+      return "pending";
+    case "APPROVED":
+    case "AUTO_COMPLETED":
+    case "COMPLETED":
+      return "approved";
+    case "REJECTED":
+      return "rejected";
+    case "NEEDS_REVISION":
+      return "needs_revision";
+    default:
+      return status.toLowerCase();
+  }
+}
+
 function mapMissionSubmissionStatus(status: string): string {
   switch (status) {
     case "Pending":
@@ -41,8 +58,24 @@ function mapDropSubmissionStatus(status: string): string {
   }
 }
 
+function playTraceKind(functionSlug: string, proofText: string | null): PlayerTraceItem["kind"] {
+  if (proofText?.startsWith("pw-")) return "public_works";
+  if (functionSlug === "weekly-faction-calls") return "faction_call";
+  if (functionSlug === "daily-signals") return "daily_signal";
+  if (functionSlug === "public-works-board") return "public_works";
+  return "daily_signal";
+}
+
+function playTraceHref(functionSlug: string, proofText: string | null): string | undefined {
+  if (proofText?.startsWith("pw-")) return `/community/public-works/${proofText}`;
+  if (functionSlug === "weekly-faction-calls") return "/mmo/faction-calls";
+  if (functionSlug === "daily-signals") return "/mmo/daily-signals";
+  if (functionSlug === "public-works-board") return "/community/public-works";
+  return "/mmo/play";
+}
+
 export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTraceItem[]> {
-  const [participations, missionSubs, dropSubs, fieldLogs, rewardGrants] = await Promise.all([
+  const [participations, missionSubs, dropSubs, playSubs, fieldLogs, rewardGrants] = await Promise.all([
     prisma.missionParticipation.findMany({
       where: { userId },
       include: { quest: { select: { slug: true, title: true } } },
@@ -61,6 +94,14 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
       orderBy: { createdAt: "desc" },
       take: 50,
     }),
+    prisma.mmoPlayableSubmission.findMany({
+      where: { userId },
+      include: {
+        prompt: { select: { title: true, slug: true, functionSlug: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 60,
+    }),
     prisma.mmoFieldLog.findMany({
       where: { userId, status: "ACTIVE" },
       orderBy: { createdAt: "desc" },
@@ -72,6 +113,16 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
       take: 50,
     }),
   ]);
+
+  const pwSlugs = playSubs.map((s) => s.proofText).filter((s): s is string => !!s?.startsWith("pw-"));
+  const pwTasks =
+    pwSlugs.length > 0
+      ? await prisma.mmoPublicWorksTask.findMany({
+          where: { slug: { in: pwSlugs } },
+          select: { slug: true, title: true },
+        })
+      : [];
+  const pwTitleBySlug = new Map(pwTasks.map((t) => [t.slug, t.title]));
 
   const items: PlayerTraceItem[] = [];
   const seenMissionComplete = new Set<string>();
@@ -125,6 +176,44 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
     });
   }
 
+  for (const s of playSubs) {
+    const kind = playTraceKind(s.prompt.functionSlug, s.proofText);
+    const pwTitle = s.proofText ? pwTitleBySlug.get(s.proofText) : undefined;
+    const title = pwTitle ?? s.prompt.title;
+    const status = mapPlaySubmissionStatus(s.status);
+    const summary =
+      kind === "public_works"
+        ? status === "pending"
+          ? "Public Works submission pending review."
+          : status === "approved"
+            ? "Public Works task approved."
+            : status === "needs_revision"
+              ? "Public Works revision requested."
+              : "Public Works signal recorded."
+        : kind === "faction_call"
+          ? status === "pending"
+            ? "Faction call submission pending review."
+            : status === "approved"
+              ? "Weekly Faction Call approved."
+              : "Faction call signal recorded."
+          : status === "pending"
+            ? "Daily Signal pending review."
+            : s.prompt.slug === "daily-rest-signal"
+              ? "Rest Signal logged. Rest counts."
+              : "Daily Signal recorded.";
+
+    items.push({
+      id: `play:${s.id}`,
+      kind,
+      title,
+      status,
+      summary,
+      occurredAt: s.createdAt,
+      sourceHref: playTraceHref(s.prompt.functionSlug, s.proofText),
+      visibility: s.visibility,
+    });
+  }
+
   for (const log of fieldLogs) {
     items.push({
       id: `log:${log.id}`,
@@ -152,9 +241,16 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
               ? "Reward already earned."
               : "Reward hook triggered.",
       occurredAt: g.grantedAt ?? g.createdAt,
-      sourceHref: g.sourceSlug.startsWith("ice-") || g.sourceSlug.includes("cache")
-        ? deadDropHref(g.sourceSlug)
-        : missionHref(g.sourceSlug),
+      sourceHref:
+        g.sourceSlug.startsWith("daily-") || g.sourceSlug.startsWith("weekly-")
+          ? g.sourceSlug.startsWith("weekly-")
+            ? "/mmo/faction-calls"
+            : "/mmo/daily-signals"
+          : g.sourceSlug.startsWith("pw-")
+            ? `/community/public-works/${g.sourceSlug}`
+            : g.sourceSlug.startsWith("ice-") || g.sourceSlug.includes("cache")
+              ? deadDropHref(g.sourceSlug)
+              : missionHref(g.sourceSlug),
     });
   }
 
@@ -170,8 +266,21 @@ export async function getDossierHistorySummary(userId: string) {
 
   const recentMissions = trace.filter((i) => i.kind === "mission").slice(0, 8);
   const recentDrops = trace.filter((i) => i.kind === "dead_drop").slice(0, 8);
+  const recentDailySignals = trace.filter((i) => i.kind === "daily_signal").slice(0, 6);
+  const recentFactionCalls = trace.filter((i) => i.kind === "faction_call").slice(0, 6);
+  const recentPublicWorks = trace.filter((i) => i.kind === "public_works").slice(0, 6);
   const recentLogs = trace.filter((i) => i.kind === "field_log").slice(0, 6);
   const pendingCount = trace.filter((i) => i.status === "pending" || i.status === "pending_review").length;
 
-  return { recentMissions, recentDrops, recentLogs, rewards, pendingCount, totalTrace: trace.length };
+  return {
+    recentMissions,
+    recentDrops,
+    recentDailySignals,
+    recentFactionCalls,
+    recentPublicWorks,
+    recentLogs,
+    rewards,
+    pendingCount,
+    totalTrace: trace.length,
+  };
 }

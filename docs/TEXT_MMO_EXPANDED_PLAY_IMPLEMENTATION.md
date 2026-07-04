@@ -15,6 +15,32 @@ Canonical gameplay source: [TEXT_MMO_EXPANDED_PLAY_FUNCTIONS.md](./TEXT_MMO_EXPA
 
 `RewardSourceType.play_prompt` added for expanded play reward mappings (existing `RewardMapping` model reused).
 
+## Targeted seed scripts (Daily / Faction / Public Works pass)
+
+```bash
+npm run db:seed:daily-signals
+npm run db:seed:weekly-faction-calls
+npm run db:seed:public-works
+npm run db:seed:starter-rewards   # if badge/avatar mappings changed
+npm run db:seed:text-mmo-expanded # full expanded play seed (includes all three)
+```
+
+Shared upsert helpers: `prisma/scripts/lib/seed-play-prompts.ts`
+
+## Completion pipeline (Daily / Faction / Public Works)
+
+`src/lib/actions/expanded-play.ts`:
+
+- `completePlayablePromptAction` — auto-complete or pending review; Field Log; `processSourceRewards`
+- `submitPublicWorksTaskAction` — links task via `proofText`; Archivist review
+- `reviewPlayableSubmissionAction` — approve grants rewards via `approvePendingRewardGrants` + `processSourceRewards`
+
+UI feedback: `CompletionHud` on `PlayPromptCompleteForm` and `PublicWorksSubmitForm`.
+
+Player trace kinds: `daily_signal`, `faction_call`, `public_works` in `/mmo/field-log` and `/profile/dossier/history`.
+
+See also: [DAILY_SIGNALS.md](./DAILY_SIGNALS.md), [FACTION_CALLS.md](./FACTION_CALLS.md), [PUBLIC_WORKS_BOARD.md](./PUBLIC_WORKS_BOARD.md).
+
 ## Seed Script
 
 ```bash

@@ -31,7 +31,7 @@ export default async function DailySignalsPage() {
         Tiny Underwatch prompts for days when you can do a little, read a little, rest a little, or
         leave one safe trace.
       </p>
-      <MmoTextNav active="/mmo/play" />
+      <MmoTextNav active="/mmo/daily-signals" />
 
       {(!user || !isApprovedUser(user)) && (
         <TerminalPanel title="clearance.pending" className="mb-6" status="warning">
@@ -46,13 +46,13 @@ export default async function DailySignalsPage() {
           <h2 className="mb-3 font-mono text-xs tracking-widest text-muted-foreground uppercase">
             Today&apos;s Highlighted Signal
           </h2>
-          <PlayPromptCard prompt={highlighted} showForm highlight />
+          <PlayPromptCard prompt={highlighted} showForm highlight returnHref="/mmo/daily-signals" />
         </section>
       )}
 
       <div className={styles.grid}>
         {signals.map((signal) => (
-          <PlayPromptCard key={signal.id} prompt={signal} showForm />
+          <PlayPromptCard key={signal.id} prompt={signal} showForm returnHref="/mmo/daily-signals" />
         ))}
       </div>
 

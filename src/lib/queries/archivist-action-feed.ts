@@ -248,23 +248,52 @@ export async function getArchivistActionFeed(): Promise<{
   }
 
   for (const s of playSubmissions) {
+    const isPublicWorks =
+      s.proofText?.startsWith("pw-") ||
+      s.prompt.slug === "public-works-task-submit" ||
+      s.prompt.slug === "assignment-public-works-first-step";
+    const isDaily = s.prompt.functionSlug === "daily-signals";
+    const isFaction = s.prompt.functionSlug === "weekly-faction-calls";
+    const category = isPublicWorks
+      ? "Public Works"
+      : isFaction
+        ? "Faction Calls"
+        : isDaily
+          ? "Daily Signals"
+          : "Expanded Play";
+    const targetUrl = isPublicWorks
+      ? s.proofText
+        ? `/community/public-works/${s.proofText}`
+        : "/community/public-works"
+      : isFaction
+        ? "/mmo/faction-calls"
+        : isDaily
+          ? "/mmo/daily-signals"
+          : "/mmo/play";
+
     items.push({
       id: `play_submission:${s.id}`,
       sourceType: "play_submission",
       sourceId: s.id,
-      title: s.prompt.title,
-      summary: s.body?.slice(0, 160) ?? `${s.prompt.functionSlug} submission pending review`,
+      title: isPublicWorks && s.proofText ? `Public Works · ${s.proofText}` : s.prompt.title,
+      summary: `${category} submission pending review · ${s.prompt.slug}`,
+      safePreview: "Private proof text is not shown in the Archivist feed.",
       status: "pending",
       priority: "normal",
-      category: "Expanded Play",
+      category,
       createdAt: s.createdAt,
       actorName: actorLabel(s.user.name, s.user.email),
-      targetUrl: "/mmo/play",
+      targetUrl,
+      metadata: {
+        functionSlug: s.prompt.functionSlug,
+        promptSlug: s.prompt.slug,
+        taskSlug: s.proofText ?? undefined,
+      },
       actions: [
         { action: "approve", label: "Approve" },
         { action: "reject", label: "Reject", dangerous: true },
         { action: "request_revision", label: "Request Revision", requiresNote: true },
-        { action: "open", label: "Open Play Hub" },
+        { action: "open", label: "Open Source Page" },
       ],
     });
   }

@@ -44,6 +44,16 @@ export default async function DossierHistoryPage() {
               Dead Drops
             </CommandButton>
           </Link>
+          <Link href="/mmo/daily-signals">
+            <CommandButton size="sm" variant="outline">
+              Daily Signals
+            </CommandButton>
+          </Link>
+          <Link href="/community/public-works">
+            <CommandButton size="sm" variant="outline">
+              Public Works
+            </CommandButton>
+          </Link>
           <Link href="/profile/world">
             <CommandButton size="sm" variant="outline">
               Profile World
@@ -71,6 +81,42 @@ export default async function DossierHistoryPage() {
           ) : (
             <div className="space-y-3">
               {history.recentDrops.map((item) => (
+                <FieldLogCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+        </TerminalPanel>
+
+        <TerminalPanel title="dossier.daily_signals">
+          {history.recentDailySignals.length === 0 ? (
+            <p className="font-mono text-sm text-muted-foreground">No Daily Signal traces yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.recentDailySignals.map((item) => (
+                <FieldLogCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+        </TerminalPanel>
+
+        <TerminalPanel title="dossier.faction_calls">
+          {history.recentFactionCalls.length === 0 ? (
+            <p className="font-mono text-sm text-muted-foreground">No Faction Call traces yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.recentFactionCalls.map((item) => (
+                <FieldLogCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+        </TerminalPanel>
+
+        <TerminalPanel title="dossier.public_works">
+          {history.recentPublicWorks.length === 0 ? (
+            <p className="font-mono text-sm text-muted-foreground">No Public Works traces yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.recentPublicWorks.map((item) => (
                 <FieldLogCard key={item.id} item={item} />
               ))}
             </div>

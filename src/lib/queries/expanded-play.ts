@@ -111,12 +111,24 @@ export async function getTodayHighlightedDailySignal(userId?: string) {
 
 export async function getPublicWorksTasks(options?: {
   taskType?: string;
+  difficulty?: string;
+  search?: string;
   userId?: string;
-}): Promise<(MmoPublicWorksTask & { userPending?: boolean })[]> {
+}): Promise<(MmoPublicWorksTask & { userPending?: boolean; userCompleted?: boolean })[]> {
   const tasks = await prisma.mmoPublicWorksTask.findMany({
     where: {
       status: "open",
       ...(options?.taskType ? { taskType: options.taskType as MmoPublicWorksTask["taskType"] } : {}),
+      ...(options?.difficulty ? { difficulty: options.difficulty } : {}),
+      ...(options?.search
+        ? {
+            OR: [
+              { title: { contains: options.search, mode: "insensitive" } },
+              { description: { contains: options.search, mode: "insensitive" } },
+              { slug: { contains: options.search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     },
     orderBy: { sortOrder: "asc" },
   });
@@ -127,13 +139,25 @@ export async function getPublicWorksTasks(options?: {
   const submissions = await prisma.mmoPlayableSubmission.findMany({
     where: {
       userId: options.userId,
-      status: "PENDING",
       proofText: { in: slugs },
+      status: { in: ["PENDING", "APPROVED", "AUTO_COMPLETED"] },
     },
   });
-  const pendingSlugs = new Set(submissions.map((s) => s.proofText).filter(Boolean));
+  const pendingSlugs = new Set(
+    submissions.filter((s) => s.status === "PENDING").map((s) => s.proofText).filter(Boolean),
+  );
+  const completedSlugs = new Set(
+    submissions
+      .filter((s) => s.status === "APPROVED" || s.status === "AUTO_COMPLETED")
+      .map((s) => s.proofText)
+      .filter(Boolean),
+  );
 
-  return tasks.map((t) => ({ ...t, userPending: pendingSlugs.has(t.slug) }));
+  return tasks.map((t) => ({
+    ...t,
+    userPending: pendingSlugs.has(t.slug),
+    userCompleted: completedSlugs.has(t.slug),
+  }));
 }
 
 export async function getPublicWorksTaskBySlug(slug: string) {

@@ -13,6 +13,16 @@ export const STARTER_BADGES = [
   { slug: "archive-candle", name: "Archive Candle", description: "Lit an archive readiness signal." },
   { slug: "forum-welcome-relay", name: "Forum Welcome Relay", description: "Warmed a beginner-friendly forum relay." },
   { slug: "public-works-first-step", name: "Public Works First Step", description: "Contributed to public works readiness." },
+  { slug: "veil-call-scribe", name: "Veil Call Scribe", description: "Answered Asclepian Veil Weekly Faction Calls." },
+  { slug: "relay-call-listener", name: "Relay Call Listener", description: "Answered Oracular Circuit Weekly Faction Calls." },
+  { slug: "gate-call-runner", name: "Gate Call Runner", description: "Answered Myrmidon Grinders Weekly Faction Calls." },
+  { slug: "foundry-call-hand", name: "Foundry Call Hand", description: "Answered Daedalus Foundry Weekly Faction Calls." },
+  { slug: "rat-call-regular", name: "Rat Call Regular", description: "Answered Styx Rats Weekly Faction Calls." },
+  { slug: "chthonic-signal-witness", name: "Chthonic Signal Witness", description: "Witnessed Chthonic Uprising faction calls." },
+  { slug: "safety-lantern-scribe", name: "Safety Lantern Scribe", description: "Improved accessibility copy through Public Works." },
+  { slug: "archive-maintainer", name: "Archive Maintainer", description: "Helped document the Underwatch commons." },
+  { slug: "field-tester", name: "Field Tester", description: "Submitted helpful mobile QA notes." },
+  { slug: "net-neighbor-scout", name: "Net Neighbor Scout", description: "Contributed a Net Neighbor lead through Public Works." },
 ] as const;
 
 export const STARTER_TITLES = [
@@ -22,6 +32,7 @@ export const STARTER_TITLES = [
   { slug: "archive-witness", title: "Archive Witness", unlockCondition: "Complete archive-related missions." },
   { slug: "commons-builder", title: "Commons Builder", unlockCondition: "Support Underwatch civic action." },
   { slug: "black-clinic-attendant", title: "Black Clinic Attendant", unlockCondition: "Complete Black Clinic readiness work." },
+  { slug: "quiet-regular", title: "Quiet Regular", unlockCondition: "Log rest-friendly Daily Signals without guilt." },
 ] as const;
 
 export const STARTER_RELIC_FRAGMENTS = [
@@ -46,6 +57,9 @@ export const STARTER_AVATAR_UNLOCKS: Array<{
   { slug: "relay-battery-charm", name: "Relay Battery Charm", category: "tech_gear", visualDescription: "Power bank readiness charm." },
   { slug: "field-note-notebook", name: "Field Note Notebook", category: "fictional_props", visualDescription: "Notebook and pen readiness item." },
   { slug: "route-witness-thread", name: "Route Witness Thread", category: "accessories", visualDescription: "Accessibility route witness thread." },
+  { slug: "daily-signal-pin", name: "Daily Signal Pin", category: "accessories", visualDescription: "Fictional Props & Tech Gear — pomegranate terminal pin with a blinking safe-signal dot." },
+  { slug: "oracular-hint-token", name: "Oracular Hint Token", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — cipher relay hint token." },
+  { slug: "black-clinic-quiet-patch", name: "Black Clinic Quiet Patch", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — rest-friendly care patch." },
 ];
 
 export const STARTER_REWARD_MAPPINGS = [

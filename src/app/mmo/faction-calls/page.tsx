@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
 import { PageShell } from "@/components/layout/PageShell";
 import { MmoTextNav } from "@/components/mmo/MmoTextNav";
 import { PlayPromptCard } from "@/components/mmo/PlayPromptCard";
@@ -13,10 +15,34 @@ export const metadata = {
     "Faction-specific prompts for safe contribution, accessibility, lore, repair, puzzles, and community care.",
 };
 
-export default async function FactionCallsPage() {
+const FACTIONS = [
+  { slug: "all", label: "All Factions" },
+  { slug: "asclepian-veil", label: "Asclepian Veil" },
+  { slug: "oracular-circuit", label: "Oracular Circuit" },
+  { slug: "myrmidon-grinders", label: "Myrmidon Grinders" },
+  { slug: "daedalus-foundry", label: "Daedalus Foundry" },
+  { slug: "styx-rats", label: "Styx Rats" },
+  { slug: "chthonic-uprising", label: "Chthonic Uprising" },
+] as const;
+
+export default async function FactionCallsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ faction?: string }>;
+}) {
   await requireAuth();
   const user = await getSessionUser();
-  const calls = await getPromptsByFunction("weekly-faction-calls", { userId: user?.id });
+  const { faction } = await searchParams;
+  const filterFaction = faction && faction !== "all" ? faction : undefined;
+  const calls = await getPromptsByFunction("weekly-faction-calls", {
+    userId: user?.id,
+    factionSlug: filterFaction,
+  });
+
+  const grouped = FACTIONS.filter((f) => f.slug !== "all").map((f) => ({
+    ...f,
+    calls: calls.filter((c) => c.factionSlug === f.slug),
+  }));
 
   return (
     <PageShell variant="dashboard" scanlines className={styles.shell} contentClassName={styles.inner}>
@@ -25,7 +51,7 @@ export default async function FactionCallsPage() {
         Faction-specific prompts for safe contribution, accessibility, lore, repair, puzzles, and
         community care.
       </p>
-      <MmoTextNav active="/mmo/play" />
+      <MmoTextNav active="/mmo/faction-calls" />
 
       {(!user || !isApprovedUser(user)) && (
         <TerminalPanel title="clearance.pending" className="mb-6" status="warning">
@@ -35,11 +61,46 @@ export default async function FactionCallsPage() {
         </TerminalPanel>
       )}
 
-      <div className={styles.grid}>
-        {calls.map((call) => (
-          <PlayPromptCard key={call.id} prompt={call} showForm />
+      <nav className={styles.filterRow} aria-label="Filter by faction">
+        {FACTIONS.map((f) => (
+          <Link
+            key={f.slug}
+            href={f.slug === "all" ? "/mmo/faction-calls" : `/mmo/faction-calls?faction=${f.slug}`}
+            className={cn(styles.filterLink, (filterFaction ?? "all") === f.slug && styles.filterActive)}
+          >
+            {f.label}
+          </Link>
         ))}
-      </div>
+      </nav>
+
+      {filterFaction ? (
+        <div className={styles.grid}>
+          {calls.map((call) => (
+            <PlayPromptCard key={call.id} prompt={call} showForm returnHref="/mmo/faction-calls" />
+          ))}
+        </div>
+      ) : (
+        grouped.map(
+          (group) =>
+            group.calls.length > 0 && (
+              <section key={group.slug} className="mb-10">
+                <h2 className="mb-4 font-mono text-xs tracking-widest text-muted-foreground uppercase">
+                  {group.label}
+                </h2>
+                <div className={styles.grid}>
+                  {group.calls.map((call) => (
+                    <PlayPromptCard
+                      key={call.id}
+                      prompt={call}
+                      showForm
+                      returnHref="/mmo/faction-calls"
+                    />
+                  ))}
+                </div>
+              </section>
+            ),
+        )
+      )}
 
       <p className={styles.safetyNote}>
         Chthonic Uprising calls require Owner/Admin publishing or recognition. Faction leaders may

@@ -1,12 +1,22 @@
 import type { RewardGrantStatus, RewardMappingRewardType } from "@/generated/prisma/client";
 
-export type PlayerTraceKind = "mission" | "dead_drop" | "field_log" | "reward";
+export type PlayerTraceKind =
+  | "mission"
+  | "dead_drop"
+  | "field_log"
+  | "reward"
+  | "daily_signal"
+  | "faction_call"
+  | "public_works";
 
 export type PlayerTraceFilter =
   | "all"
   | "missions"
   | "dead_drops"
   | "rewards"
+  | "daily_signals"
+  | "faction_calls"
+  | "public_works"
   | "pending"
   | "approved"
   | "needs_revision"
@@ -69,6 +79,9 @@ export function filterPlayerTrace(items: PlayerTraceItem[], filter: PlayerTraceF
   if (filter === "missions") return items.filter((i) => i.kind === "mission");
   if (filter === "dead_drops") return items.filter((i) => i.kind === "dead_drop");
   if (filter === "rewards") return items.filter((i) => i.kind === "reward");
+  if (filter === "daily_signals") return items.filter((i) => i.kind === "daily_signal");
+  if (filter === "faction_calls") return items.filter((i) => i.kind === "faction_call");
+  if (filter === "public_works") return items.filter((i) => i.kind === "public_works");
   if (filter === "pending") return items.filter((i) => i.status === "pending" || i.status === "pending_review");
   if (filter === "approved") return items.filter((i) => i.status === "approved" || i.status === "granted");
   if (filter === "needs_revision") return items.filter((i) => i.status === "needs_revision");

@@ -1,8 +1,11 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { completePlayablePromptAction } from "@/lib/actions/expanded-play";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import { SystemAlert } from "@/components/terminal/SystemAlert";
+import { CompletionHud } from "@/components/rewards/CompletionHud";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
 import styles from "@/components/mmo/text-mmo.module.css";
 import type { PromptWithStatus } from "@/lib/queries/expanded-play";
 
@@ -12,6 +15,7 @@ interface PlayPromptCompleteFormProps {
   showUrl?: boolean;
   ctaLabel?: string;
   disabled?: boolean;
+  returnHref?: string;
 }
 
 export function PlayPromptCompleteForm({
@@ -20,8 +24,11 @@ export function PlayPromptCompleteForm({
   showUrl = false,
   ctaLabel,
   disabled,
+  returnHref,
 }: PlayPromptCompleteFormProps) {
   const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<CompletionFeedback | null>(null);
 
   const readOnly = [
     "READ_SIGNAL",
@@ -49,18 +56,45 @@ export function PlayPromptCompleteForm({
 
   const isDisabled = disabled || pending || prompt.userCompleted || prompt.userPending;
 
+  if (feedback?.signalRecorded) {
+    const isFaction = prompt.functionSlug === "weekly-faction-calls";
+    const isRest = prompt.slug === "daily-rest-signal";
+    return (
+      <CompletionHud
+        feedback={feedback}
+        title={isFaction ? "Signal Submitted" : isRest ? "Rest Signal Recorded" : "Signal Recorded"}
+        lines={
+          isFaction
+            ? ["Review pending.", "Reward pending review."]
+            : feedback.pendingReview
+              ? ["Field Log created.", "Review pending.", "Reward pending review."]
+              : ["Field Log created.", "Reward hook triggered."]
+        }
+        returnHref={returnHref ?? (isFaction ? "/mmo/faction-calls" : "/mmo/daily-signals")}
+        returnLabel={isFaction ? "Return to Faction Calls →" : "Return to Daily Signals →"}
+      />
+    );
+  }
+
   function handleSubmit(formData: FormData) {
+    setError(null);
     startTransition(async () => {
-      await completePlayablePromptAction(prompt.slug, {
+      const result = await completePlayablePromptAction(prompt.slug, {
         body: (formData.get("body") as string) || undefined,
         url: (formData.get("url") as string) || undefined,
         proofText: (formData.get("proofText") as string) || undefined,
       });
+      if (!result.success) {
+        setError(result.error ?? "Could not complete signal.");
+        return;
+      }
+      if (result.feedback) setFeedback(result.feedback);
     });
   }
 
   return (
     <form action={handleSubmit} className="mt-4 space-y-3">
+      {error ? <SystemAlert title="Signal blocked" message={error} variant="error" /> : null}
       {showBody && !readOnly && (
         <div className={styles.formGroup}>
           <label className={styles.formLabel} htmlFor={`body-${prompt.slug}`}>

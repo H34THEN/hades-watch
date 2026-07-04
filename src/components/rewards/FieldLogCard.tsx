@@ -19,6 +19,12 @@ function typeLabel(kind: PlayerTraceItem["kind"]): string {
       return "Field Log";
     case "reward":
       return "Reward";
+    case "daily_signal":
+      return "Daily Signal";
+    case "faction_call":
+      return "Faction Call";
+    case "public_works":
+      return "Public Works";
     default:
       return "Signal";
   }
