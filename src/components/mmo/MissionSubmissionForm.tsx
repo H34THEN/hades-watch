@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
+import { CompletionHud } from "@/components/rewards/CompletionHud";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
 import { submitMissionProofAction } from "@/lib/actions/missions";
 import type { MissionSubmissionField } from "@/lib/missions/types";
 
@@ -20,6 +22,7 @@ export function MissionSubmissionForm({
 }: MissionSubmissionFormProps) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<CompletionFeedback | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -32,8 +35,21 @@ export function MissionSubmissionForm({
         setError(result.error);
         return;
       }
+      if (result.feedback) {
+        setFeedback(result.feedback);
+      }
       router.refresh();
     });
+  }
+
+  if (feedback?.signalRecorded) {
+    return (
+      <CompletionHud
+        feedback={feedback}
+        returnHref="/mmo/missions"
+        returnLabel="Return to Missions →"
+      />
+    );
   }
 
   if (disabled) {

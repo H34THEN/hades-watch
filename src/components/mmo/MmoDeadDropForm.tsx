@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
+import { CompletionHud } from "@/components/rewards/CompletionHud";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
 import {
   markDeadDropRememberedAction,
   submitMmoDeadDropAction,
@@ -30,11 +32,22 @@ export function MmoDeadDropForm({
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<CompletionFeedback | null>(null);
   const [isPending, startTransition] = useTransition();
 
   if (completed) {
     return (
       <SystemAlert title="Drop sealed" message="You have already completed this Dead Drop." variant="success" />
+    );
+  }
+
+  if (feedback?.signalRecorded) {
+    return (
+      <CompletionHud
+        feedback={feedback}
+        returnHref="/dead-drops"
+        returnLabel="Return to Dead Drops →"
+      />
     );
   }
 
@@ -61,13 +74,18 @@ export function MmoDeadDropForm({
   function submit(formData: FormData) {
     setError(null);
     setSuccess(null);
+    setFeedback(null);
     startTransition(async () => {
       const result = await submitMmoDeadDropAction(dropSlug, formData);
       if (!result.success) {
         setError(result.error);
         return;
       }
-      setSuccess(result.message ?? "Drop completed.");
+      if (result.feedback) {
+        setFeedback(result.feedback);
+      } else {
+        setSuccess(result.message ?? "Drop completed.");
+      }
       router.refresh();
     });
   }
@@ -75,13 +93,18 @@ export function MmoDeadDropForm({
   function markRemembered() {
     setError(null);
     setSuccess(null);
+    setFeedback(null);
     startTransition(async () => {
       const result = await markDeadDropRememberedAction(dropSlug);
       if (!result.success) {
         setError(result.error);
         return;
       }
-      setSuccess(result.message ?? "Fragment remembered.");
+      if (result.feedback) {
+        setFeedback(result.feedback);
+      } else {
+        setSuccess(result.message ?? "Fragment remembered.");
+      }
       router.refresh();
     });
   }

@@ -11,10 +11,16 @@ import {
   recordMissionCompletionFieldLog,
   recordMissionSubmissionFieldLog,
 } from "@/lib/missions/completion-hooks";
+import { buildCompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import {
+  approvePendingRewardGrants,
+  processSourceRewards,
+} from "@/lib/rewards/reward-pipeline";
 import { prisma } from "@/lib/prisma";
 
 export type ActionResult =
-  | { success: true }
+  | { success: true; feedback?: CompletionFeedback }
   | { success: false; error: string };
 
 const SENSITIVE_FIELD_PATTERN =
@@ -172,13 +178,25 @@ export async function submitMissionProofAction(
     approved: false,
   });
 
+  await processSourceRewards({
+    userId: user.id,
+    characterId: character?.id,
+    sourceType: "mission",
+    sourceSlug: questSlug,
+    sourceId: mission.id,
+    reviewApproved: false,
+  });
+
   revalidatePath("/mmo/missions");
   revalidatePath(`/mmo/missions/${questSlug}`);
   revalidatePath("/admin/missions");
   for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
     revalidatePath(path);
   }
-  return { success: true };
+  return {
+    success: true,
+    feedback: buildCompletionFeedback({ pendingReview: true }),
+  };
 }
 
 export async function approveMissionSubmissionAction(
@@ -284,6 +302,24 @@ export async function approveMissionSubmissionAction(
       await recordMissionCompletionFieldLog({
         userId: submission.userId,
         missionTitle: submission.quest.title,
+        characterId: character?.id,
+      });
+
+      await processSourceRewards({
+        userId: submission.userId,
+        characterId: character?.id,
+        sourceType: "mission",
+        sourceSlug: submission.quest.slug,
+        sourceId: submission.questId,
+        reviewApproved: true,
+        reviewerId: reviewer.user.id,
+        reputationPoints: submission.quest.reputationReward ?? undefined,
+      });
+      await approvePendingRewardGrants({
+        userId: submission.userId,
+        sourceType: "mission",
+        sourceSlug: submission.quest.slug,
+        reviewerId: reviewer.user.id,
         characterId: character?.id,
       });
     }

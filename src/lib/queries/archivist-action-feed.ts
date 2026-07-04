@@ -20,6 +20,7 @@ export async function getArchivistActionFeed(): Promise<{
     mmoSubmissions,
     playSubmissions,
     missionSubmissions,
+    pendingRewardGrants,
     modReports,
     communitySubs,
     volunteerResponses,
@@ -66,6 +67,12 @@ export async function getArchivistActionFeed(): Promise<{
         quest: { select: { title: true, slug: true } },
         user: { select: { name: true, email: true } },
       },
+    }),
+    prisma.rewardGrant.findMany({
+      where: { status: "PENDING_REVIEW" },
+      orderBy: { createdAt: "asc" },
+      take: 50,
+      include: { user: { select: { name: true, email: true } } },
     }),
     prisma.moderationReport.findMany({
       where: { status: { in: ["Open", "Reviewing"] } },
@@ -182,6 +189,23 @@ export async function getArchivistActionFeed(): Promise<{
         { action: "request_revision", label: "Request Revision", requiresNote: true },
         { action: "open", label: "Open MMO Submissions" },
       ],
+    });
+  }
+
+  for (const g of pendingRewardGrants) {
+    items.push({
+      id: `reward_grant:${g.id}`,
+      sourceType: "reward_grant",
+      sourceId: g.id,
+      title: `${g.rewardSlug} (${g.rewardType})`,
+      summary: `Pending reward grant · ${g.sourceType} / ${g.sourceSlug}`,
+      status: "pending",
+      priority: "normal",
+      category: "Rewards",
+      createdAt: g.createdAt,
+      actorName: actorLabel(g.user.name, g.user.email),
+      targetUrl: "/admin/rewards",
+      actions: [{ action: "open", label: "Open Reward Console" }],
     });
   }
 
@@ -369,6 +393,7 @@ export async function getArchivistActionFeed(): Promise<{
     archive: archivePending.length,
     mmoDeadDrops: mmoSubmissions.length,
     missionSubmissions: missionSubmissions.length,
+    pendingRewards: pendingRewardGrants.length,
     moderation: modReports.length,
     community:
       communitySubs.length + volunteerResponses.length + guildsPending.length + loreSubmissions.length,

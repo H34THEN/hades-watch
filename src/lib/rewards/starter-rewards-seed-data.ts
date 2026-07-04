@@ -1,0 +1,77 @@
+/**
+ * Starter reward definitions for Field Log + Reward Visibility pass.
+ * Idempotent — safe to rerun. Does not seed fake completions.
+ */
+import type { AvatarUnlockCategory } from "@/generated/prisma/client";
+
+export const STARTER_BADGES = [
+  { slug: "first-descent", name: "First Descent", description: "Completed a First Descent Protocol mission." },
+  { slug: "ice-watch-signal", name: "Ice Watch Signal", description: "Carried a lawful personal safety signal item." },
+  { slug: "black-clinic-readiness", name: "Black Clinic Readiness", description: "Identified basic first aid preparedness." },
+  { slug: "dead-drop-courier", name: "Dead Drop Courier", description: "Completed multiple field-care Dead Drops." },
+  { slug: "field-operative", name: "Field Operative", description: "Established a field mission record." },
+  { slug: "archive-candle", name: "Archive Candle", description: "Lit an archive readiness signal." },
+  { slug: "forum-welcome-relay", name: "Forum Welcome Relay", description: "Warmed a beginner-friendly forum relay." },
+  { slug: "public-works-first-step", name: "Public Works First Step", description: "Contributed to public works readiness." },
+] as const;
+
+export const STARTER_TITLES = [
+  { slug: "field-operative", title: "Field Operative", unlockCondition: "Complete field missions and Dead Drops." },
+  { slug: "dead-drop-courier", title: "Dead Drop Courier", unlockCondition: "Mark multiple Dead Drops ready." },
+  { slug: "signal-tender", title: "Signal Tender", unlockCondition: "Tune your Profile World broadcast." },
+  { slug: "archive-witness", title: "Archive Witness", unlockCondition: "Complete archive-related missions." },
+  { slug: "commons-builder", title: "Commons Builder", unlockCondition: "Support Underwatch civic action." },
+  { slug: "black-clinic-attendant", title: "Black Clinic Attendant", unlockCondition: "Complete Black Clinic readiness work." },
+] as const;
+
+export const STARTER_RELIC_FRAGMENTS = [
+  { slug: "dead-drop-cache-fragment", name: "Dead Drop Cache Fragment", flavorText: "Relic fragment from a field-care cache." },
+  { slug: "oracular-static-fragment", name: "Oracular Static Fragment", flavorText: "Cipher static preserved in wax." },
+  { slug: "black-clinic-care-fragment", name: "Black Clinic Care Fragment", flavorText: "Care-readiness relic trace." },
+  { slug: "archive-shelf-fragment", name: "Archive Shelf Fragment", flavorText: "Shelf dust from the Dead Index." },
+  { slug: "gatehouse-route-fragment", name: "Gatehouse Route Fragment", flavorText: "Route witness relic trace." },
+] as const;
+
+export const STARTER_AVATAR_UNLOCKS: Array<{
+  slug: string;
+  name: string;
+  category: AvatarUnlockCategory;
+  visualDescription: string;
+}> = [
+  { slug: "whistle-signal-charm", name: "Whistle Signal Charm", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — safety signal charm." },
+  { slug: "veil-first-aid-patch", name: "Veil First Aid Patch", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — readiness patch." },
+  { slug: "hydration-cache-sticker", name: "Hydration Cache Sticker", category: "accessories", visualDescription: "Hydration readiness sticker." },
+  { slug: "pocket-contact-card", name: "Pocket Contact Card", category: "fictional_props", visualDescription: "Private emergency card — do not upload." },
+  { slug: "quiet-signal-earplugs", name: "Quiet Signal Earplugs", category: "accessories", visualDescription: "Sensory comfort readiness item." },
+  { slug: "relay-battery-charm", name: "Relay Battery Charm", category: "tech_gear", visualDescription: "Power bank readiness charm." },
+  { slug: "field-note-notebook", name: "Field Note Notebook", category: "fictional_props", visualDescription: "Notebook and pen readiness item." },
+  { slug: "route-witness-thread", name: "Route Witness Thread", category: "accessories", visualDescription: "Accessibility route witness thread." },
+];
+
+export const STARTER_REWARD_MAPPINGS = [
+  { sourceType: "dead_drop" as const, sourceSlug: "ice-watch-whistle-signal", rewardType: "badge" as const, rewardSlug: "ice-watch-signal" },
+  { sourceType: "dead_drop" as const, sourceSlug: "ice-watch-whistle-signal", rewardType: "avatar_unlock" as const, rewardSlug: "whistle-signal-charm" },
+  { sourceType: "dead_drop" as const, sourceSlug: "black-clinic-pocket-first-aid", rewardType: "badge" as const, rewardSlug: "black-clinic-readiness" },
+  { sourceType: "dead_drop" as const, sourceSlug: "black-clinic-pocket-first-aid", rewardType: "avatar_unlock" as const, rewardSlug: "veil-first-aid-patch" },
+  { sourceType: "dead_drop" as const, sourceSlug: "black-clinic-pocket-first-aid", rewardType: "relic" as const, rewardSlug: "black-clinic-care-fragment" },
+  { sourceType: "dead_drop" as const, sourceSlug: "hydration-cache", rewardType: "avatar_unlock" as const, rewardSlug: "hydration-cache-sticker" },
+  { sourceType: "dead_drop" as const, sourceSlug: "emergency-contact-card", rewardType: "avatar_unlock" as const, rewardSlug: "pocket-contact-card" },
+  { sourceType: "dead_drop" as const, sourceSlug: "earplug-packet", rewardType: "avatar_unlock" as const, rewardSlug: "quiet-signal-earplugs" },
+  { sourceType: "dead_drop" as const, sourceSlug: "power-bank-check", rewardType: "avatar_unlock" as const, rewardSlug: "relay-battery-charm" },
+  { sourceType: "dead_drop" as const, sourceSlug: "notebook-and-pen", rewardType: "avatar_unlock" as const, rewardSlug: "field-note-notebook" },
+  {
+    sourceType: "dead_drop" as const,
+    sourceSlug: "accessibility-route-check",
+    rewardType: "avatar_unlock" as const,
+    rewardSlug: "route-witness-thread",
+    reviewRequired: true,
+  },
+  { sourceType: "mission" as const, sourceSlug: "black-clinic-readiness", rewardType: "badge" as const, rewardSlug: "black-clinic-readiness" },
+  { sourceType: "mission" as const, sourceSlug: "black-clinic-readiness", rewardType: "title" as const, rewardSlug: "black-clinic-attendant" },
+  { sourceType: "mission" as const, sourceSlug: "black-clinic-readiness", rewardType: "relic" as const, rewardSlug: "black-clinic-care-fragment" },
+  { sourceType: "mission" as const, sourceSlug: "forum-welcome-relay", rewardType: "badge" as const, rewardSlug: "forum-welcome-relay" },
+  { sourceType: "mission" as const, sourceSlug: "public-works-first-step", rewardType: "badge" as const, rewardSlug: "public-works-first-step" },
+  { sourceType: "mission" as const, sourceSlug: "gatewatch-readiness-map", rewardType: "relic" as const, rewardSlug: "gatehouse-route-fragment" },
+  { sourceType: "mission" as const, sourceSlug: "archive-candle", rewardType: "badge" as const, rewardSlug: "archive-candle" },
+  { sourceType: "mission" as const, sourceSlug: "archive-candle", rewardType: "relic" as const, rewardSlug: "archive-shelf-fragment" },
+] as const;

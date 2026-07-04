@@ -326,6 +326,7 @@ model User {
   avatarUnlocksGranted         UserAvatarUnlock[]      @relation("AvatarUnlockGranter")
   adminRewardGrantsGiven       AdminRewardGrantAudit[] @relation("AdminRewardGranter")
   adminRewardGrantsReceived    AdminRewardGrantAudit[] @relation("AdminRewardRecipient")
+  rewardGrants                 RewardGrant[]
   forumProfile                 ForumProfile?
   forumSignatureAssets         ForumSignatureAsset[]
   forumUserPreference          ForumUserPreference?
@@ -2504,6 +2505,38 @@ model AdminRewardGrantAudit {
 
   @@index([recipientId, createdAt])
   @@index([actorId, createdAt])
+}
+
+enum RewardGrantStatus {
+  PENDING_REVIEW
+  GRANTED
+  REVOKED
+  DEFERRED
+  DUPLICATE_SKIPPED
+}
+
+model RewardGrant {
+  id           String                  @id @default(cuid())
+  userId       String
+  characterId  String?
+  rewardSlug   String
+  rewardType   RewardMappingRewardType
+  sourceType   RewardSourceType
+  sourceId     String?
+  sourceSlug   String
+  status       RewardGrantStatus       @default(PENDING_REVIEW)
+  grantedAt    DateTime?
+  reviewedById String?
+  reviewNote   String?                 @db.Text
+  metadata     Json?
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sourceType, sourceSlug, rewardType, rewardSlug])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
 }
 
 enum MmoPlayActionType {

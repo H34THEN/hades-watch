@@ -113,6 +113,7 @@
 - **Mission Records** — completed participations + badges under Mirror Chamber — [MISSION_RECORDS_MODULE.md](./MISSION_RECORDS_MODULE.md)
 - **Signal Soundtrack** — right-stack broadcast panel under Mission Records — [PROFILE_WORLD_MODULES.md](./PROFILE_WORLD_MODULES.md)
 - **Mission completion pipeline** — [MISSION_COMPLETION_PIPELINE.md](./MISSION_COMPLETION_PIPELINE.md)
+- **Field Log + Reward visibility** — `/mmo/field-log`, `/profile/dossier/history`, `RewardGrant` model — [REWARD_GRANTS.md](./REWARD_GRANTS.md)
 
 ## Phase 11 — Old-Web Social Features
 

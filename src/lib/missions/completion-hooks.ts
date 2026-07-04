@@ -6,6 +6,8 @@ export const PROFILE_WORLD_REVALIDATE_PATHS = [
   "/profile/relic-zone",
   "/profile",
   "/profile/dossier",
+  "/profile/dossier/history",
+  "/mmo/field-log",
 ] as const;
 
 async function getPlayerLabel(userId: string): Promise<string> {

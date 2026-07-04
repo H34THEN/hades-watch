@@ -48,6 +48,7 @@ export interface ArchivistFeedStats {
   archive: number;
   mmoDeadDrops: number;
   missionSubmissions: number;
+  pendingRewards: number;
   moderation: number;
   community: number;
   media: number;

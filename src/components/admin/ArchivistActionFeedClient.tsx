@@ -94,6 +94,10 @@ export function ArchivistActionFeedClient({ items, stats }: ArchivistActionFeedC
           <p className={styles.statValue}>{stats.missionSubmissions}</p>
         </div>
         <div className={styles.statChip}>
+          <p className={styles.statLabel}>Rewards</p>
+          <p className={styles.statValue}>{stats.pendingRewards}</p>
+        </div>
+        <div className={styles.statChip}>
           <p className={styles.statLabel}>Moderation</p>
           <p className={styles.statValue}>{stats.moderation}</p>
         </div>

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PageShell } from "@/components/layout/PageShell";
 import { MmoNav } from "@/components/mmo/MmoNav";
 import { MissionDetailView } from "@/components/mmo/MissionDetailView";
 import { getMissionDetailForUser } from "@/lib/missions/queries";
@@ -19,9 +20,9 @@ export default async function MissionDetailPage({
   if (!mission) notFound();
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16">
+    <PageShell variant="dashboard" scanlines>
       <MmoNav active="/mmo/missions" />
       <MissionDetailView mission={mission} />
-    </div>
+    </PageShell>
   );
 }

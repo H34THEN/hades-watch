@@ -33,6 +33,8 @@ Public field logs require explicit opt-in and safe content.
 
 ## UI
 
-Recent logs: `/mmo/field-log`
+Recent logs: `/mmo/field-log` — player-centric Dead Index trace with filters (missions, Dead Drops, rewards, pending).
+
+Dossier summary: `/profile/dossier/history`
 
 Mission Records does not expose full field log text in the panel (title + completion date only).

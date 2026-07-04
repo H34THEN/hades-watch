@@ -1,0 +1,173 @@
+.rewardsModule {
+  width: 100%;
+}
+
+.rewardChip {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  background: color-mix(in srgb, var(--background) 85%, black);
+  padding: 0.45rem 0.65rem;
+  font-family: var(--font-mono, monospace);
+}
+
+.rewardChipCompact {
+  padding: 0.25rem 0.45rem;
+}
+
+.rewardChipTitle {
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.rewardChipStatus {
+  font-size: 0.55rem;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+}
+
+.chipGranted {
+  border-color: color-mix(in srgb, #22c55e 45%, transparent);
+}
+
+.chipPending {
+  border-color: color-mix(in srgb, #eab308 45%, transparent);
+}
+
+.chipDuplicate {
+  border-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+}
+
+.chipDefault {
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.completionHud {
+  margin-top: 1rem;
+  border: 1px solid color-mix(in srgb, #22c55e 40%, transparent);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, #22c55e 8%, transparent),
+    color-mix(in srgb, var(--background) 92%, black)
+  );
+  padding: 1rem;
+  font-family: var(--font-mono, monospace);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .completionHudPulse {
+    animation: hudPulse 2.4s ease-in-out 1;
+  }
+}
+
+@keyframes hudPulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, #22c55e 25%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, #22c55e 8%, transparent);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+
+.completionHudTitle {
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #86efac;
+}
+
+.completionHudLine {
+  margin-top: 0.35rem;
+  font-size: 0.65rem;
+  color: var(--muted-foreground);
+}
+
+.completionHudLinks {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.completionHudLink {
+  font-size: 0.65rem;
+  color: var(--primary);
+  text-decoration: none;
+}
+
+.completionHudLink:hover {
+  text-decoration: underline;
+}
+
+.fieldLogCard {
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, transparent);
+  background: color-mix(in srgb, var(--background) 90%, black);
+  padding: 0.85rem 1rem;
+}
+
+.fieldLogCardHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.fieldLogTypeChip {
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent);
+  padding: 0.15rem 0.4rem;
+}
+
+.fieldLogStatusChip {
+  font-size: 0.55rem;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.fieldLogTitle {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.fieldLogSummary {
+  margin-top: 0.35rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--muted-foreground);
+}
+
+.fieldLogMeta {
+  margin-top: 0.5rem;
+  font-size: 0.6rem;
+  color: color-mix(in srgb, var(--muted-foreground) 85%, transparent);
+}
+
+.fieldLogRewards {
+  margin-top: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.traceList {
+  display: grid;
+  gap: 0.65rem;
+}

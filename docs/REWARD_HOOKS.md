@@ -2,11 +2,13 @@
 
 ## Mission rewards
 
-On approval or direct complete, existing badge/reputation wiring in `src/lib/actions/missions.ts` and `src/lib/actions/mmo.ts` runs.
+On approval or direct complete, `processSourceRewards` reads `RewardMapping` and records `RewardGrant` rows while granting badges, titles, loot, avatar unlocks, or reputation via existing helpers.
 
-- Review-required missions: rewards deferred until `approveMissionSubmissionAction`
-- Auto-complete: grants run with completion
-- Duplicate grants avoided via participation/submission status checks
+- Review-required missions: `PENDING_REVIEW` grants until `approveMissionSubmissionAction`
+- Auto-complete: grants run immediately with `GRANTED` status
+- Duplicate grants avoided via unique `RewardGrant` + existing upsert checks
+
+See [REWARD_GRANTS.md](./REWARD_GRANTS.md) for the visibility model.
 
 If reward mapping is missing, completion still saves; UI shows reward preview on mission detail.
 

@@ -12,6 +12,9 @@ import {
   grantRoomActionRewards,
   hasCompletedDrop,
 } from "@/lib/mmo/text-mmo-rewards";
+import { buildCompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import { processSourceRewards } from "@/lib/rewards/reward-pipeline";
 import {
   hashMmoCipherAnswer,
   sanitizeMmoText,
@@ -22,8 +25,20 @@ import {
 import { prisma } from "@/lib/prisma";
 
 export type TextMmoActionResult =
-  | { success: true; message?: string }
+  | { success: true; message?: string; feedback?: CompletionFeedback }
   | { success: false; error: string };
+
+const GAMEPLAY_REVALIDATE_PATHS = [
+  "/mmo/field-log",
+  "/profile/dossier/history",
+  "/profile/dossier",
+] as const;
+
+function revalidateGameplayPaths() {
+  for (const path of GAMEPLAY_REVALIDATE_PATHS) {
+    revalidatePath(path);
+  }
+}
 
 function parseOptionsJson(raw: unknown): { options: Array<{ id: string; label: string }>; correctId: string } | null {
   if (!raw || typeof raw !== "object") return null;
@@ -164,8 +179,10 @@ export async function submitMmoDeadDropAction(
     },
   });
 
+  let rewards: Awaited<ReturnType<typeof grantDropRewards>> = [];
+
   if (status === "AUTO_COMPLETED") {
-    await grantDropRewards({
+    rewards = await grantDropRewards({
       userId: user.id,
       characterId: character?.id,
       drop,
@@ -184,6 +201,16 @@ export async function submitMmoDeadDropAction(
       message: `${player} submitted a Dead Drop for review.`,
       visibility: "approved_users",
     });
+    if (drop.reviewRequired) {
+      await processSourceRewards({
+        userId: user.id,
+        characterId: character?.id,
+        sourceType: "dead_drop",
+        sourceSlug: drop.slug,
+        sourceId: drop.id,
+        reviewApproved: false,
+      });
+    }
   }
 
   await writeAuditLog({
@@ -195,15 +222,26 @@ export async function submitMmoDeadDropAction(
 
   revalidatePath("/mmo/dead-drops");
   revalidatePath(`/mmo/dead-drops/${dropSlug}`);
+  revalidatePath("/dead-drops");
+  revalidatePath(`/dead-drops/${dropSlug}`);
   revalidatePath("/mmo/field-log");
+  revalidateGameplayPaths();
+  for (const path of ["/profile/world", "/profile/relic-zone"]) {
+    revalidatePath(path);
+  }
 
   if (status === "PENDING") {
     return {
       success: true,
       message: "Your drop has been sealed in black wax and routed to a steward.",
+      feedback: buildCompletionFeedback({ pendingReview: true }),
     };
   }
-  return { success: true, message: drop.successText };
+  return {
+    success: true,
+    message: drop.successText,
+    feedback: buildCompletionFeedback({ rewards }),
+  };
 }
 
 export async function markDeadDropRememberedAction(dropSlug: string): Promise<TextMmoActionResult> {
@@ -233,7 +271,7 @@ export async function markDeadDropRememberedAction(dropSlug: string): Promise<Te
     },
   });
 
-  await grantDropRewards({
+  const rewards = await grantDropRewards({
     userId: user.id,
     characterId: character?.id,
     drop,
@@ -245,10 +283,15 @@ export async function markDeadDropRememberedAction(dropSlug: string): Promise<Te
   revalidatePath(`/dead-drops/${dropSlug}`);
   revalidatePath("/dead-drops");
   revalidatePath("/mmo/field-log");
+  revalidateGameplayPaths();
   for (const path of ["/profile/world", "/profile/relic-zone"]) {
     revalidatePath(path);
   }
-  return { success: true, message: drop.successText };
+  return {
+    success: true,
+    message: drop.successText,
+    feedback: buildCompletionFeedback({ rewards }),
+  };
 }
 
 export async function reviewMmoDeadDropSubmissionAction(

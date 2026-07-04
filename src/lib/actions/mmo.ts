@@ -8,6 +8,9 @@ import {
   PROFILE_WORLD_REVALIDATE_PATHS,
   recordMissionCompletionFieldLog,
 } from "@/lib/missions/completion-hooks";
+import { buildCompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import type { CompletionFeedback } from "@/lib/rewards/reward-grant-types";
+import { processSourceRewards } from "@/lib/rewards/reward-pipeline";
 import { prisma } from "@/lib/prisma";
 import {
   resolveAlliance,
@@ -18,7 +21,7 @@ import { slugify } from "@/lib/slug";
 import { z } from "zod";
 
 export type ActionResult =
-  | { success: true }
+  | { success: true; feedback?: CompletionFeedback }
   | { success: false; error: string };
 
 const characterSchema = z.object({
@@ -412,17 +415,27 @@ export async function completeMissionAction(questId: string): Promise<ActionResu
 
   const quest = await prisma.quest.findUnique({
     where: { id: questId },
-    select: { title: true },
+    select: { title: true, slug: true, reputationReward: true },
   });
   const character = await prisma.character.findUnique({
     where: { userId: user.id },
     select: { id: true },
   });
+  let rewards: import("@/lib/rewards/reward-grant-types").RewardGrantSummary[] = [];
   if (quest) {
     await recordMissionCompletionFieldLog({
       userId: user.id,
       missionTitle: quest.title,
       characterId: character?.id,
+    });
+    rewards = await processSourceRewards({
+      userId: user.id,
+      characterId: character?.id,
+      sourceType: "mission",
+      sourceSlug: quest.slug,
+      sourceId: questId,
+      reviewApproved: true,
+      reputationPoints: quest.reputationReward ?? undefined,
     });
   }
 
@@ -435,10 +448,15 @@ export async function completeMissionAction(questId: string): Promise<ActionResu
 
   revalidatePath("/mmo");
   revalidatePath("/mmo/missions");
+  revalidatePath("/mmo/field-log");
+  revalidatePath("/profile/dossier/history");
   for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
     revalidatePath(path);
   }
-  return { success: true };
+  return {
+    success: true,
+    feedback: buildCompletionFeedback({ rewards }),
+  };
 }
 
 export async function getQuestParticipationCount(questId: string) {

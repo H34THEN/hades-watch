@@ -6,6 +6,8 @@ import type {
 } from "@/generated/prisma/client";
 import { recordReputationEvent } from "@/lib/community/reputation";
 import { playerDisplayName } from "@/lib/mmo/text-mmo-validation";
+import type { RewardGrantSummary } from "@/lib/rewards/reward-grant-types";
+import { recordInlineRewardGrant, processSourceRewards } from "@/lib/rewards/reward-pipeline";
 import { prisma } from "@/lib/prisma";
 
 export interface GrantDropRewardsInput {
@@ -103,10 +105,12 @@ export async function grantLoreUnlockBySlug(
   return true;
 }
 
-export async function grantDropRewards(input: GrantDropRewardsInput) {
+export async function grantDropRewards(input: GrantDropRewardsInput): Promise<RewardGrantSummary[]> {
   const { userId, drop, submissionStatus } = input;
+  const rewards: RewardGrantSummary[] = [];
+
   if (submissionStatus !== "AUTO_COMPLETED" && submissionStatus !== "APPROVED") {
-    return;
+    return rewards;
   }
 
   if (drop.rewardReputationCategory && drop.rewardReputationPoints > 0) {
@@ -118,17 +122,76 @@ export async function grantDropRewards(input: GrantDropRewardsInput) {
       sourceType: "mmo_dead_drop",
       sourceId: drop.id,
     });
+    rewards.push(
+      await recordInlineRewardGrant({
+        userId,
+        characterId: input.characterId,
+        rewardType: "reputation",
+        rewardSlug: drop.rewardReputationCategory,
+        sourceType: "dead_drop",
+        sourceSlug: drop.slug,
+        sourceId: drop.id,
+        granted: true,
+      }),
+    );
   }
 
   if (drop.rewardBadgeSlug) {
-    await grantBadgeBySlug(userId, drop.rewardBadgeSlug, drop.slug);
+    const granted = await grantBadgeBySlug(userId, drop.rewardBadgeSlug, drop.slug);
+    rewards.push(
+      await recordInlineRewardGrant({
+        userId,
+        characterId: input.characterId,
+        rewardType: "badge",
+        rewardSlug: drop.rewardBadgeSlug,
+        sourceType: "dead_drop",
+        sourceSlug: drop.slug,
+        sourceId: drop.id,
+        granted,
+      }),
+    );
   }
   if (drop.rewardLootSlug) {
-    await grantLootBySlug(userId, drop.rewardLootSlug, "mmo_dead_drop", drop.slug, input.characterId);
+    const granted = await grantLootBySlug(userId, drop.rewardLootSlug, "mmo_dead_drop", drop.slug, input.characterId);
+    rewards.push(
+      await recordInlineRewardGrant({
+        userId,
+        characterId: input.characterId,
+        rewardType: "loot",
+        rewardSlug: drop.rewardLootSlug,
+        sourceType: "dead_drop",
+        sourceSlug: drop.slug,
+        sourceId: drop.id,
+        granted,
+      }),
+    );
   }
   if (drop.loreUnlockSlug) {
-    await grantLoreUnlockBySlug(userId, drop.loreUnlockSlug, "mmo_dead_drop", drop.slug);
+    const granted = await grantLoreUnlockBySlug(userId, drop.loreUnlockSlug, "mmo_dead_drop", drop.slug);
+    rewards.push(
+      await recordInlineRewardGrant({
+        userId,
+        characterId: input.characterId,
+        rewardType: "lore_unlock",
+        rewardSlug: drop.loreUnlockSlug,
+        sourceType: "dead_drop",
+        sourceSlug: drop.slug,
+        sourceId: drop.id,
+        granted,
+      }),
+    );
   }
+
+  const mapped = await processSourceRewards({
+    userId,
+    characterId: input.characterId,
+    sourceType: "dead_drop",
+    sourceSlug: drop.slug,
+    sourceId: drop.id,
+    reviewApproved: true,
+    reputationPoints: drop.rewardReputationPoints,
+  });
+  rewards.push(...mapped);
 
   await createMmoFieldLog({
     userId,
@@ -139,6 +202,8 @@ export async function grantDropRewards(input: GrantDropRewardsInput) {
     message: input.fieldLogMessage,
     visibility: input.visibility ?? "approved_users",
   });
+
+  return rewards;
 }
 
 export async function grantRoomActionRewards(input: {
