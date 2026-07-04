@@ -1,21 +1,32 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { reviewNetNeighborAction } from "@/lib/actions/net-neighbors";
 import { setArchiveItemStatusAction } from "@/lib/actions/archive-items";
-import { reviewMmoDeadDropSubmissionAction } from "@/lib/actions/text-mmo";
 import { reviewPlayableSubmissionAction } from "@/lib/actions/expanded-play";
 import { reviewCommunitySubmissionAction } from "@/lib/actions/community-builder";
 import { reviewVolunteerResponseAction } from "@/lib/actions/volunteer";
 import { reviewAvatarForgeAccessAction } from "@/lib/actions/avatar-forge-access";
 import { writeAuditLog } from "@/lib/audit";
-import type { ArchivistQuickActionType } from "@/lib/admin/archivist-action-feed";
+import type {
+  ArchivistActionResult,
+  ArchivistQuickActionType,
+} from "@/lib/admin/archivist-action-feed";
+import {
+  archivistApproveMission,
+  archivistDeferReward,
+  archivistGrantReward,
+  archivistRejectMission,
+  archivistRequestMissionRevision,
+  archivistReviewDeadDrop,
+  archivistRevokeReward,
+  revalidateArchivistPaths,
+} from "@/lib/admin/archivist-actions";
 import { isAdmin } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
 
-export type ArchivistActionResult =
-  | { success: true; message?: string }
+export type ArchivistFeedActionResult =
+  | { success: true; message?: string; detail?: ArchivistActionResult }
   | { success: false; error: string; stale?: boolean };
 
 async function requireArchivistAdmin() {
@@ -26,12 +37,23 @@ async function requireArchivistAdmin() {
   return { ok: true as const, user };
 }
 
+function toClientResult(result: ArchivistActionResult): ArchivistFeedActionResult {
+  if (!result.ok) {
+    return { success: false, error: result.message, stale: result.stale };
+  }
+  return {
+    success: true,
+    message: "ACTION CONFIRMED // SIGNAL HANDLED",
+    detail: result,
+  };
+}
+
 export async function executeArchivistQuickAction(
   sourceType: string,
   sourceId: string,
   action: ArchivistQuickActionType,
   note?: string,
-): Promise<ArchivistActionResult> {
+): Promise<ArchivistFeedActionResult> {
   const auth = await requireArchivistAdmin();
   if (!auth.ok) return { success: false, error: auth.error };
 
@@ -39,54 +61,133 @@ export async function executeArchivistQuickAction(
     return { success: false, error: "Use the open link — not a server action." };
   }
 
-  let result: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+  let result: ArchivistActionResult;
 
   switch (sourceType) {
-    case "net_neighbor":
-      if (action === "approve") result = await reviewNetNeighborAction(sourceId, "APPROVED", note);
-      else if (action === "reject") result = await reviewNetNeighborAction(sourceId, "REJECTED", note);
+    case "reward_grant":
+      if (action === "grant_reward") result = await archivistGrantReward(auth.user.id, sourceId);
+      else if (action === "revoke_reward") result = await archivistRevokeReward(auth.user.id, sourceId, note);
+      else if (action === "mark_deferred") result = await archivistDeferReward(auth.user.id, sourceId, note);
+      else return { success: false, error: "Unsupported reward action." };
       break;
-    case "archive_item":
-      if (action === "approve") result = await setArchiveItemStatusAction(sourceId, "PUBLISHED");
-      else if (action === "reject") result = await setArchiveItemStatusAction(sourceId, "REMOVED");
-      else if (action === "hide") result = await setArchiveItemStatusAction(sourceId, "HIDDEN");
+
+    case "mission_submission":
+      if (action === "approve") result = await archivistApproveMission(auth.user.id, sourceId, note);
+      else if (action === "reject") result = await archivistRejectMission(auth.user.id, sourceId, note ?? "");
+      else if (action === "request_revision")
+        result = await archivistRequestMissionRevision(auth.user.id, sourceId, note ?? "");
+      else return { success: false, error: "Use Open Mission Admin for this action." };
       break;
+
     case "mmo_dead_drop_submission":
-      if (action === "approve")
-        result = await reviewMmoDeadDropSubmissionAction(sourceId, "APPROVED", note);
-      else if (action === "reject")
-        result = await reviewMmoDeadDropSubmissionAction(sourceId, "REJECTED", note);
+      if (action === "approve") result = await archivistReviewDeadDrop(auth.user.id, sourceId, "APPROVED", note);
+      else if (action === "reject") result = await archivistReviewDeadDrop(auth.user.id, sourceId, "REJECTED", note);
       else if (action === "request_revision")
-        result = await reviewMmoDeadDropSubmissionAction(sourceId, "NEEDS_REVISION", note);
+        result = await archivistReviewDeadDrop(auth.user.id, sourceId, "NEEDS_REVISION", note);
+      else return { success: false, error: "Unsupported Dead Drop action." };
       break;
-    case "play_submission":
-      if (action === "approve")
-        result = await reviewPlayableSubmissionAction(sourceId, "APPROVED", note);
-      else if (action === "reject")
-        result = await reviewPlayableSubmissionAction(sourceId, "REJECTED", note);
+
+    case "net_neighbor": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewNetNeighborAction(sourceId, "APPROVED", note);
+      else if (action === "reject") legacy = await reviewNetNeighborAction(sourceId, "REJECTED", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/admin/net-neighbors"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "archive_item": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await setArchiveItemStatusAction(sourceId, "PUBLISHED");
+      else if (action === "reject") legacy = await setArchiveItemStatusAction(sourceId, "REMOVED");
+      else if (action === "hide") legacy = await setArchiveItemStatusAction(sourceId, "HIDDEN");
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action },
+      });
+      revalidateArchivistPaths(["/admin/archive"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "play_submission": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewPlayableSubmissionAction(sourceId, "APPROVED", note);
+      else if (action === "reject") legacy = await reviewPlayableSubmissionAction(sourceId, "REJECTED", note);
       else if (action === "request_revision")
-        result = await reviewPlayableSubmissionAction(sourceId, "NEEDS_REVISION", note);
-      break;
-    case "community_submission":
-      if (action === "approve")
-        result = await reviewCommunitySubmissionAction(sourceId, "ACCEPTED", note);
-      else if (action === "reject")
-        result = await reviewCommunitySubmissionAction(sourceId, "REJECTED", note);
+        legacy = await reviewPlayableSubmissionAction(sourceId, "NEEDS_REVISION", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/mmo/play"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "community_submission": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewCommunitySubmissionAction(sourceId, "ACCEPTED", note);
+      else if (action === "reject") legacy = await reviewCommunitySubmissionAction(sourceId, "REJECTED", note);
       else if (action === "request_revision")
-        result = await reviewCommunitySubmissionAction(sourceId, "NEEDS_REVISION", note);
-      break;
-    case "volunteer_response":
-      if (action === "approve")
-        result = await reviewVolunteerResponseAction(sourceId, "ACCEPTED", note);
-      else if (action === "reject")
-        result = await reviewVolunteerResponseAction(sourceId, "DECLINED", note);
-      else if (action === "request_revision")
-        result = { success: false, error: "Use Open Community Admin for revision requests." };
-      break;
-    case "avatar_forge_access":
-      if (action === "approve") result = await reviewAvatarForgeAccessAction(sourceId, "approve", note);
-      else if (action === "reject") result = await reviewAvatarForgeAccessAction(sourceId, "reject", note);
-      break;
+        legacy = await reviewCommunitySubmissionAction(sourceId, "NEEDS_REVISION", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/admin/community"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "volunteer_response": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewVolunteerResponseAction(sourceId, "ACCEPTED", note);
+      else if (action === "reject") legacy = await reviewVolunteerResponseAction(sourceId, "DECLINED", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/admin/community"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "avatar_forge_access": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewAvatarForgeAccessAction(sourceId, "approve", note);
+      else if (action === "reject") legacy = await reviewAvatarForgeAccessAction(sourceId, "reject", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/admin/avatar-forge-access"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
     default:
       return {
         success: false,
@@ -94,21 +195,7 @@ export async function executeArchivistQuickAction(
       };
   }
 
-  if (!result.success) {
-    return { success: false, error: result.error ?? "Action failed.", stale: true };
-  }
-
-  await writeAuditLog({
-    action: "moderation.action",
-    actorId: auth.user.id,
-    targetType: sourceType,
-    targetId: sourceId,
-    metadata: { archivistFeed: true, action, note: note?.slice(0, 200) },
-  });
-
-  revalidatePath("/admin/archivist");
-  revalidatePath("/admin/action-feed");
-  return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+  return toClientResult(result);
 }
 
 export async function redirectArchivistAlias() {

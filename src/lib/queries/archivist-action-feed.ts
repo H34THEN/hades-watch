@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import type {
   ArchivistActionFeedItem,
   ArchivistFeedStats,
+  ArchivistHandledAction,
 } from "@/lib/admin/archivist-action-feed";
 
 function actorLabel(name: string | null | undefined, email: string): string {
@@ -176,16 +177,22 @@ export async function getArchivistActionFeed(): Promise<{
       sourceType: "mmo_dead_drop_submission",
       sourceId: s.id,
       title: s.deadDrop.title,
-      summary: s.summary?.slice(0, 160) ?? s.body?.slice(0, 160) ?? "Dead Drop submission pending review",
+      summary: "Dead Drop submission pending review.",
+      safePreview: s.summary
+        ? `Summary provided (${s.summary.length} chars). Open admin for full review.`
+        : s.body
+          ? `Field response submitted (${s.body.length} chars). Proof not shown in feed.`
+          : "Readiness submission awaiting steward review.",
       status: "pending",
       priority: "normal",
       category: "Dead Drops",
       createdAt: s.createdAt,
       actorName: actorLabel(s.user.name, s.user.email),
       targetUrl: "/admin/mmo-submissions",
+      metadata: { dropSlug: s.deadDrop.slug },
       actions: [
         { action: "approve", label: "Approve" },
-        { action: "reject", label: "Reject", dangerous: true },
+        { action: "reject", label: "Reject", dangerous: true, requiresNote: true },
         { action: "request_revision", label: "Request Revision", requiresNote: true },
         { action: "open", label: "Open MMO Submissions" },
       ],
@@ -199,13 +206,20 @@ export async function getArchivistActionFeed(): Promise<{
       sourceId: g.id,
       title: `${g.rewardSlug} (${g.rewardType})`,
       summary: `Pending reward grant · ${g.sourceType} / ${g.sourceSlug}`,
+      safePreview: `Reward hook awaiting Archivist review for ${g.rewardType}.`,
       status: "pending",
       priority: "normal",
       category: "Rewards",
       createdAt: g.createdAt,
       actorName: actorLabel(g.user.name, g.user.email),
       targetUrl: "/admin/rewards",
-      actions: [{ action: "open", label: "Open Reward Console" }],
+      metadata: { rewardSlug: g.rewardSlug, sourceSlug: g.sourceSlug },
+      actions: [
+        { action: "grant_reward", label: "Grant Reward" },
+        { action: "mark_deferred", label: "Mark Deferred" },
+        { action: "revoke_reward", label: "Reject / Revoke", dangerous: true },
+        { action: "open", label: "Open Reward Console" },
+      ],
     });
   }
 
@@ -216,13 +230,20 @@ export async function getArchivistActionFeed(): Promise<{
       sourceId: s.id,
       title: s.quest.title,
       summary: `Field mission proof pending review · ${s.quest.slug}`,
+      safePreview: "Mission proof packet sealed. Private proof is not shown in the feed.",
       status: "pending",
       priority: "normal",
       category: "Missions",
       createdAt: s.submittedAt,
       actorName: actorLabel(s.user.name, s.user.email),
       targetUrl: "/admin/missions",
-      actions: [{ action: "open", label: "Open Mission Admin" }],
+      metadata: { questSlug: s.quest.slug },
+      actions: [
+        { action: "approve", label: "Approve" },
+        { action: "reject", label: "Reject", dangerous: true, requiresNote: true },
+        { action: "request_revision", label: "Request Revision", requiresNote: true },
+        { action: "open", label: "Open Mission Admin" },
+      ],
     });
   }
 
@@ -386,14 +407,26 @@ export async function getArchivistActionFeed(): Promise<{
     return a.createdAt.getTime() - b.createdAt.getTime();
   });
 
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const handledToday = await prisma.auditLog.count({
+    where: {
+      action: "archivist.action",
+      createdAt: { gte: startOfDay },
+    },
+  });
+
   const stats: ArchivistFeedStats = {
     total: items.length,
     urgent: items.filter((i) => i.priority === "urgent").length,
+    highPriority: items.filter((i) => i.priority === "urgent" || i.priority === "high").length,
     netNeighbors: netNeighbors.length,
     archive: archivePending.length,
     mmoDeadDrops: mmoSubmissions.length,
     missionSubmissions: missionSubmissions.length,
     pendingRewards: pendingRewardGrants.length,
+    handledToday,
     moderation: modReports.length,
     community:
       communitySubs.length + volunteerResponses.length + guildsPending.length + loreSubmissions.length,
@@ -402,4 +435,27 @@ export async function getArchivistActionFeed(): Promise<{
   };
 
   return { items, stats };
+}
+
+export async function getRecentArchivistHandledActions(limit = 20): Promise<ArchivistHandledAction[]> {
+  const logs = await prisma.auditLog.findMany({
+    where: { action: "archivist.action" },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    include: { actor: { select: { name: true, email: true } } },
+  });
+
+  return logs.map((log) => {
+    const meta = (log.metadata ?? {}) as Record<string, unknown>;
+    return {
+      id: log.id,
+      actionType: String(meta.archivistAction ?? "action"),
+      sourceType: log.targetType ?? "unknown",
+      sourceId: log.targetId,
+      title: String(meta.title ?? log.targetId ?? "Archivist action"),
+      actorName: log.actor?.name ?? log.actor?.email?.split("@")[0] ?? "Archivist",
+      createdAt: log.createdAt,
+      newStatus: meta.newStatus ? String(meta.newStatus) : undefined,
+    };
+  });
 }

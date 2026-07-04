@@ -6,12 +6,13 @@ Hades Watch uses `writeAuditLog()` in `src/lib/audit.ts` with persisted `AuditLo
 
 Quick actions from `/admin/archivist` log as:
 
-- `action: moderation.action`
+- `action: archivist.action`
 - `metadata.archivistFeed: true`
-- `metadata.action` — quick action id (`approve`, `reject`, etc.)
+- `metadata.archivistAction` — quick action id (`grant_reward`, `approve`, `reject`, `request_revision`, etc.)
+- `metadata.title`, `metadata.previousStatus`, `metadata.newStatus`
 - `targetType` / `targetId` — source record
 
-Specialized actions still log their native audit types when delegated (e.g. `net_neighbor.review`, `archive.item.status`, `mmo.dead_drop.review`).
+Legacy delegated reviews may also log native audit types (e.g. `net_neighbor.review`, `mission.review.approve`).
 
 ## Viewing logs
 

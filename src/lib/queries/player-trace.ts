@@ -18,6 +18,8 @@ function mapMissionSubmissionStatus(status: string): string {
       return "approved";
     case "Rejected":
       return "rejected";
+    case "NeedsRevision":
+      return "needs_revision";
     default:
       return status.toLowerCase();
   }
@@ -100,9 +102,11 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
           ? "Review pending."
           : s.status === "Approved"
             ? "Mission record approved."
-            : s.status === "Rejected"
-              ? "Submission rejected."
-              : "Mission submission recorded.",
+            : s.status === "NeedsRevision"
+              ? "Revision requested."
+              : s.status === "Rejected"
+                ? "Submission rejected."
+                : "Mission submission recorded.",
       occurredAt: s.submittedAt,
       sourceHref: missionHref(s.quest.slug),
     });

@@ -7,7 +7,7 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import { writeAuditLog } from "@/lib/audit";
 import { getHighestRole, isAdmin } from "@/lib/auth/roles";
 import { getSessionUser } from "@/lib/auth/session";
-import { getArchivistActionFeed } from "@/lib/queries/archivist-action-feed";
+import { getArchivistActionFeed, getRecentArchivistHandledActions } from "@/lib/queries/archivist-action-feed";
 
 export const metadata = { title: "Archivist Administrator" };
 
@@ -38,7 +38,10 @@ export default async function ArchivistAdministratorPage() {
     );
   }
 
-  const { items, stats } = await getArchivistActionFeed();
+  const [{ items, stats }, handledActions] = await Promise.all([
+    getArchivistActionFeed(),
+    getRecentArchivistHandledActions(15),
+  ]);
 
   return (
     <AdminShell>
@@ -51,8 +54,8 @@ export default async function ArchivistAdministratorPage() {
             Archivist Administrator // Action Feed
           </h1>
           <p className="mt-2 hw-readable-wide text-sm text-muted-foreground">
-            One feed for signals requiring Archivist review, moderation, approval, grants, and command
-            action.
+            Review pending signals, reward grants, mission submissions, Dead Drops, and command
+            actions from one relay.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -65,7 +68,7 @@ export default async function ArchivistAdministratorPage() {
         </div>
       </div>
 
-      <ArchivistActionFeedClient items={items} stats={stats} />
+      <ArchivistActionFeedClient items={items} stats={stats} handledActions={handledActions} />
     </AdminShell>
   );
 }

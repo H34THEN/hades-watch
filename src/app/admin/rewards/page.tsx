@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { RoleBadge } from "@/components/badges/RoleBadge";
 import { AccessDenied } from "@/components/layout/AccessDenied";
+import { AdminShell } from "@/components/layout/AdminShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
 import { writeAuditLog } from "@/lib/audit";
@@ -28,7 +29,7 @@ export default async function AdminRewardsPage() {
   }
 
   const isOwner = user.roles.includes("Owner");
-  const [recentAudits, poolCount, mappingCount] = await Promise.all([
+  const [recentAudits, poolCount, mappingCount, pendingGrants] = await Promise.all([
     prisma.adminRewardGrantAudit.findMany({
       orderBy: { createdAt: "desc" },
       take: 15,
@@ -39,10 +40,16 @@ export default async function AdminRewardsPage() {
     }),
     prisma.rewardPool.count({ where: { isActive: true } }),
     prisma.rewardMapping.count({ where: { isActive: true } }),
+    prisma.rewardGrant.findMany({
+      where: { status: "PENDING_REVIEW" },
+      orderBy: { createdAt: "desc" },
+      take: 25,
+      include: { user: { select: { name: true, email: true, character: { select: { callsign: true } } } } },
+    }),
   ]);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16">
+    <AdminShell>
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="font-mono text-3xl tracking-widest uppercase">
@@ -55,6 +62,11 @@ export default async function AdminRewardsPage() {
         </div>
         <div className="flex items-center gap-3">
           <RoleBadge role={getHighestRole(user.roles)} />
+          <Link href="/admin/archivist">
+            <CommandButton size="sm" variant="outline">
+              Archivist Feed
+            </CommandButton>
+          </Link>
           <Link href="/admin">
             <CommandButton size="sm" variant="outline">
               ← Admin
@@ -62,6 +74,29 @@ export default async function AdminRewardsPage() {
           </Link>
         </div>
       </div>
+
+      <TerminalPanel title="rewards.pending_grants" className="mb-8">
+        {pendingGrants.length === 0 ? (
+          <p className="font-mono text-sm text-muted-foreground">No pending reward grants.</p>
+        ) : (
+          <div className="space-y-3">
+            {pendingGrants.map((g) => (
+              <div key={g.id} className="border-b border-border/30 py-2 last:border-0">
+                <p className="font-mono text-xs uppercase text-primary">
+                  {g.rewardSlug} · {g.rewardType} · {g.sourceType}/{g.sourceSlug}
+                </p>
+                <p className="font-mono text-[10px] text-muted-foreground">
+                  {g.user.character?.callsign ?? g.user.name ?? g.user.email} ·{" "}
+                  {new Date(g.createdAt).toLocaleString()}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+        <Link href="/admin/archivist" className="mt-4 inline-block">
+          <CommandButton size="sm">Handle in Archivist Feed</CommandButton>
+        </Link>
+      </TerminalPanel>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
         <TerminalPanel title="rewards.grant">
@@ -109,6 +144,6 @@ export default async function AdminRewardsPage() {
           </div>
         )}
       </TerminalPanel>
-    </div>
+    </AdminShell>
   );
 }

@@ -317,3 +317,84 @@ export async function getRecentRewardGrants(userId: string, limit = 20): Promise
     })),
   );
 }
+
+export async function grantPendingRewardGrantById(
+  grantId: string,
+  reviewerId: string,
+): Promise<{ ok: true; summary: RewardGrantSummary } | { ok: false; error: string }> {
+  const grant = await prisma.rewardGrant.findUnique({ where: { id: grantId } });
+  if (!grant) return { ok: false, error: "Reward grant not found." };
+  if (grant.status !== "PENDING_REVIEW") {
+    return { ok: false, error: "Signal already handled. Refreshing relay." };
+  }
+
+  const granted = await executeGrant(
+    grant.userId,
+    grant.rewardType,
+    grant.rewardSlug,
+    grant.sourceSlug,
+    grant.characterId,
+  );
+
+  const summary = await upsertRewardGrant({
+    userId: grant.userId,
+    characterId: grant.characterId,
+    rewardSlug: grant.rewardSlug,
+    rewardType: grant.rewardType,
+    sourceType: grant.sourceType,
+    sourceId: grant.sourceId,
+    sourceSlug: grant.sourceSlug,
+    status: granted ? "GRANTED" : "DUPLICATE_SKIPPED",
+    reviewedById: reviewerId,
+  });
+
+  return { ok: true, summary };
+}
+
+export async function revokeRewardGrantById(
+  grantId: string,
+  reviewerId: string,
+  note?: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const grant = await prisma.rewardGrant.findUnique({ where: { id: grantId } });
+  if (!grant) return { ok: false, error: "Reward grant not found." };
+  if (grant.status === "REVOKED") {
+    return { ok: false, error: "Signal already handled. Refreshing relay." };
+  }
+
+  await prisma.rewardGrant.update({
+    where: { id: grantId },
+    data: {
+      status: "REVOKED",
+      reviewedById: reviewerId,
+      reviewNote: note?.slice(0, 500) ?? null,
+      updatedAt: new Date(),
+    },
+  });
+
+  return { ok: true };
+}
+
+export async function deferRewardGrantById(
+  grantId: string,
+  reviewerId: string,
+  note?: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const grant = await prisma.rewardGrant.findUnique({ where: { id: grantId } });
+  if (!grant) return { ok: false, error: "Reward grant not found." };
+  if (grant.status === "DEFERRED" || grant.status === "GRANTED") {
+    return { ok: false, error: "Signal already handled. Refreshing relay." };
+  }
+
+  await prisma.rewardGrant.update({
+    where: { id: grantId },
+    data: {
+      status: "DEFERRED",
+      reviewedById: reviewerId,
+      reviewNote: note?.slice(0, 500) ?? null,
+      updatedAt: new Date(),
+    },
+  });
+
+  return { ok: true };
+}

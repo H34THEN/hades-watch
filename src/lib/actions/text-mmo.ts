@@ -309,6 +309,9 @@ export async function reviewMmoDeadDropSubmissionAction(
     include: { deadDrop: true },
   });
   if (!submission) return { success: false, error: "Submission not found." };
+  if (submission.status !== "PENDING") {
+    return { success: false, error: "Signal already handled. Refreshing relay." };
+  }
 
   await prisma.mmoDeadDropSubmission.update({
     where: { id: submissionId },
@@ -333,7 +336,15 @@ export async function reviewMmoDeadDropSubmissionAction(
   }
 
   revalidatePath("/admin/mmo-submissions");
+  revalidatePath("/admin/archivist");
   revalidatePath("/mmo/dead-drops");
+  revalidatePath(`/dead-drops/${submission.deadDrop.slug}`);
+  revalidatePath("/dead-drops");
+  revalidatePath("/mmo/field-log");
+  revalidatePath("/profile/dossier/history");
+  for (const path of ["/profile/world", "/profile/relic-zone"]) {
+    revalidatePath(path);
+  }
   return { success: true };
 }
 

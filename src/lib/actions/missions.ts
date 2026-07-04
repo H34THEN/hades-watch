@@ -398,6 +398,51 @@ export async function rejectMissionSubmissionAction(
   return { success: true };
 }
 
+export async function requestMissionRevisionAction(
+  submissionId: string,
+  reviewNote: string,
+): Promise<ActionResult> {
+  const reviewer = await requireModeratorUser();
+  if (!reviewer.ok) return { success: false, error: "Unauthorized" };
+  if (!reviewNote.trim()) {
+    return { success: false, error: "Revision note required." };
+  }
+
+  const submission = await prisma.missionSubmission.findUnique({
+    where: { id: submissionId },
+    include: { quest: true },
+  });
+  if (!submission || submission.status !== "Pending") {
+    return { success: false, error: "Submission not found or already reviewed." };
+  }
+
+  await prisma.missionSubmission.update({
+    where: { id: submissionId },
+    data: {
+      status: "NeedsRevision",
+      reviewedAt: new Date(),
+      reviewedById: reviewer.user.id,
+      reviewNote: reviewNote.trim(),
+    },
+  });
+
+  await writeAuditLog({
+    action: "mission.review.reject",
+    actorId: reviewer.user.id,
+    targetType: "mission_submission",
+    targetId: submissionId,
+    metadata: { questSlug: submission.quest.slug, needsRevision: true },
+  });
+
+  revalidatePath("/admin/missions");
+  revalidatePath("/admin/archivist");
+  revalidatePath(`/mmo/missions/${submission.quest.slug}`);
+  for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
+    revalidatePath(path);
+  }
+  return { success: true };
+}
+
 export async function approveComponentBadgeAction(
   submissionId: string,
   badgeSlug: string,

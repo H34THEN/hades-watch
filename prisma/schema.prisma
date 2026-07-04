@@ -164,6 +164,7 @@ enum MissionSubmissionStatus {
   Pending
   Approved
   Rejected
+  NeedsRevision
 }
 
 enum BadgeVerificationStatus {

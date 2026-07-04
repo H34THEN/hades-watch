@@ -131,7 +131,8 @@ export type AuditAction =
   | "mmo.dead_drop.submit"
   | "mmo.dead_drop.review"
   | "admin.reward.grant"
-  | "admin.reward.revoke";
+  | "admin.reward.revoke"
+  | "archivist.action";
 
 interface AuditEntry {
   action: AuditAction;
