@@ -3105,15 +3105,31 @@ model CirceRegulationTool {
 }
 
 model CirceUserSettings {
-  id                 String   @id @default(cuid())
-  userId             String   @unique
-  soundCuesEnabled   Boolean  @default(false)
-  reducedMotion      Boolean  @default(false)
-  lowStimulationMode Boolean  @default(false)
-  defaultPrivacy     String   @default("PRIVATE")
-  deviceSyncEnabled  Boolean  @default(false)
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  id                    String   @id @default(cuid())
+  userId                String   @unique
+  soundCuesEnabled      Boolean  @default(false)
+  reducedMotion         Boolean  @default(false)
+  lowStimulationMode    Boolean  @default(false)
+  defaultPrivacy        String   @default("PRIVATE")
+  deviceSyncEnabled     Boolean  @default(false)
+  defaultReviewMode     String   @default("cards")
+  defaultChronicleMode  String   @default("journal")
+  hudOutlineStyle       String   @default("oracle")
+  hudDensity            String   @default("balanced")
+  hudGlow               String   @default("standard")
+  strandStyle           String   @default("beads")
+  colorBeadShape        String   @default("circle")
+  entryCardStyle        String   @default("signal_card")
+  circeSpecterEnabled   Boolean  @default(true)
+  circeSpecterStyle     String   @default("quiet_oracle")
+  circeSpecterAnimation String   @default("subtle")
+  circeSpecterFrequency String   @default("balanced")
+  circeSpecterHome      Boolean  @default(true)
+  circeSpecterReflection Boolean @default(true)
+  circeSpecterRegulation Boolean  @default(false)
+  circeSpecterDisplay   String   @default("glyph")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

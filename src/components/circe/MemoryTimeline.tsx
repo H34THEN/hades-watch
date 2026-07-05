@@ -4,7 +4,9 @@ import Link from "next/link";
 import type { CirceEntry } from "@/generated/prisma/client";
 import { toStrandEntry } from "@/lib/circe/color-strands";
 import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
+import type { ResolvedCirceDisplay } from "@/lib/circe/display-settings";
 import { CirceIntensityBar } from "@/components/circe/CirceIntensityBar";
+import { CirceSignalCard } from "@/components/circe/CirceSignalCard";
 import { CirceStrandTimeline } from "@/components/circe/CirceColorBead";
 import styles from "@/components/circe/circe.module.css";
 import { cn } from "@/lib/utils";
@@ -81,10 +83,12 @@ export function MemoryTimeline({
   entries,
   lowStim = false,
   layout = "cards",
+  display,
 }: {
   entries: CirceEntry[];
   lowStim?: boolean;
-  layout?: "cards" | "timeline" | "compact";
+  layout?: "cards" | "timeline" | "compact" | "signal_cards";
+  display?: ResolvedCirceDisplay;
 }) {
   if (entries.length === 0) {
     return (
@@ -110,7 +114,13 @@ export function MemoryTimeline({
         </div>
       ) : null}
 
-      {layout === "timeline" ? (
+      {layout === "signal_cards" ? (
+        <div className={styles.cardDeckGrid}>
+          {entries.map((e) => (
+            <CirceSignalCard key={e.id} entry={e} display={display} />
+          ))}
+        </div>
+      ) : layout === "timeline" ? (
         <div className="space-y-4">
           {entries.map((e) => (
             <div key={e.id} className={styles.timelineRail}>

@@ -17,6 +17,13 @@ Source brief: [HADES_WATCH_CIRCE_WEB_INTEGRATION_BRIEF.md](./HADES_WATCH_CIRCE_W
 | `/arcane-tools/circe/strands` | Chronological color strands |
 | `/arcane-tools/circe/color-strands` | Alias → strands |
 | `/arcane-tools/circe/analytics` | Private HUD analytics console |
+| `/arcane-tools/circe/journal` | Private chronicle / journal |
+| `/arcane-tools/circe/calendar` | Mood calendar with signal dots |
+| `/arcane-tools/circe/cards` | Private signal card deck |
+| `/arcane-tools/circe/codex` | Emotion codex glossary |
+| `/arcane-tools/circe/blanket` | Mood blanket grid |
+| `/arcane-tools/circe/settings/display` | HUD outline customization |
+| `/arcane-tools/circe/settings/specter` | Specter companion settings |
 | `/arcane-tools/circe/regulate` | Regulation library |
 | `/arcane-tools/circe/regulate/*` | Individual tools |
 | `/arcane-tools/circe/settings` | Preferences, export, delete all |
@@ -57,6 +64,18 @@ npm run db:seed:circe
 - Review timeline modes, intensity bars, color strand strip
 - Patterns/body-map mini-graphs and strand links
 - Schema: `secondaryBodyAreas`, `secondaryBodySensations` (JSON)
+
+## Phase 4 (private chronicle + display modes + codex + specter)
+
+- Private journal — [CIRCE_PRIVATE_JOURNAL.md](./CIRCE_PRIVATE_JOURNAL.md)
+- Display modes — [CIRCE_CHRONOLOGICAL_DISPLAY_MODES.md](./CIRCE_CHRONOLOGICAL_DISPLAY_MODES.md)
+- Mood calendar — [CIRCE_MOOD_CALENDAR.md](./CIRCE_MOOD_CALENDAR.md)
+- Mood blanket — [CIRCE_MOOD_BLANKET.md](./CIRCE_MOOD_BLANKET.md)
+- Emotion codex + signal cards — [CIRCE_EMOTION_CODEX.md](./CIRCE_EMOTION_CODEX.md), [CIRCE_SIGNAL_CARDS.md](./CIRCE_SIGNAL_CARDS.md)
+- HUD customization — [CIRCE_HUD_CUSTOMIZATION.md](./CIRCE_HUD_CUSTOMIZATION.md)
+- Specter companion — [CIRCE_SPECTER_COMPANION.md](./CIRCE_SPECTER_COMPANION.md)
+- Quick notes (`QUICK_NOTE` entry mode)
+- Extended `CirceUserSettings` display + specter fields
 
 ## Deferred
 

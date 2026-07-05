@@ -31,6 +31,16 @@ export default async function CirceSettingsPage() {
             <h2 className={styles.actionTitle}>Export</h2>
           </article>
         </Link>
+        <Link href="/arcane-tools/circe/settings/display" className={styles.cardLink}>
+          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
+            <h2 className={styles.actionTitle}>Display</h2>
+          </article>
+        </Link>
+        <Link href="/arcane-tools/circe/settings/specter" className={styles.cardLink}>
+          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
+            <h2 className={styles.actionTitle}>Specter</h2>
+          </article>
+        </Link>
         <Link href="/arcane-tools/circe/device" className={styles.cardLink}>
           <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
             <h2 className={styles.actionTitle}>Device Sync</h2>

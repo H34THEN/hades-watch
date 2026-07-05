@@ -2,11 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CircePageHeader } from "@/components/circe/CircePageHeader";
+import { CirceSpecterPanel } from "@/components/circe/CirceSpecterPanel";
 import { CirceShell } from "@/components/circe/CirceShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/circe/circe.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
-import { getCirceEntryForUser } from "@/lib/circe/queries";
+import { getCirceEntryForUser, getOrCreateCirceSettings } from "@/lib/circe/queries";
 
 export const metadata = { title: "CIRCE Reflection" };
 
@@ -19,10 +20,12 @@ export default async function CirceReflectionPage({
   const { entryId } = await params;
   const entry = await getCirceEntryForUser(user.id, entryId);
   if (!entry) notFound();
+  const settings = await getOrCreateCirceSettings(user.id);
 
   return (
     <CirceShell>
       <CircePageHeader title="Reflection" subtitle="I saved this with you." />
+      <CirceSpecterPanel settings={settings} context="reflection" />
       <CirceHudPanel accent>
         <p className="text-lg">{entry.reflection ?? "I saved this with you."}</p>
         {entry.colorHex ? (

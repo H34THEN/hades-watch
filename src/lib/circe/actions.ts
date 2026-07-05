@@ -17,12 +17,20 @@ import { prisma } from "@/lib/prisma";
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
 
 function revalidateCirce() {
-  revalidatePath("/arcane-tools/circe");
-  revalidatePath("/arcane-tools/circe/review");
-  revalidatePath("/arcane-tools/circe/patterns");
-  revalidatePath("/arcane-tools/circe/body-map");
-  revalidatePath("/arcane-tools/circe/strands");
-  revalidatePath("/arcane-tools/circe/analytics");
+  const paths = [
+    "/arcane-tools/circe",
+    "/arcane-tools/circe/review",
+    "/arcane-tools/circe/patterns",
+    "/arcane-tools/circe/body-map",
+    "/arcane-tools/circe/strands",
+    "/arcane-tools/circe/analytics",
+    "/arcane-tools/circe/journal",
+    "/arcane-tools/circe/calendar",
+    "/arcane-tools/circe/cards",
+    "/arcane-tools/circe/codex",
+    "/arcane-tools/circe/blanket",
+  ];
+  for (const p of paths) revalidatePath(p);
 }
 
 export async function createCirceCheckInEntry(
@@ -77,6 +85,57 @@ export async function createCirceCheckInEntry(
   await prisma.circeEntry.update({
     where: { id: entry.id },
     data: { reflection },
+  });
+
+  revalidateCirce();
+  return { ok: true, data: { entryId: entry.id } };
+}
+
+export type QuickNoteInput = {
+  note: string;
+  colorHex?: string;
+  emotionL1?: string;
+  emotionL2?: string;
+  emotionL3?: string;
+};
+
+export async function createCirceQuickNote(input: QuickNoteInput): Promise<ActionResult<{ entryId: string }>> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const note = input.note.trim();
+  if (!note) return { ok: false, error: "A quiet note needs a few words." };
+
+  const traits = input.colorHex ? deriveColorTraits(input.colorHex) : null;
+  const emotionalTone =
+    buildEmotionalToneFromTaxonomy({
+      emotionL1: input.emotionL1,
+      emotionL2: input.emotionL2,
+      emotionL3: input.emotionL3,
+    }) ?? null;
+
+  const entry = await prisma.circeEntry.create({
+    data: {
+      userId: auth.id,
+      localDate: localDateKey(new Date()),
+      entryMode: "QUICK_NOTE",
+      note,
+      emotionalTone,
+      emotionL1: input.emotionL1 ?? null,
+      emotionL2: input.emotionL2 ?? null,
+      emotionL3: input.emotionL3 ?? null,
+      colorHex: input.colorHex ?? null,
+      colorHue: traits?.hue ?? null,
+      colorSaturation: traits?.saturation ?? null,
+      colorValue: traits?.value ?? null,
+      colorFamily: traits?.colorFamily ?? null,
+      colorTemperature: traits?.colorTemperature ?? null,
+      colorBrightnessLabel: traits?.brightnessLabel ?? null,
+      colorSaturationLabel: traits?.saturationLabel ?? null,
+      reflection: "A quiet note is allowed. I saved this with you.",
+      privateLocked: true,
+      trainingOk: false,
+    },
   });
 
   revalidateCirce();
@@ -148,11 +207,29 @@ export async function deleteAllCirceData(): Promise<ActionResult> {
   return { ok: true };
 }
 
-export async function updateCirceSettings(input: {
+export type CirceSettingsUpdate = {
   soundCuesEnabled?: boolean;
   reducedMotion?: boolean;
   lowStimulationMode?: boolean;
-}): Promise<ActionResult> {
+  defaultReviewMode?: string;
+  defaultChronicleMode?: string;
+  hudOutlineStyle?: string;
+  hudDensity?: string;
+  hudGlow?: string;
+  strandStyle?: string;
+  colorBeadShape?: string;
+  entryCardStyle?: string;
+  circeSpecterEnabled?: boolean;
+  circeSpecterStyle?: string;
+  circeSpecterAnimation?: string;
+  circeSpecterFrequency?: string;
+  circeSpecterHome?: boolean;
+  circeSpecterReflection?: boolean;
+  circeSpecterRegulation?: boolean;
+  circeSpecterDisplay?: string;
+};
+
+export async function updateCirceSettings(input: CirceSettingsUpdate): Promise<ActionResult> {
   const auth = await getApprovedUserForAction();
   if ("error" in auth) return { ok: false, error: auth.error };
 
@@ -163,6 +240,8 @@ export async function updateCirceSettings(input: {
   });
 
   revalidatePath("/arcane-tools/circe/settings");
+  revalidatePath("/arcane-tools/circe/settings/display");
+  revalidatePath("/arcane-tools/circe/settings/specter");
   revalidatePath("/arcane-tools/circe", "layout");
   return { ok: true };
 }

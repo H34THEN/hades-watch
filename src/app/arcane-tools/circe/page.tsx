@@ -3,12 +3,35 @@ import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CircePageHeader } from "@/components/circe/CircePageHeader";
 import { CircePrivacyNotice } from "@/components/circe/CircePrivacyNotice";
 import { CirceShell } from "@/components/circe/CirceShell";
+import { CirceSpecterPanel } from "@/components/circe/CirceSpecterPanel";
 import { CirceStrandTimeline } from "@/components/circe/CirceColorBead";
 import styles from "@/components/circe/circe.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
+import { resolveDisplaySettings } from "@/lib/circe/display-settings";
 import { getCirceHomeSummary, getOrCreateCirceSettings } from "@/lib/circe/queries";
 
 export const metadata = { title: "CIRCE" };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-6">
+      <h2 className="mb-3 font-mono text-xs tracking-widest text-primary uppercase">{title}</h2>
+      <div className={styles.grid}>{children}</div>
+    </section>
+  );
+}
+
+function NavCard({ href, label, title, detail }: { href: string; label: string; title: string; detail?: string }) {
+  return (
+    <Link href={href} className={styles.cardLink}>
+      <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
+        <p className={styles.actionLabel}>{label}</p>
+        <h3 className={styles.actionTitle}>{title}</h3>
+        {detail ? <p className="mt-2 text-xs text-muted-foreground">{detail}</p> : null}
+      </article>
+    </Link>
+  );
+}
 
 export default async function CirceHomePage() {
   const user = await requireApprovedAuth();
@@ -16,94 +39,57 @@ export default async function CirceHomePage() {
     getCirceHomeSummary(user.id),
     getOrCreateCirceSettings(user.id),
   ]);
+  const display = resolveDisplaySettings(settings);
 
   return (
     <CirceShell>
       <CircePageHeader title="CIRCE" subtitle="Private emotional telemetry. Start with the body." />
 
-      <CirceHudPanel accent title="daily.companion">
+      <CirceSpecterPanel settings={settings} context="home" />
+
+      <CirceHudPanel accent title="daily.companion" className="mt-4">
         <p className="text-sm">{summary.greeting}</p>
         <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-          {summary.companionLines.map((line) => (
+          {summary.companionLines.map((line: string) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
-        {summary.lastReflection ? (
-          <p className="mt-3 text-xs text-muted-foreground">Last reflection: {summary.lastReflection}</p>
-        ) : null}
       </CirceHudPanel>
 
       {summary.strandPreview.length > 0 ? (
         <CirceHudPanel title="strand.preview" className="mt-4">
-          <p className="mb-3 text-sm text-muted-foreground">
-            Your recent color strand is ready. Only you decide what it means.
-          </p>
-          <CirceStrandTimeline
-            entries={summary.strandPreview}
-            lowStim={settings.lowStimulationMode}
-            layout="horizontal"
-          />
-          <Link href="/arcane-tools/circe/strands" className="mt-3 inline-block text-xs text-primary hover:underline">
-            View color strands
-          </Link>
+          <CirceStrandTimeline entries={summary.strandPreview} lowStim={display.lowStim} layout="horizontal" />
         </CirceHudPanel>
       ) : null}
 
-      <div className={`${styles.grid} mt-4`}>
-        <Link href="/arcane-tools/circe/check-in" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.panelMagenta} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Primary</p>
-            <h2 className={styles.actionTitle}>Start with the body</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/strands" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Color</p>
-            <h2 className={styles.actionTitle}>Color Strands</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/analytics" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Console</p>
-            <h2 className={styles.actionTitle}>Analytics</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/regulate" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Regulate</p>
-            <h2 className={styles.actionTitle}>Regulation Library</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/review" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Memory</p>
-            <h2 className={styles.actionTitle}>Review</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/patterns" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Observe</p>
-            <h2 className={styles.actionTitle}>Patterns</h2>
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/body-map" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Body</p>
-            <h2 className={styles.actionTitle}>Body Map</h2>
-            {summary.topBodyAreaWeek ? (
-              <p className="mt-2 text-xs text-muted-foreground">
-                This week: {summary.topBodyAreaWeek} noted often
-              </p>
-            ) : null}
-          </article>
-        </Link>
-        <Link href="/arcane-tools/circe/settings" className={styles.cardLink}>
-          <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
-            <p className={styles.actionLabel}>Privacy</p>
-            <h2 className={styles.actionTitle}>Settings</h2>
-          </article>
-        </Link>
-      </div>
+      <Section title="Start">
+        <NavCard href="/arcane-tools/circe/check-in" label="Primary" title="Start with the body" />
+        <NavCard href="/arcane-tools/circe/regulate" label="Regulate" title="Regulation Library" />
+        <NavCard href="/arcane-tools/circe/journal/new" label="Note" title="Quick Note" />
+      </Section>
+
+      <Section title="Review">
+        <NavCard href="/arcane-tools/circe/journal" label="Chronicle" title="Private Journal" />
+        <NavCard href="/arcane-tools/circe/review" label="Memory" title="Review" />
+        <NavCard href="/arcane-tools/circe/cards" label="Deck" title="Signal Cards" />
+        <NavCard href="/arcane-tools/circe/codex" label="Codex" title="Emotion Codex" />
+      </Section>
+
+      <Section title="Visualize">
+        <NavCard href="/arcane-tools/circe/strands" label="Color" title="Color Strands" />
+        <NavCard href="/arcane-tools/circe/calendar" label="Calendar" title="Mood Calendar" />
+        <NavCard href="/arcane-tools/circe/blanket" label="Blanket" title="Mood Blanket" />
+        <NavCard href="/arcane-tools/circe/analytics" label="Console" title="Analytics" />
+        <NavCard href="/arcane-tools/circe/body-map" label="Body" title="Body Map" detail={summary.topBodyAreaWeek ? `This week: ${summary.topBodyAreaWeek}` : undefined} />
+        <NavCard href="/arcane-tools/circe/patterns" label="Observe" title="Patterns" />
+      </Section>
+
+      <Section title="Customize">
+        <NavCard href="/arcane-tools/circe/settings/display" label="HUD" title="Display Settings" />
+        <NavCard href="/arcane-tools/circe/settings/specter" label="Specter" title="Specter Settings" />
+        <NavCard href="/arcane-tools/circe/settings" label="Privacy" title="Settings" />
+        <NavCard href="/arcane-tools/circe/device" label="Sync" title="Device Sync" />
+      </Section>
 
       <div className="mt-6">
         <CircePrivacyNotice />

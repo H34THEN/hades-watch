@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { CirceEntry } from "@/generated/prisma/client";
 import type { CirceReviewFilter, CirceReviewQuery } from "@/lib/circe/types";
+import type { ResolvedCirceDisplay } from "@/lib/circe/display-settings";
+import { CirceDisplayModeSwitcher } from "@/components/circe/CirceDisplayModeSwitcher";
+import type { CirceDisplayMode } from "@/lib/circe/display-settings";
 import { MemoryTimeline } from "@/components/circe/MemoryTimeline";
 import styles from "@/components/circe/circe.module.css";
 import { cn } from "@/lib/utils";
@@ -30,6 +33,7 @@ type FilterOptions = {
 function buildHref(query: CirceReviewQuery): string {
   const params = new URLSearchParams();
   if (query.filter && query.filter !== "all") params.set("filter", query.filter);
+  if (query.localDate) params.set("localDate", query.localDate);
   if (query.bodyArea) params.set("bodyArea", query.bodyArea);
   if (query.bodySensation) params.set("bodySensation", query.bodySensation);
   if (query.emotionalTone) params.set("emotionalTone", query.emotionalTone);
@@ -50,6 +54,7 @@ function parseQuery(searchParams: URLSearchParams): CirceReviewQuery {
   const entryMode = searchParams.get("entryMode");
   return {
     filter: filter && DATE_FILTERS.some((f) => f.id === filter) ? filter : "all",
+    localDate: searchParams.get("localDate") || undefined,
     bodyArea: searchParams.get("bodyArea") || undefined,
     bodySensation: searchParams.get("bodySensation") || undefined,
     emotionalTone: searchParams.get("emotionalTone") || undefined,
@@ -58,8 +63,10 @@ function parseQuery(searchParams: URLSearchParams): CirceReviewQuery {
     colorTemperature: searchParams.get("colorTemperature") || undefined,
     intensityMin: intensityMin ? Number(intensityMin) : undefined,
     intensityMax: intensityMax ? Number(intensityMax) : undefined,
-    entryMode:
-      entryMode === "BODY_CHECKIN" || entryMode === "REGULATION" ? entryMode : undefined,
+  entryMode:
+    entryMode === "BODY_CHECKIN" || entryMode === "REGULATION" || entryMode === "QUICK_NOTE"
+      ? entryMode
+      : undefined,
   };
 }
 
@@ -76,17 +83,21 @@ export function ReviewClient({
   count,
   filterOptions,
   lowStim = false,
+  display,
+  defaultLayout = "cards",
 }: {
   entries: CirceEntry[];
   count: number;
   filterOptions: FilterOptions;
   lowStim?: boolean;
+  display?: ResolvedCirceDisplay;
+  defaultLayout?: CirceDisplayMode;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = parseQuery(searchParams);
   const [showAdvanced, setShowAdvanced] = useState(false);
-  const [layout, setLayout] = useState<"cards" | "timeline" | "compact">("cards");
+  const [layout, setLayout] = useState<CirceDisplayMode>(defaultLayout);
 
   const hasExtraFilters =
     query.bodyArea ||
@@ -132,6 +143,11 @@ export function ReviewClient({
             label="Regulation"
             active={query.entryMode === "REGULATION"}
             href={buildHref({ ...query, entryMode: "REGULATION" })}
+          />
+          <FilterChip
+            label="Quick Note"
+            active={query.entryMode === "QUICK_NOTE"}
+            href={buildHref({ ...query, entryMode: "QUICK_NOTE" })}
           />
         </div>
       </div>
@@ -212,27 +228,15 @@ export function ReviewClient({
           <Link href="/arcane-tools/circe/strands" className="text-primary hover:underline">
             Color strands
           </Link>
-          <button
-            type="button"
-            className={cn(styles.chip, layout === "cards" && styles.chipSelected)}
-            onClick={() => setLayout("cards")}
-          >
-            Cards
-          </button>
-          <button
-            type="button"
-            className={cn(styles.chip, layout === "timeline" && styles.chipSelected)}
-            onClick={() => setLayout("timeline")}
-          >
-            Timeline
-          </button>
-          <button
-            type="button"
-            className={cn(styles.chip, layout === "compact" && styles.chipSelected)}
-            onClick={() => setLayout("compact")}
-          >
-            Compact
-          </button>
+          <Link href="/arcane-tools/circe/journal" className="text-primary hover:underline">
+            Journal
+          </Link>
+          <CirceDisplayModeSwitcher
+            value={layout}
+            onChange={setLayout}
+            modes={["cards", "timeline", "compact", "signal_cards", "journal"]}
+            compact
+          />
           {hasExtraFilters ? (
             <CommandButton size="sm" variant="secondary" onClick={() => router.push("/arcane-tools/circe/review")}>
               Clear filters
@@ -246,7 +250,22 @@ export function ReviewClient({
           No entries match this signal. Nothing is wrong. You can widen the filters or go home.
         </p>
       ) : (
-        <MemoryTimeline entries={entries} lowStim={lowStim} layout={layout} />
+        <MemoryTimeline
+          entries={entries}
+          lowStim={lowStim}
+          layout={
+            layout === "journal"
+              ? "cards"
+              : layout === "signal_cards"
+                ? "signal_cards"
+                : layout === "timeline"
+                  ? "timeline"
+                  : layout === "compact"
+                    ? "compact"
+                    : "cards"
+          }
+          display={display}
+        />
       )}
     </div>
   );

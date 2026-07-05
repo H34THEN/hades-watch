@@ -113,6 +113,16 @@ export function StrandsPageClient({
         </p>
       ) : null}
 
+      <p className="mt-4 text-xs text-muted-foreground">
+        <Link href="/arcane-tools/circe/blanket" className="text-primary hover:underline">
+          Mood blanket
+        </Link>
+        {" · "}
+        <Link href="/arcane-tools/circe/calendar" className="text-primary hover:underline">
+          Calendar
+        </Link>
+      </p>
+
       <CirceStrandSummaryPanel summary={summary} />
     </div>
   );

@@ -7,6 +7,7 @@ import { getDateRangeForReviewFilter, localDateKey } from "@/lib/circe/date-filt
 import { pickDailyCompanionLine } from "@/lib/circe/reflection";
 import { buildTaxonomyTree } from "@/lib/circe/taxonomy";
 import { buildAnalyticsSnapshot } from "@/lib/circe/analytics";
+import { buildCodexDetail, buildCodexFromTaxonomy, filterCodex, codexL1Families } from "@/lib/circe/codex";
 import {
   filterEntriesForStrandRange,
   summarizeStrand,
@@ -28,11 +29,12 @@ export function getDateRangeForBodyMapFilter(filter: CirceBodyMapFilter): { gte?
 
 function buildReviewWhere(userId: string, query: CirceReviewQuery): Prisma.CirceEntryWhereInput {
   const filter = query.filter ?? "all";
-  const dateRange = getDateRangeForReviewFilter(filter);
+  const dateRange = query.localDate ? null : getDateRangeForReviewFilter(filter);
 
   return {
     userId,
     ...ACTIVE_ENTRY_WHERE,
+    ...(query.localDate ? { localDate: query.localDate } : {}),
     ...(dateRange
       ? {
           createdAt: {
@@ -48,6 +50,7 @@ function buildReviewWhere(userId: string, query: CirceReviewQuery): Prisma.Circe
     ...(query.colorFamily ? { colorFamily: query.colorFamily } : {}),
     ...(query.colorTemperature ? { colorTemperature: query.colorTemperature } : {}),
     ...(query.entryMode ? { entryMode: query.entryMode } : {}),
+    ...(query.localDate ? { localDate: query.localDate } : {}),
     ...(query.intensityMin != null || query.intensityMax != null
       ? {
           intensity: {
@@ -63,10 +66,11 @@ export function parseCirceReviewQuery(params: Record<string, string | undefined>
   const filter = params.filter as CirceReviewFilter | undefined;
   const intensityMin = params.intensityMin ? Number(params.intensityMin) : undefined;
   const intensityMax = params.intensityMax ? Number(params.intensityMax) : undefined;
-  const entryMode = params.entryMode as "BODY_CHECKIN" | "REGULATION" | undefined;
+  const entryMode = params.entryMode as "BODY_CHECKIN" | "REGULATION" | "QUICK_NOTE" | undefined;
 
   return {
     filter: filter && ["today", "yesterday", "week", "month", "all"].includes(filter) ? filter : "all",
+    localDate: params.localDate || undefined,
     bodyArea: params.bodyArea || undefined,
     bodySensation: params.bodySensation || undefined,
     emotionalTone: params.emotionalTone || undefined,
@@ -75,7 +79,11 @@ export function parseCirceReviewQuery(params: Record<string, string | undefined>
     colorTemperature: params.colorTemperature || undefined,
     intensityMin: Number.isFinite(intensityMin) ? intensityMin : undefined,
     intensityMax: Number.isFinite(intensityMax) ? intensityMax : undefined,
-    entryMode: entryMode === "BODY_CHECKIN" || entryMode === "REGULATION" ? entryMode : undefined,
+    entryMode:
+      entryMode === "BODY_CHECKIN" || entryMode === "REGULATION" || entryMode === "QUICK_NOTE"
+        ? entryMode
+        : undefined,
+    search: params.search || undefined,
   };
 }
 
@@ -281,5 +289,51 @@ export async function getOrCreateCirceSettings(userId: string) {
     create: { userId },
     update: {},
   });
+}
+
+export async function listCirceEntriesForMonth(userId: string, year: number, month: number) {
+  const start = `${year}-${String(month + 1).padStart(2, "0")}-01`;
+  const endMonth = month === 11 ? 0 : month + 1;
+  const endYear = month === 11 ? year + 1 : year;
+  const end = `${endYear}-${String(endMonth + 1).padStart(2, "0")}-01`;
+  return prisma.circeEntry.findMany({
+    where: {
+      userId,
+      ...ACTIVE_ENTRY_WHERE,
+      localDate: { gte: start, lt: end },
+    },
+    orderBy: { createdAt: "asc" },
+    take: 500,
+  });
+}
+
+export async function getCirceCodexForUser(userId: string, opts?: { l1?: string; q?: string }) {
+  const [taxonomy, entries] = await Promise.all([
+    prisma.circeEmotionTaxonomy.findMany({
+      where: { active: true },
+      orderBy: [{ l1: "asc" }, { l2: "asc" }, { sortOrder: "asc" }],
+    }),
+    prisma.circeEntry.findMany({
+      where: { userId, ...ACTIVE_ENTRY_WHERE },
+      orderBy: { createdAt: "desc" },
+      take: 500,
+    }),
+  ]);
+  const built = buildCodexFromTaxonomy(taxonomy, entries);
+  const filtered = filterCodex(built, opts ?? {});
+  return { entries: filtered, l1Families: codexL1Families(built) };
+}
+
+export async function getCirceCodexEntryById(userId: string, taxonomyId: string) {
+  const row = await prisma.circeEmotionTaxonomy.findFirst({
+    where: { id: taxonomyId, active: true },
+  });
+  if (!row) return null;
+  const entries = await prisma.circeEntry.findMany({
+    where: { userId, ...ACTIVE_ENTRY_WHERE },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+  });
+  return buildCodexDetail(row, entries);
 }
 

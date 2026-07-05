@@ -421,4 +421,264 @@
     width: 4.5rem;
     height: 4.5rem;
   }
+
+  .cardDeckGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .blanketGrid {
+    grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+  }
+}
+
+/* Phase 4: Signal cards, codex, calendar, specter, HUD outlines */
+
+.cardDeckGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.signalCard {
+  padding: 1rem 1.15rem;
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.92);
+  min-height: 8rem;
+}
+
+.signalCardGlow:hover {
+  box-shadow: 0 0 20px hsl(320 80% 55% / 0.12);
+}
+
+.signalCardLowStim {
+  box-shadow: none !important;
+}
+
+.signalCardLowStim:hover {
+  transform: none !important;
+}
+
+.signalCardCompact {
+  padding: 0.75rem;
+  min-height: 6rem;
+}
+
+.signalCardLarge {
+  min-height: 11rem;
+}
+
+.signalCardJournal {
+  border-style: dashed;
+}
+
+.signalCardCodex {
+  background: linear-gradient(145deg, hsl(var(--card) / 0.95), hsl(320 30% 12% / 0.4));
+}
+
+.signalCardMinimal {
+  border-width: 1px;
+  background: hsl(var(--card) / 0.98);
+}
+
+.signalCardHeader {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.signalCardSwatch {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  border: 2px solid hsl(var(--border));
+  flex-shrink: 0;
+}
+
+.codexCard {
+  padding: 1rem;
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.9);
+  min-height: 10rem;
+}
+
+.codexGlyph {
+  font-size: 1.25rem;
+  color: hsl(320 70% 65%);
+}
+
+.hudOutlineOracle {
+  border-color: hsl(320 80% 55% / 0.45);
+}
+
+.hudOutlineTerminal {
+  border-color: hsl(142 60% 45% / 0.45);
+  font-family: var(--font-mono, monospace);
+}
+
+.hudOutlineLabyrinth {
+  border-style: double;
+  border-width: 3px;
+}
+
+.hudOutlineUnderworld {
+  border-color: hsl(260 50% 40% / 0.5);
+  background: hsl(260 30% 8% / 0.5);
+}
+
+.hudOutlineMinimal {
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.hudOutlineSoftGlass {
+  background: hsl(var(--card) / 0.75);
+  backdrop-filter: blur(8px);
+}
+
+.journalEntry {
+  padding: 1rem 1.15rem;
+}
+
+.calendarWeekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.calendarGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+}
+
+.calendarCell {
+  min-height: 4.5rem;
+  padding: 0.35rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.6);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.calendarCellToday {
+  border-color: hsl(320 80% 55% / 0.6);
+}
+
+.calendarCellEmpty {
+  min-height: 4.5rem;
+}
+
+.calendarDots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  align-items: center;
+}
+
+.calendarDot {
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--foreground) / 0.2);
+}
+
+.calendarDotReg {
+  box-shadow: 0 0 0 2px hsl(142 60% 45% / 0.5);
+}
+
+.calendarDotLowStim {
+  box-shadow: none;
+}
+
+.blanketGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2.5rem, 1fr));
+  gap: 0.35rem;
+}
+
+.blanketCell {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 2.5rem;
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 0.25rem;
+}
+
+.blanketCellEmpty {
+  background: hsl(var(--muted) / 0.2);
+}
+
+.blanketCellGlow:hover {
+  filter: brightness(1.08);
+}
+
+.blanketCellLowStim:hover {
+  filter: none;
+}
+
+.blanketRegRing {
+  position: absolute;
+  inset: 2px;
+  border: 2px solid hsl(142 60% 45% / 0.6);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.specterPanel {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.85rem 1rem;
+  border: 1px solid hsl(320 60% 55% / 0.35);
+  background: hsl(var(--card) / 0.85);
+  margin-bottom: 1rem;
+}
+
+.specterPanelCard {
+  border-width: 2px;
+}
+
+.specterPanelLowStim {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card) / 0.98);
+}
+
+.specterPanelSubtle {
+  animation: specterPulse 6s ease-in-out infinite;
+}
+
+@keyframes specterPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.92; }
+}
+
+.specterGlyph {
+  font-size: 1.5rem;
+  line-height: 1;
+  color: hsl(320 70% 65%);
+}
+
+.lowStim .specterPanelSubtle {
+  animation: none;
+}
+
+.beadHex {
+  border-radius: 0.25rem;
+  clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+}
+
+.beadDiamond {
+  border-radius: 0;
+  transform: rotate(45deg);
+}
+
+.beadSquare {
+  border-radius: 0.15rem;
+}
+
+.beadPill {
+  border-radius: 9999px;
+  width: 2.5rem !important;
+  height: 1.25rem !important;
 }

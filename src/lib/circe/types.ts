@@ -32,6 +32,7 @@ export type CircePatternCategory = "all" | "body" | "tone" | "color" | "intensit
 
 export type CirceReviewQuery = {
   filter?: CirceReviewFilter;
+  localDate?: string;
   bodyArea?: string;
   bodySensation?: string;
   emotionalTone?: string;
@@ -40,7 +41,8 @@ export type CirceReviewQuery = {
   colorTemperature?: string;
   intensityMin?: number;
   intensityMax?: number;
-  entryMode?: "BODY_CHECKIN" | "REGULATION";
+  entryMode?: "BODY_CHECKIN" | "REGULATION" | "QUICK_NOTE";
+  search?: string;
 };
 
 export type CircePatternObservation = {
@@ -75,3 +77,5 @@ export type CirceHomeSummary = {
 export const CIRCE_DRAFT_STORAGE_KEY = "circe-checkin-draft-v3";
 
 export const MAX_SECONDARY_EMOTION_TAGS = 5;
+
+export type { CirceDisplayMode } from "@/lib/circe/display-settings";

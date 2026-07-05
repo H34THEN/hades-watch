@@ -10,6 +10,7 @@ import {
   listCirceEntriesWithQuery,
   parseCirceReviewQuery,
 } from "@/lib/circe/queries";
+import { resolveDisplaySettings } from "@/lib/circe/display-settings";
 
 export const metadata = { title: "CIRCE Review" };
 
@@ -27,6 +28,7 @@ export default async function CirceReviewPage({
     getCirceReviewFilterOptions(user.id),
     getOrCreateCirceSettings(user.id),
   ]);
+  const display = resolveDisplaySettings(settings);
 
   return (
     <CirceShell>
@@ -37,6 +39,8 @@ export default async function CirceReviewPage({
           count={count}
           filterOptions={filterOptions}
           lowStim={settings.lowStimulationMode}
+          display={display}
+          defaultLayout={(settings.defaultReviewMode as "cards") ?? "cards"}
         />
       </Suspense>
     </CirceShell>
