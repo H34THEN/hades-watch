@@ -7,7 +7,7 @@ import { OracleCardFace } from "@/components/arcane-tools/OracleCardFace";
 import { OracleSafetyNotice } from "@/components/arcane-tools/OracleSafetyNotice";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { ORVCL3_CARD_BY_SLUG } from "@/lib/arcane-tools/0rvcl3-deck";
-import { getCardMeaning } from "@/lib/arcane-tools/0rvcl3-reading";
+import { getCardMeaning, countOrientations, normalizeReadingCards, reversalModeLabel } from "@/lib/arcane-tools/0rvcl3-reading";
 import type { OracleReadingPayload, OracleRenderMode } from "@/lib/arcane-tools/0rvcl3-types";
 import { ORVCL3_DISCLAIMER } from "@/lib/arcane-tools/0rvcl3-types";
 import { cn } from "@/lib/utils";
@@ -42,13 +42,17 @@ export function OracleReadingResult({
     });
   }
 
+  const cards = normalizeReadingCards(reading.cards);
+  const orientations = countOrientations(cards);
+
   return (
     <div className={cn(lowStim && styles.lowStim)}>
       <div className={cn(styles.panel, styles.panelAccent, "rounded-sm mb-6")}>
         <p className={styles.sectionLabel}>0RVCL3 Signal Returned</p>
         <h2 className="mt-2 font-mono text-lg tracking-widest uppercase">{reading.spreadTitle}</h2>
         <p className="mt-2 text-xs text-muted-foreground">
-          {new Date(reading.generatedAt).toLocaleString()} · Reversals: {reading.reversalMode}
+          {new Date(reading.generatedAt).toLocaleString()} · {reversalModeLabel(reading.reversalMode)} ·{" "}
+          {orientations.reversed} reversed / {orientations.upright} upright
         </p>
         {reading.question ? (
           <p className="mt-3 text-sm">
@@ -58,10 +62,11 @@ export function OracleReadingResult({
       </div>
 
       <div className="space-y-4">
-        {reading.cards.map((drawn) => {
+        {cards.map((drawn) => {
           const card = ORVCL3_CARD_BY_SLUG[drawn.cardSlug];
           if (!card) return null;
-          const meaning = getCardMeaning(card, drawn.reversed);
+          const isReversed = drawn.orientation === "reversed" || drawn.reversed;
+          const meaning = getCardMeaning(card, isReversed);
           const isOpen = expanded.has(drawn.cardSlug + drawn.positionId);
 
           return (
@@ -69,13 +74,18 @@ export function OracleReadingResult({
               <p className={styles.readingPosition}>{drawn.positionTitle}</p>
               <p className="mt-1 text-xs text-muted-foreground">{drawn.positionDescription}</p>
               <div className="mt-4 grid gap-4 md:grid-cols-[min(220px,100%)_1fr]">
-                <OracleCardFace card={card} reversed={drawn.reversed} lowStim={lowStim} />
+                <OracleCardFace card={card} reversed={isReversed} lowStim={lowStim} />
                 <div>
                   <h3 className="text-base font-semibold">
                     {card.standardName} — {card.oracleTitle}
                   </h3>
-                  <p className="mt-1 text-sm text-primary">
-                    Orientation: {drawn.reversed ? "Reversed" : "Upright"}
+                  <p
+                    className={cn(
+                      "mt-2 inline-block font-mono text-xs tracking-widest uppercase px-2 py-1 border",
+                      isReversed ? "border-primary/60 text-primary" : "border-border text-muted-foreground",
+                    )}
+                  >
+                    {isReversed ? "Reversed" : "Upright"}
                   </p>
                   <div className={styles.keywordRow}>
                     {card.keywords.map((k) => (

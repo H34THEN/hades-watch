@@ -35,13 +35,17 @@ export function OracleSettingsForm() {
       <Field label="Default reversal mode">
         <ChipRow
           options={[
-            { id: "off", label: "Off" },
-            { id: "on", label: "On" },
-            { id: "optional", label: "Optional" },
+            { id: "off", label: "No Reversals" },
+            { id: "on", label: "Random Reversals" },
+            { id: "optional", label: "Ask Each Reading" },
           ]}
           value={settings.reversalDefault}
           onChange={(v) => update("reversalDefault", v as OracleReversalMode)}
         />
+        <p className="mt-2 text-xs text-muted-foreground">
+          Random Reversals gives each card an independent upright/reversed orientation. No Reversals keeps all
+          cards upright.
+        </p>
       </Field>
 
       <Field label="Reading render mode">

@@ -1,5 +1,6 @@
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { getOrvcl3DeckStatus } from "@/lib/arcane-tools/0rvcl3-deck-status";
+import { ORVCL3_SPREADS } from "@/lib/arcane-tools/0rvcl3-spreads";
 
 export function OracleDeckStatus() {
   const deck = getOrvcl3DeckStatus();
@@ -14,6 +15,7 @@ export function OracleDeckStatus() {
         <Row label="Cups" value={String(deck.cups)} />
         <Row label="Swords" value={String(deck.swords)} />
         <Row label="Pentacles" value={String(deck.pentacles)} />
+        <Row label="Spreads" value={String(ORVCL3_SPREADS.length)} />
         <Row label="Source" value={deck.sourceMd} />
         <Row label="Generated" value={deck.generatedTs} />
         <Row label="Validation" value={deck.valid ? "OK (78 cards)" : "Mismatch — regenerate deck"} />

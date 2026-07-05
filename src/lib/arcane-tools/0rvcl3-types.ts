@@ -40,9 +40,12 @@ export type OracleSpreadDefinition = {
 export type DrawnOracleCard = {
   cardSlug: string;
   positionId: string;
+  positionSlug?: string;
   positionTitle: string;
   positionDescription: string;
+  orientation?: "upright" | "reversed";
   reversed: boolean;
+  drawnAt?: string;
 };
 
 export type OracleReadingPayload = {

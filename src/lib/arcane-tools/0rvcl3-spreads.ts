@@ -76,6 +76,41 @@ export const ORVCL3_SPREADS: OracleSpreadDefinition[] = [
       },
     ],
   },
+  {
+    slug: "underwatch-cross",
+    title: "The Underwatch Cross",
+    description:
+      "A five-card spread for mapping the visible signal, hidden static, root system, pressure point, and next lantern.",
+    cardCount: 5,
+    sortOrder: 3,
+    positions: [
+      {
+        id: "visible-signal",
+        title: "Visible Signal",
+        description: "What is most visible or active in the current situation.",
+      },
+      {
+        id: "hidden-static",
+        title: "Hidden Static",
+        description: "What may be obscured, distorted, unspoken, or inverted.",
+      },
+      {
+        id: "root-system",
+        title: "Root System",
+        description: "What deeper pattern, history, need, or foundation may be feeding the moment.",
+      },
+      {
+        id: "pressure-point",
+        title: "Pressure Point",
+        description: "Where tension, choice, or friction may be collecting.",
+      },
+      {
+        id: "next-lantern",
+        title: "Next Lantern",
+        description: "A possible question, care practice, perspective, or next step.",
+      },
+    ],
+  },
 ];
 
 export const ORVCL3_SPREAD_BY_SLUG = Object.fromEntries(ORVCL3_SPREADS.map((s) => [s.slug, s]));

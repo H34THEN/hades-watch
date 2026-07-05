@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getApprovedUserForAction, type ActionAuthError } from "@/lib/auth/session";
 import type { OracleReadingPayload } from "@/lib/arcane-tools/0rvcl3-types";
+import { normalizeReadingCards } from "@/lib/arcane-tools/0rvcl3-reading";
 import { prisma } from "@/lib/prisma";
 
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
@@ -33,7 +34,7 @@ export async function saveOracleReading(
       question: reading.question ?? null,
       reversalMode: reading.reversalMode,
       renderMode: reading.renderMode,
-      cards: reading.cards,
+      cards: normalizeReadingCards(reading.cards),
       notes: notes?.trim() || null,
       saved: true,
       privateLocked: true,

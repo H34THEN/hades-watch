@@ -235,7 +235,7 @@
 - **CIRCE Phase 3:** grouped body check-in, color strands, HUD analytics — see `docs/CIRCE_BODY_CHECKIN.md`, `docs/CIRCE_COLOR_STRANDS.md`, `docs/CIRCE_ANALYTICS_DASHBOARD.md`
 - **CIRCE Phase 4:** private journal, calendar, codex, signal cards, display modes, Specter — see `docs/CIRCE_PRIVATE_JOURNAL.md`, `docs/CIRCE_EMOTION_CODEX.md`
 - **CIRCE Phase 5:** regulation session memory, helpfulness analytics, export v2, device sync prep — see `docs/CIRCE_REGULATION_SESSION_MEMORY.md`, `docs/CIRCE_WHAT_HELPED_ANALYTICS.md`, `docs/CIRCE_EXPORT_SCHEMA.md`
-- **0RVCL3:** Arcane Tools tarot reader — see `docs/arcane-tools/0RVCL3_READER.md`, `docs/arcane-tools/0RVCL3_TAROT_DECK.md`
+- **0RVCL3:** Arcane Tools tarot reader + guided reading flow, Underwatch Cross 5-card spread — see `docs/arcane-tools/0RVCL3_READER.md`
 - **GL1TCH LEXICON:** algospeak / leetspeak glossary — see `docs/arcane-tools/GL1TCH_LEXICON.md`
 - **AUXILIARY PANZER:** tabletop character dossier builder + Play Table Mode, level-up, trackers — see `docs/arcane-tools/AUXILIARY_PANZER_IMPLEMENTATION.md`
 - **Seed:** `db:seed:circe`, `db:seed:gl1tch-lexicon`

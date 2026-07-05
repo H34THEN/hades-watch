@@ -26,7 +26,7 @@ npm run db:seed:0rvcl3
 `OracleReading` stores private user readings:
 
 - `spreadSlug`, `spreadTitle`, `question`, `reversalMode`, `renderMode`
-- `cards` (JSON) — position, slug, reversed
+- `cards` (JSON) — position, slug, `orientation` (`upright` | `reversed`), `reversed` boolean (legacy)
 - `notes` — optional private note
 - `deletedAt` — soft delete
 

@@ -1,5 +1,6 @@
 import type { OracleReading } from "@/generated/prisma/client";
 import type { DrawnOracleCard, OracleReadingPayload } from "@/lib/arcane-tools/0rvcl3-types";
+import { normalizeReadingCards } from "@/lib/arcane-tools/0rvcl3-reading";
 import { prisma } from "@/lib/prisma";
 
 export async function getOracleReadingForUser(userId: string, readingId: string) {
@@ -24,7 +25,7 @@ export function oracleReadingToPayload(row: OracleReading): OracleReadingPayload
     question: row.question ?? undefined,
     reversalMode: row.reversalMode as OracleReadingPayload["reversalMode"],
     renderMode: row.renderMode as OracleReadingPayload["renderMode"],
-    cards: row.cards as DrawnOracleCard[],
+    cards: normalizeReadingCards(row.cards as DrawnOracleCard[]),
     generatedAt: row.createdAt.toISOString(),
   };
 }

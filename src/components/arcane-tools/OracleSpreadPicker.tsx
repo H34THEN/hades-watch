@@ -7,6 +7,7 @@ export function OracleSpreadPicker({
   spreads,
   selected,
   onSelect,
+  linkMode = false,
 }: {
   spreads: OracleSpreadDefinition[];
   selected?: string;
@@ -16,26 +17,39 @@ export function OracleSpreadPicker({
   return (
     <div className={styles.grid}>
       {spreads.map((spread) =>
-        onSelect ? (
+        linkMode || !onSelect ? (
+          <Link
+            key={spread.slug}
+            href={`/arcane-tools/0rvcl3/read?spread=${spread.slug}`}
+            className={styles.cardLink}
+          >
+            <article
+              className={cn(
+                styles.panel,
+                styles.actionCard,
+                "rounded-sm h-full",
+                selected === spread.slug && styles.panelAccent,
+              )}
+            >
+              <SpreadInner spread={spread} />
+              <span className={cn(styles.chip, "mt-4 inline-block")}>Select Spread</span>
+            </article>
+          </Link>
+        ) : (
           <button
             key={spread.slug}
             type="button"
             className={cn(
               styles.panel,
               styles.actionCard,
-              "rounded-sm text-left w-full",
+              "rounded-sm text-left w-full h-full",
               selected === spread.slug && styles.panelAccent,
             )}
             onClick={() => onSelect(spread.slug)}
           >
             <SpreadInner spread={spread} />
+            <span className={cn(styles.chip, "mt-4 inline-block")}>Select Spread</span>
           </button>
-        ) : (
-          <Link key={spread.slug} href={`/arcane-tools/0rvcl3/read?spread=${spread.slug}`} className={styles.cardLink}>
-            <article className={cn(styles.panel, styles.actionCard, "rounded-sm")}>
-              <SpreadInner spread={spread} />
-            </article>
-          </Link>
         ),
       )}
     </div>
@@ -48,13 +62,13 @@ function SpreadInner({ spread }: { spread: OracleSpreadDefinition }) {
       <p className={styles.actionLabel}>{spread.cardCount} cards</p>
       <h3 className={styles.actionTitle}>{spread.title}</h3>
       <p className="mt-2 text-sm text-muted-foreground">{spread.description}</p>
-      <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
+      <div className={`${styles.previewStrip} mt-3`}>
         {spread.positions.map((p) => (
-          <li key={p.id}>
-            <span className="text-primary">{p.title}</span> — {p.description}
-          </li>
+          <span key={p.id} className={styles.previewChip}>
+            {p.title}
+          </span>
         ))}
-      </ul>
+      </div>
     </>
   );
 }
