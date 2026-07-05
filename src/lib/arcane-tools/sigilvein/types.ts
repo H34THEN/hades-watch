@@ -92,6 +92,31 @@ export type SigilveinUserSettings = {
   dimBackground: boolean;
   scatterAnimation: boolean;
   forceGlyphFallback: boolean;
+  defaultDailySpreadSlug: "single-glyph" | "underworld-thread";
+  defaultLedgerView: "list" | "grid" | "compact";
+  showDailyGlyphOnDashboard: boolean;
+  enableCirceJournalEcho: boolean;
+  replayScatterAnimation: boolean;
+  exportIncludeNotes: boolean;
+  exportIncludeTags: boolean;
+  exportIncludeCulturalNotes: boolean;
+  exportIncludeImageReferences: boolean;
+};
+
+export type SigilveinLedgerReading = {
+  id: string;
+  spreadSlug: string;
+  spreadTitle: string;
+  castMode: string;
+  shadowMode: string;
+  displayMode: string;
+  question: string | null;
+  intention: string | null;
+  castRunes: SigilveinCastRune[];
+  summary: string | null;
+  journalNotes: string | null;
+  tags: string[];
+  createdAt: string;
 };
 
 export type SigilveinCastingBackground = {
@@ -120,6 +145,6 @@ export const SIGILVEIN_MOTTO =
 export const SIGILVEIN_DISCLAIMER =
   "SIGILVEIN is a symbolic reflection tool for journaling, creativity, and entertainment. It does not provide guaranteed predictions, diagnosis, or professional advice. Your agency remains central.";
 
-export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v2";
+export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v3";
 
 export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes/eva-theme";

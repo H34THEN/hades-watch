@@ -130,9 +130,23 @@ export function castRunes(
   if (options.seed) {
     const rand = seededRandom(options.seed);
     deck = [...SIGILVEIN_RUNES].sort(() => rand() - 0.5);
-  } else {
-    deck = shuffleRunes();
+    return spread.positions.map((pos, index) => {
+      const prob = resolveShadowMode(options.shadowMode);
+      const orientation: SigilveinRuneOrientation =
+        prob <= 0 ? "upright" : rand() < prob ? "shadow" : "upright";
+      return {
+        runeSlug: deck[index]!.slug,
+        positionId: pos.id,
+        positionLabel: pos.label,
+        positionMeaning: pos.meaning,
+        order: pos.order,
+        orientation,
+        drawnAt,
+      };
+    });
   }
+
+  deck = shuffleRunes();
 
   if (deck.length < spread.runeCount) {
     throw new Error("Rune deck too small for spread");

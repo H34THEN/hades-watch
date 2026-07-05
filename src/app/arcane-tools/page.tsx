@@ -2,6 +2,8 @@ import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import styles from "@/components/mmo/expanded-play.module.css";
 import circeStyles from "@/components/circe/circe.module.css";
+import oracleStyles from "@/components/arcane-tools/oracle.module.css";
+import { SigilveinDailyPreviewCard } from "@/components/arcane-tools/sigilvein/SigilveinDailyPreviewCard";
 import { requireApprovedAuth } from "@/lib/auth/session";
 
 export const metadata = {
@@ -17,7 +19,7 @@ const FUTURE_TOOLS = [
 ];
 
 export default async function ArcaneToolsPage() {
-  await requireApprovedAuth();
+  const user = await requireApprovedAuth();
 
   return (
     <PageShell variant="dashboard" scanlines>
@@ -76,17 +78,7 @@ export default async function ArcaneToolsPage() {
             </article>
           </Link>
 
-          <Link href="/arcane-tools/sigilvein" className={styles.cardLink}>
-            <article className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm`}>
-              <p className={circeStyles.actionLabel}>Reflective Tool · Not Prophecy</p>
-              <h2 className={circeStyles.actionTitle}>SIGILVEIN</h2>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Rune scanner / glyph archive / underworld signal casting. Cast Elder Futhark-inspired glyphs for
-                journaling, symbolic reflection, and private signal analysis.
-              </p>
-              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open the Vein</p>
-            </article>
-          </Link>
+          <SigilveinDailyPreviewCard userId={user.id} />
 
           {FUTURE_TOOLS.map((tool) => (
             <div
@@ -99,6 +91,12 @@ export default async function ArcaneToolsPage() {
             </div>
           ))}
         </div>
+
+        <p className="mt-6 text-sm">
+          <Link href="/arcane-tools/sigilvein" className={`${oracleStyles.cardLink} text-primary hover:underline`}>
+            Open full SIGILVEIN hub
+          </Link>
+        </p>
       </div>
     </PageShell>
   );

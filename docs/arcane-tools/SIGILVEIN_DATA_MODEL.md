@@ -18,7 +18,7 @@ Private, user-scoped saved casts.
 | `castRunes` | Json | array of cast runes with orientation frozen at draw |
 | `summary` | Text? | template-generated |
 | `journalNotes` | Text? | user notes |
-| `tags` | Json? | reserved |
+| `tags` | Json? | user tags (string array) |
 | `isPrivate` | Boolean | default true |
 | `deletedAt` | DateTime? | soft delete |
 
@@ -38,7 +38,7 @@ Private, user-scoped saved casts.
 
 ## Settings
 
-Stored in `localStorage` under `sigilvein-settings-v1` (no DB model in MVP).
+Stored in `localStorage` under `sigilvein-settings-v3` (migrates from v2/v1). No DB model.
 
 ## Pending session reading
 

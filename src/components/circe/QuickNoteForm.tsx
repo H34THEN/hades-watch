@@ -5,12 +5,34 @@ import { useRouter } from "next/navigation";
 import { createCirceQuickNote } from "@/lib/circe/actions";
 import { CirceStatusBanner } from "@/components/circe/CircePageHeader";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import { CIRCE_ECHO_DRAFT_KEY } from "@/lib/arcane-tools/sigilvein/circe-echo";
+
+function readSigilveinEchoInitial(): { note: string; loaded: boolean } {
+  if (typeof window === "undefined") return { note: "", loaded: false };
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("source") !== "sigilvein") return { note: "", loaded: false };
+  try {
+    const draft = sessionStorage.getItem(CIRCE_ECHO_DRAFT_KEY);
+    if (draft) {
+      sessionStorage.removeItem(CIRCE_ECHO_DRAFT_KEY);
+      return { note: draft, loaded: true };
+    }
+  } catch {
+    /* ignore */
+  }
+  return { note: "", loaded: false };
+}
 
 export function QuickNoteForm() {
   const router = useRouter();
-  const [note, setNote] = useState("");
+  const echoInitial = readSigilveinEchoInitial();
+  const [note, setNote] = useState(echoInitial.note);
   const [colorHex, setColorHex] = useState("");
-  const [status, setStatus] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(
+    echoInitial.loaded
+      ? "SIGILVEIN echo loaded. Edit before saving — this is private reflection only."
+      : null,
+  );
 
   async function handleSave() {
     setStatus("Saving…");

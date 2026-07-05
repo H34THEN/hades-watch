@@ -41,6 +41,15 @@ export default async function SigilveinHomePage() {
         </p>
 
         <div className={`${styles.grid} mt-6`}>
+          <Link href="/arcane-tools/sigilvein/daily" className={styles.cardLink}>
+            <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
+              <p className={styles.actionLabel}>Return-use · Not Prophecy</p>
+              <h2 className={styles.actionTitle}>Daily Glyph</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A seeded daily signal stable for today — reflection, not fate.
+              </p>
+            </article>
+          </Link>
           <Link href="/arcane-tools/sigilvein/read" className={styles.cardLink}>
             <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
               <p className={styles.actionLabel}>Casting</p>

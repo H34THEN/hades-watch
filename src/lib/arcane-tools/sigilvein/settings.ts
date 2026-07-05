@@ -18,14 +18,29 @@ export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
   dimBackground: true,
   scatterAnimation: true,
   forceGlyphFallback: false,
+  defaultDailySpreadSlug: "single-glyph",
+  defaultLedgerView: "list",
+  showDailyGlyphOnDashboard: true,
+  enableCirceJournalEcho: true,
+  replayScatterAnimation: true,
+  exportIncludeNotes: true,
+  exportIncludeTags: true,
+  exportIncludeCulturalNotes: false,
+  exportIncludeImageReferences: false,
 };
+
+const LEGACY_KEYS = ["sigilvein-settings-v2", "sigilvein-settings-v1"];
 
 export function loadSigilveinSettings(): SigilveinUserSettings {
   if (typeof window === "undefined") return DEFAULT_SIGILVEIN_SETTINGS;
   try {
-    const raw =
-      localStorage.getItem(SIGILVEIN_SETTINGS_KEY) ??
-      localStorage.getItem("sigilvein-settings-v1");
+    let raw = localStorage.getItem(SIGILVEIN_SETTINGS_KEY);
+    if (!raw) {
+      for (const key of LEGACY_KEYS) {
+        raw = localStorage.getItem(key);
+        if (raw) break;
+      }
+    }
     if (!raw) return DEFAULT_SIGILVEIN_SETTINGS;
     return { ...DEFAULT_SIGILVEIN_SETTINGS, ...JSON.parse(raw) };
   } catch {

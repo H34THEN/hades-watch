@@ -193,6 +193,110 @@ export function SigilveinSettingsForm() {
         />
       </Field>
 
+      <Field label="Default daily spread">
+        <ChipRow
+          options={[
+            { id: "single-glyph", label: "Single Glyph" },
+            { id: "underworld-thread", label: "Underworld Thread" },
+          ]}
+          value={settings.defaultDailySpreadSlug}
+          onChange={(v) => update("defaultDailySpreadSlug", v as typeof settings.defaultDailySpreadSlug)}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">
+          Daily Glyph is stable per user and local date — a design feature for return-use reflection, not
+          prophecy.
+        </p>
+      </Field>
+
+      <Field label="Default ledger view">
+        <ChipRow
+          options={[
+            { id: "list", label: "List" },
+            { id: "grid", label: "Grid" },
+            { id: "compact", label: "Compact" },
+          ]}
+          value={settings.defaultLedgerView}
+          onChange={(v) => update("defaultLedgerView", v as typeof settings.defaultLedgerView)}
+        />
+      </Field>
+
+      <Field label="Show Today&apos;s Glyph on Arcane Tools dashboard">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.showDailyGlyphOnDashboard ? "yes" : "no"}
+          onChange={(v) => update("showDailyGlyphOnDashboard", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Enable CIRCE Journal Echo button">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.enableCirceJournalEcho ? "yes" : "no"}
+          onChange={(v) => update("enableCirceJournalEcho", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Replay scatter animation">
+        <ChipRow
+          options={[
+            { id: "yes", label: "On" },
+            { id: "no", label: "Off" },
+          ]}
+          value={settings.replayScatterAnimation ? "yes" : "no"}
+          onChange={(v) => update("replayScatterAnimation", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Default export — include journal notes">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.exportIncludeNotes ? "yes" : "no"}
+          onChange={(v) => update("exportIncludeNotes", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Default export — include tags">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.exportIncludeTags ? "yes" : "no"}
+          onChange={(v) => update("exportIncludeTags", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Default export — include cultural notes">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.exportIncludeCulturalNotes ? "yes" : "no"}
+          onChange={(v) => update("exportIncludeCulturalNotes", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Default export — include image references">
+        <ChipRow
+          options={[
+            { id: "yes", label: "Yes" },
+            { id: "no", label: "No" },
+          ]}
+          value={settings.exportIncludeImageReferences ? "yes" : "no"}
+          onChange={(v) => update("exportIncludeImageReferences", v === "yes")}
+        />
+      </Field>
+
       <button type="button" className={styles.chip} onClick={reset}>
         Reset defaults
       </button>

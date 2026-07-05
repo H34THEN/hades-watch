@@ -10,7 +10,7 @@ import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { countOrientations, normalizeCastRunes, orientationLabel, shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
 import { exportReadingMarkdown } from "@/lib/arcane-tools/sigilvein/export";
-import { castModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
+import { castModeLabel, loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinDisplayMode, SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { SIGILVEIN_DISCLAIMER } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
@@ -65,8 +65,16 @@ export function SigilveinReadingResult({
   const castRunes = normalizeCastRunes(reading.castRunes);
   const orientations = countOrientations(castRunes);
 
+  const exportDefaults = loadSigilveinSettings();
+
   async function handleCopy() {
-    const md = exportReadingMarkdown(reading, journalNotes ?? undefined);
+    const md = exportReadingMarkdown(reading, {
+      includeJournalNotes: exportDefaults.exportIncludeNotes,
+      includeTags: exportDefaults.exportIncludeTags,
+      includeCulturalNotes: exportDefaults.exportIncludeCulturalNotes,
+      includeImageReferences: exportDefaults.exportIncludeImageReferences,
+      journalNotes,
+    });
     try {
       await navigator.clipboard.writeText(md);
       setCopyStatus("Copied as Markdown.");
@@ -76,7 +84,13 @@ export function SigilveinReadingResult({
   }
 
   function handleExportDownload() {
-    const md = exportReadingMarkdown(reading, journalNotes ?? undefined);
+    const md = exportReadingMarkdown(reading, {
+      includeJournalNotes: exportDefaults.exportIncludeNotes,
+      includeTags: exportDefaults.exportIncludeTags,
+      includeCulturalNotes: exportDefaults.exportIncludeCulturalNotes,
+      includeImageReferences: exportDefaults.exportIncludeImageReferences,
+      journalNotes,
+    });
     const blob = new Blob([md], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

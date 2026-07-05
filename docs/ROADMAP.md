@@ -238,6 +238,7 @@
 - **0RVCL3:** Arcane Tools tarot reader + guided reading flow, Underwatch Cross 5-card spread — see `docs/arcane-tools/0RVCL3_READER.md`
 - **SIGILVEIN:** Elder Futhark rune reader, 11 spreads, Clear/Shadow orientation, private ledger — see `docs/arcane-tools/SIGILVEIN_READER.md`
 - **SIGILVEIN Phase 2:** EVA-theme 512×512 PNG rune assets, scatter cast surface, custom backgrounds — see `docs/arcane-tools/SIGILVEIN_ASSETS.md`
+- **SIGILVEIN Phase 3:** Daily Glyph, Signal Ledger v2 (search/tags/export), reading replay, optional CIRCE Journal Echo — see `docs/arcane-tools/SIGILVEIN_DAILY_GLYPH.md`
 - **GL1TCH LEXICON:** algospeak / leetspeak glossary — see `docs/arcane-tools/GL1TCH_LEXICON.md`
 - **AUXILIARY PANZER:** tabletop character dossier builder + Play Table Mode, level-up, trackers — see `docs/arcane-tools/AUXILIARY_PANZER_IMPLEMENTATION.md`
 - **Seed:** `db:seed:circe`, `db:seed:gl1tch-lexicon`
