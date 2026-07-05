@@ -225,6 +225,9 @@
 - **Admin:** `/admin/community` review queues
 - **Seed:** `db:seed:community-signals` (categories + volunteer calls, no fake users)
 - **Docs:** `docs/COMMUNITY_SIGNALS.md` and related guides
+- **Forum Quests:** playable loop at `/community/forums/quests` — see `docs/FORUM_QUESTS.md`
+- **Guild Projects:** templates + member submissions — see `docs/GUILD_PROJECTS.md`
+- **Seeds:** `db:seed:forum-quests`, `db:seed:guild-projects`
 
 ## Phase 12 — Text MMO Playable Loops
 

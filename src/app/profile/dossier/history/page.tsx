@@ -128,6 +128,30 @@ export default async function DossierHistoryPage() {
           )}
         </TerminalPanel>
 
+        <TerminalPanel title="dossier.forum_quests">
+          {history.recentForumQuests.length === 0 ? (
+            <p className="font-mono text-sm text-muted-foreground">No Forum Quest traces yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.recentForumQuests.map((item) => (
+                <FieldLogCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+        </TerminalPanel>
+
+        <TerminalPanel title="dossier.guild_projects">
+          {history.recentGuildProjects.length === 0 ? (
+            <p className="font-mono text-sm text-muted-foreground">No Guild Project traces yet.</p>
+          ) : (
+            <div className="space-y-3">
+              {history.recentGuildProjects.map((item) => (
+                <FieldLogCard key={item.id} item={item} />
+              ))}
+            </div>
+          )}
+        </TerminalPanel>
+
         <TerminalPanel title="dossier.recent_field_logs">
           {history.recentLogs.length === 0 ? (
             <p className="font-mono text-sm text-muted-foreground">No Field Log entries yet.</p>

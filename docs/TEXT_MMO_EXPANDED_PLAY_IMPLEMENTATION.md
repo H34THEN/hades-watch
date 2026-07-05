@@ -103,10 +103,19 @@ All gameplay remains fictional, legal, nonviolent, privacy-aware. Avatar rewards
 
 Pages use `PageShell variant="dashboard"` and responsive card grids (`expanded-play.module.css`).
 
+## Community loop (Forum Quests + Guild Projects)
+
+- `/community/forums/quests` — playable Forum Quests with Completion HUD
+- `/community/guilds/projects` — template discovery
+- `/community/guilds/[guildSlug]/projects` — guild member submissions
+- Seeds: `npm run db:seed:forum-quests`, `npm run db:seed:guild-projects`
+- Quote-reply hook: `src/lib/mmo/forum-quest-hooks.ts` → echo quests
+- Guild submit: `submitGuildProjectAction` in `src/lib/actions/expanded-play.ts`
+
+See [FORUM_QUESTS.md](./FORUM_QUESTS.md) and [GUILD_PROJECTS.md](./GUILD_PROJECTS.md).
+
 ## Next Steps
 
-1. Wire reward grants from `RewardMapping` on approved submissions
-2. Connect forum quote-reply to `forum-quest-quote-signal`
-3. Faction leader read-only scaffolds with admin publish gate
-4. Room state display on `/mmo/rooms/[roomSlug]`
-5. Production: migrate, seed, build, restart
+1. Shared guild project progress aggregation UI
+2. Faction leader read-only scaffolds with admin publish gate
+3. Room state display on `/mmo/rooms/[roomSlug]`

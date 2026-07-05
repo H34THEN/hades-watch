@@ -252,24 +252,36 @@ export async function getArchivistActionFeed(): Promise<{
       s.proofText?.startsWith("pw-") ||
       s.prompt.slug === "public-works-task-submit" ||
       s.prompt.slug === "assignment-public-works-first-step";
+    const isForum = s.prompt.functionSlug === "forum-quests";
+    const isGuild = s.prompt.functionSlug === "guild-projects" || s.proofText?.startsWith("guild:");
     const isDaily = s.prompt.functionSlug === "daily-signals";
     const isFaction = s.prompt.functionSlug === "weekly-faction-calls";
     const category = isPublicWorks
       ? "Public Works"
-      : isFaction
-        ? "Faction Calls"
-        : isDaily
-          ? "Daily Signals"
-          : "Expanded Play";
+      : isGuild
+        ? "Guild Projects"
+        : isForum
+          ? "Forum Quests"
+          : isFaction
+            ? "Faction Calls"
+            : isDaily
+              ? "Daily Signals"
+              : "Expanded Play";
     const targetUrl = isPublicWorks
       ? s.proofText
         ? `/community/public-works/${s.proofText}`
         : "/community/public-works"
-      : isFaction
-        ? "/mmo/faction-calls"
-        : isDaily
-          ? "/mmo/daily-signals"
-          : "/mmo/play";
+      : isGuild
+        ? s.proofText?.startsWith("guild:")
+          ? `/community/guilds/${s.proofText.split(":")[1]}/projects`
+          : "/community/guilds/projects"
+        : isForum
+          ? "/community/forums/quests"
+          : isFaction
+            ? "/mmo/faction-calls"
+            : isDaily
+              ? "/mmo/daily-signals"
+              : "/mmo/play";
 
     items.push({
       id: `play_submission:${s.id}`,

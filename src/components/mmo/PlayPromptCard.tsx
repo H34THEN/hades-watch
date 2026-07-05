@@ -13,6 +13,11 @@ interface PlayPromptCardProps {
 }
 
 export function PlayPromptCard({ prompt, href, showForm = false, highlight = false, returnHref }: PlayPromptCardProps) {
+  const meta = prompt.metadata as { echoAuto?: boolean } | null;
+  const echoAuto = meta?.echoAuto === true;
+  const needsUrl = prompt.reviewRequired && !echoAuto;
+  const needsBody = prompt.reviewRequired && !echoAuto;
+
   const content = (
     <TerminalPanel title={`prompt.${prompt.slug}`} className={highlight ? styles.highlight : undefined}>
       <div className={styles.cardHeader}>
@@ -46,10 +51,17 @@ export function PlayPromptCard({ prompt, href, showForm = false, highlight = fal
           Go to route →
         </Link>
       )}
-      {showForm && (
+      {showForm && echoAuto && (
+        <p className={styles.relayPending}>
+          Echo relay active — use quote-reply in the forum relay. One eligible echo reward per week.
+          Rewards require Archivist review. Quote content is not copied into public Field Logs.
+        </p>
+      )}
+      {showForm && !echoAuto && (
         <PlayPromptCompleteForm
           prompt={prompt}
-          showBody={!["REST_SIGNAL", "READ_SIGNAL"].includes(prompt.actionType)}
+          showBody={needsBody || prompt.reviewRequired}
+          showUrl={needsUrl}
           returnHref={returnHref}
         />
       )}

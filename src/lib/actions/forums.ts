@@ -297,6 +297,14 @@ export async function createCommentAction(formData: FormData): Promise<ActionRes
         quotedCommentId,
       },
     });
+
+    const { tryRecordQuoteEchoQuests } = await import("@/lib/mmo/forum-quest-hooks");
+    await tryRecordQuoteEchoQuests({
+      quoterUserId: auth.id,
+      quotedAuthorId,
+      threadUrl,
+      commentId: comment.id,
+    });
   }
 
   if (parsed.data.parentCommentId) {
@@ -353,6 +361,9 @@ export async function createCommentAction(formData: FormData): Promise<ActionRes
   revalidatePath(`/forums/${thread.category.slug}`);
   revalidatePath(`/forums/${thread.category.slug}/${thread.slug}`);
   revalidatePath(`/community/threads/${thread.slug}`);
+  revalidatePath("/community/forums/quests");
+  revalidatePath("/admin/archivist");
+  revalidatePath("/mmo/field-log");
   revalidatePath("/notifications");
   return { success: true };
 }

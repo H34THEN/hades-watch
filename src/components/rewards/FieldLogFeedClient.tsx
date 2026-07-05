@@ -14,6 +14,8 @@ const FILTERS: { id: PlayerTraceFilter; label: string }[] = [
   { id: "daily_signals", label: "Daily Signals" },
   { id: "faction_calls", label: "Faction Calls" },
   { id: "public_works", label: "Public Works" },
+  { id: "forum_quests", label: "Forum Quests" },
+  { id: "guild_projects", label: "Guild Projects" },
   { id: "rewards", label: "Rewards" },
   { id: "pending", label: "Pending" },
   { id: "approved", label: "Approved" },

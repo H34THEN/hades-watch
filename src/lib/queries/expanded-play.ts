@@ -29,6 +29,7 @@ function startOfWeek(): Date {
 async function attachUserStatus(
   prompts: MmoPlayablePrompt[],
   userId?: string,
+  guildSlug?: string,
 ): Promise<PromptWithStatus[]> {
   if (!userId) {
     return prompts.map((p) => ({ ...p, userCompleted: false, userPending: false }));
@@ -44,8 +45,12 @@ async function attachUserStatus(
     orderBy: { createdAt: "desc" },
   });
 
+  const guildFiltered = guildSlug
+    ? submissions.filter((s) => s.proofText?.startsWith(`guild:${guildSlug}:`))
+    : submissions;
+
   return prompts.map((prompt) => {
-    const relevant = submissions.filter((s) => s.promptId === prompt.id);
+    const relevant = guildFiltered.filter((s) => s.promptId === prompt.id);
     const latest = relevant[0];
     const cooldownStart =
       prompt.repeatability === "weekly" || prompt.cooldown === "weekly"
@@ -83,7 +88,7 @@ export async function getPlayFunctionBySlug(slug: string) {
 
 export async function getPromptsByFunction(
   functionSlug: string,
-  options?: { userId?: string; factionSlug?: string },
+  options?: { userId?: string; factionSlug?: string; guildSlug?: string },
 ): Promise<PromptWithStatus[]> {
   const prompts = await prisma.mmoPlayablePrompt.findMany({
     where: {
@@ -93,7 +98,7 @@ export async function getPromptsByFunction(
     },
     orderBy: { sortOrder: "asc" },
   });
-  return attachUserStatus(prompts, options?.userId);
+  return attachUserStatus(prompts, options?.userId, options?.guildSlug);
 }
 
 export async function getPromptBySlug(slug: string, userId?: string) {

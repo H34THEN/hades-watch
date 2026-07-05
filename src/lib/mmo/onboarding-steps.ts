@@ -178,6 +178,8 @@ export const ONBOARDING_NEXT_PATHS = [
   { title: "Dead Drops", route: "/dead-drops", copy: "Field-care tasks and readiness checks." },
   { title: "Public Works", route: "/community/public-works", copy: "Help repair and document the commons." },
   { title: "Forums", route: "/community/forums", copy: "Community threads and welcome relays." },
+  { title: "Forum Quests", route: "/community/forums/quests", copy: "Turn forum participation into Field Logs and rewards." },
+  { title: "Guild Projects", route: "/community/guilds/projects", copy: "Cooperative cell work templates and submissions." },
   { title: "Profile World", route: "/profile/world", copy: "Your public relic chamber." },
   { title: "Archive Hunts", route: "/archive/hunts", copy: "Curated archive trace prompts." },
   { title: "Field Log", route: "/mmo/field-log", copy: "Your operative trace index." },

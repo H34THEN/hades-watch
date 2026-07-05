@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CommunityNav } from "@/components/community/CommunityNav";
 import { CommunitySafetyNotice } from "@/components/community/CommunitySafetyNotice";
 import { CommunityShell } from "@/components/community/CommunityShell";
@@ -24,6 +25,18 @@ export default async function GuildsPage() {
       subtitle="Form a circle, gather your signals, and build something the surface cannot flatten."
     >
       <CommunityNav active="/community/guilds" />
+      <div className="mb-6 grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/community/guilds/projects"
+          className="rounded-lg border border-border/60 p-4 transition hover:border-primary/50"
+        >
+          <p className="font-mono text-xs tracking-widest text-primary uppercase">Guild Projects</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Cooperate on archive shelves, zine walls, accessibility passes, salons, and Net Neighbor
+            rings.
+          </p>
+        </Link>
+      </div>
       {approved && (
         <div className="mb-8">
           <GuildRequestForm />

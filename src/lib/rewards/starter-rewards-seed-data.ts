@@ -22,7 +22,23 @@ export const STARTER_BADGES = [
   { slug: "safety-lantern-scribe", name: "Safety Lantern Scribe", description: "Improved accessibility copy through Public Works." },
   { slug: "archive-maintainer", name: "Archive Maintainer", description: "Helped document the Underwatch commons." },
   { slug: "field-tester", name: "Field Tester", description: "Submitted helpful mobile QA notes." },
-  { slug: "net-neighbor-scout", name: "Net Neighbor Scout", description: "Contributed a Net Neighbor lead through Public Works." },
+  { slug: "net-neighbor-scout", name: "Net Neighbor Scout", description: "Contributed a Net Neighbor lead through Public Works or forum quests." },
+  { slug: "thread-tender", name: "Thread Tender", description: "Welcomed operatives through forum relay threads." },
+  { slug: "echo-quoter", name: "Echo Quoter", description: "Quoted a forum signal constructively." },
+  { slug: "echo-received", name: "Echo Received", description: "Received a constructive quote-reply echo." },
+  { slug: "lore-questioner", name: "Lore Questioner", description: "Asked a clean lore question in the forum relay." },
+  { slug: "beginner-lantern", name: "Beginner Lantern", description: "Answered a beginner question with care." },
+  { slug: "forum-salon-regular", name: "Forum Salon Regular", description: "Participated in moderated weekly salon threads." },
+  { slug: "shelf-keeper", name: "Shelf Keeper", description: "Contributed to a guild archive shelf project." },
+  { slug: "print-wall-rat", name: "Print Wall Rat", description: "Helped build a rat-safe zine wall." },
+  { slug: "safety-lantern-crew", name: "Safety Lantern Crew", description: "Completed a guild accessibility pass." },
+  { slug: "salon-steward", name: "Salon Steward", description: "Hosted or supported a forum salon roundtable." },
+  { slug: "static-circle", name: "Static Circle", description: "Contributed to a cipher circle puzzle garden." },
+  { slug: "world-curator", name: "World Curator", description: "Curated Profile World showcases for a guild cell." },
+  { slug: "lantern-scout", name: "Lantern Scout", description: "Built a Net Neighbor ring for a guild." },
+  { slug: "repo-witness", name: "Repo Witness", description: "Compiled safe Ghost in Tech shelf summaries." },
+  { slug: "broadcast-keeper", name: "Broadcast Keeper", description: "Proposed a Signal Player broadcast package." },
+  { slug: "commons-host", name: "Commons Host", description: "Proposed a low-pressure seasonal commons event." },
 ] as const;
 
 export const STARTER_TITLES = [
@@ -33,6 +49,15 @@ export const STARTER_TITLES = [
   { slug: "commons-builder", title: "Commons Builder", unlockCondition: "Support Underwatch civic action." },
   { slug: "black-clinic-attendant", title: "Black Clinic Attendant", unlockCondition: "Complete Black Clinic readiness work." },
   { slug: "quiet-regular", title: "Quiet Regular", unlockCondition: "Log rest-friendly Daily Signals without guilt." },
+  { slug: "relay-tender", title: "Relay Tender", unlockCondition: "Receive constructive forum echo replies." },
+  { slug: "echo-scribe", title: "Echo Scribe", unlockCondition: "Quote forum signals constructively." },
+  { slug: "commons-greeter", title: "Commons Greeter", unlockCondition: "Welcome new operatives in forum threads." },
+  { slug: "forum-lantern", title: "Forum Lantern", unlockCondition: "Participate in weekly salon threads." },
+  { slug: "guild-steward", title: "Guild Steward", unlockCondition: "Lead cooperative guild project work." },
+  { slug: "archive-shelf-hand", title: "Archive Shelf Hand", unlockCondition: "Complete a guild archive shelf project." },
+  { slug: "zine-wall-rat", title: "Zine Wall Rat", unlockCondition: "Contribute to a guild zine wall." },
+  { slug: "cipher-circle-keeper", title: "Cipher Circle Keeper", unlockCondition: "Steward a guild cipher circle." },
+  { slug: "commons-host", title: "Commons Host", unlockCondition: "Host a seasonal commons guild event." },
 ] as const;
 
 export const STARTER_RELIC_FRAGMENTS = [
@@ -60,6 +85,16 @@ export const STARTER_AVATAR_UNLOCKS: Array<{
   { slug: "daily-signal-pin", name: "Daily Signal Pin", category: "accessories", visualDescription: "Fictional Props & Tech Gear — pomegranate terminal pin with a blinking safe-signal dot." },
   { slug: "oracular-hint-token", name: "Oracular Hint Token", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — cipher relay hint token." },
   { slug: "black-clinic-quiet-patch", name: "Black Clinic Quiet Patch", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — rest-friendly care patch." },
+  { slug: "forum-echo-charm", name: "Forum Echo Charm", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — quote-reply echo charm." },
+  { slug: "thread-lantern-pin", name: "Thread Lantern Pin", category: "accessories", visualDescription: "Fictional Props & Tech Gear — forum thread lantern pin." },
+  { slug: "old-web-reply-sticker", name: "Old-Web Reply Sticker", category: "accessories", visualDescription: "Old-web creative reply sticker for forum relays." },
+  { slug: "net-neighbor-scout-button", name: "Net Neighbor Scout Button", category: "accessories", visualDescription: "Net Neighbor ring scout button for guild projects." },
+  { slug: "guild-project-satchel", name: "Guild Project Satchel", category: "fictional_props", visualDescription: "Fictional Props & Tech Gear — cooperative cell work satchel." },
+  { slug: "guild-banner-strip", name: "Guild Banner Strip", category: "faction_flair", visualDescription: "Guild banner strip for cooperative project recognition." },
+  { slug: "archive-shelf-tab", name: "Archive Shelf Tab", category: "accessories", visualDescription: "Archive shelf tab for guild shelf projects." },
+  { slug: "rat-nest-sticker-sheet", name: "Rat Nest Sticker Sheet", category: "accessories", visualDescription: "Rat-safe zine wall sticker sheet." },
+  { slug: "signal-wave-banner", name: "Signal Wave Banner", category: "backgrounds", visualDescription: "Signal Player broadcast wave banner." },
+  { slug: "gallery-gate-ribbon", name: "Gallery Gate Ribbon", category: "accessories", visualDescription: "Profile World gallery gate ribbon." },
 ];
 
 export const STARTER_REWARD_MAPPINGS = [

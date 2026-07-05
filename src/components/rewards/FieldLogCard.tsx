@@ -25,6 +25,10 @@ function typeLabel(kind: PlayerTraceItem["kind"]): string {
       return "Faction Call";
     case "public_works":
       return "Public Works";
+    case "forum_quest":
+      return "Forum Quest";
+    case "guild_project":
+      return "Guild Project";
     default:
       return "Signal";
   }

@@ -7,7 +7,9 @@ export type PlayerTraceKind =
   | "reward"
   | "daily_signal"
   | "faction_call"
-  | "public_works";
+  | "public_works"
+  | "forum_quest"
+  | "guild_project";
 
 export type PlayerTraceFilter =
   | "all"
@@ -17,6 +19,8 @@ export type PlayerTraceFilter =
   | "daily_signals"
   | "faction_calls"
   | "public_works"
+  | "forum_quests"
+  | "guild_projects"
   | "pending"
   | "approved"
   | "needs_revision"
@@ -82,6 +86,8 @@ export function filterPlayerTrace(items: PlayerTraceItem[], filter: PlayerTraceF
   if (filter === "daily_signals") return items.filter((i) => i.kind === "daily_signal");
   if (filter === "faction_calls") return items.filter((i) => i.kind === "faction_call");
   if (filter === "public_works") return items.filter((i) => i.kind === "public_works");
+  if (filter === "forum_quests") return items.filter((i) => i.kind === "forum_quest");
+  if (filter === "guild_projects") return items.filter((i) => i.kind === "guild_project");
   if (filter === "pending") return items.filter((i) => i.status === "pending" || i.status === "pending_review");
   if (filter === "approved") return items.filter((i) => i.status === "approved" || i.status === "granted");
   if (filter === "needs_revision") return items.filter((i) => i.status === "needs_revision");

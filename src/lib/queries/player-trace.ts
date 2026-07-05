@@ -60,6 +60,9 @@ function mapDropSubmissionStatus(status: string): string {
 
 function playTraceKind(functionSlug: string, proofText: string | null): PlayerTraceItem["kind"] {
   if (proofText?.startsWith("pw-")) return "public_works";
+  if (proofText?.startsWith("guild:")) return "guild_project";
+  if (functionSlug === "forum-quests") return "forum_quest";
+  if (functionSlug === "guild-projects") return "guild_project";
   if (functionSlug === "weekly-faction-calls") return "faction_call";
   if (functionSlug === "daily-signals") return "daily_signal";
   if (functionSlug === "public-works-board") return "public_works";
@@ -68,6 +71,12 @@ function playTraceKind(functionSlug: string, proofText: string | null): PlayerTr
 
 function playTraceHref(functionSlug: string, proofText: string | null): string | undefined {
   if (proofText?.startsWith("pw-")) return `/community/public-works/${proofText}`;
+  if (proofText?.startsWith("guild:")) {
+    const guildSlug = proofText.split(":")[1];
+    return guildSlug ? `/community/guilds/${guildSlug}/projects` : "/community/guilds/projects";
+  }
+  if (functionSlug === "forum-quests") return "/community/forums/quests";
+  if (functionSlug === "guild-projects") return "/community/guilds/projects";
   if (functionSlug === "weekly-faction-calls") return "/mmo/faction-calls";
   if (functionSlug === "daily-signals") return "/mmo/daily-signals";
   if (functionSlug === "public-works-board") return "/community/public-works";
@@ -196,7 +205,19 @@ export async function getPlayerGameplayTrace(userId: string): Promise<PlayerTrac
             : status === "approved"
               ? "Weekly Faction Call approved."
               : "Faction call signal recorded."
-          : status === "pending"
+          : kind === "forum_quest"
+            ? status === "pending"
+              ? "Forum Quest submission pending review."
+              : status === "approved"
+                ? "Forum Quest approved."
+                : "Forum Quest signal recorded."
+            : kind === "guild_project"
+              ? status === "pending"
+                ? "Guild Project contribution pending review."
+                : status === "approved"
+                  ? "Guild Project contribution approved."
+                  : "Guild Project signal recorded."
+              : status === "pending"
             ? "Daily Signal pending review."
             : s.prompt.slug === "daily-rest-signal"
               ? "Rest Signal logged. Rest counts."
@@ -269,6 +290,8 @@ export async function getDossierHistorySummary(userId: string) {
   const recentDailySignals = trace.filter((i) => i.kind === "daily_signal").slice(0, 6);
   const recentFactionCalls = trace.filter((i) => i.kind === "faction_call").slice(0, 6);
   const recentPublicWorks = trace.filter((i) => i.kind === "public_works").slice(0, 6);
+  const recentForumQuests = trace.filter((i) => i.kind === "forum_quest").slice(0, 6);
+  const recentGuildProjects = trace.filter((i) => i.kind === "guild_project").slice(0, 6);
   const recentLogs = trace.filter((i) => i.kind === "field_log").slice(0, 6);
   const pendingCount = trace.filter((i) => i.status === "pending" || i.status === "pending_review").length;
 
@@ -278,6 +301,8 @@ export async function getDossierHistorySummary(userId: string) {
     recentDailySignals,
     recentFactionCalls,
     recentPublicWorks,
+    recentForumQuests,
+    recentGuildProjects,
     recentLogs,
     rewards,
     pendingCount,

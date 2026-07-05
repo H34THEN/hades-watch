@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
@@ -199,9 +200,15 @@ export function GuildDetailView({
         )}
 
         {isMember && (
-          <p className="mt-4 font-mono text-xs text-primary">
-            You are a member of this guild.
-          </p>
+          <div className="mt-4 space-y-2">
+            <p className="font-mono text-xs text-primary">You are a member of this guild.</p>
+            <Link
+              href={`/community/guilds/${guild.slug}/projects`}
+              className="inline-block font-mono text-xs text-primary hover:underline"
+            >
+              Open Guild Projects →
+            </Link>
+          </div>
         )}
       </TerminalPanel>
 

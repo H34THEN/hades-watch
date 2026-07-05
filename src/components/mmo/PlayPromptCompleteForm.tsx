@@ -16,6 +16,9 @@ interface PlayPromptCompleteFormProps {
   ctaLabel?: string;
   disabled?: boolean;
   returnHref?: string;
+  completionTitle?: string;
+  completionLines?: string[];
+  returnLabel?: string;
 }
 
 export function PlayPromptCompleteForm({
@@ -25,6 +28,9 @@ export function PlayPromptCompleteForm({
   ctaLabel,
   disabled,
   returnHref,
+  completionTitle,
+  completionLines,
+  returnLabel,
 }: PlayPromptCompleteFormProps) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -58,20 +64,53 @@ export function PlayPromptCompleteForm({
 
   if (feedback?.signalRecorded) {
     const isFaction = prompt.functionSlug === "weekly-faction-calls";
+    const isForum = prompt.functionSlug === "forum-quests";
+    const isGuild = prompt.functionSlug === "guild-projects";
     const isRest = prompt.slug === "daily-rest-signal";
+    const defaultTitle = isForum
+      ? feedback.pendingReview
+        ? "Forum Signal Submitted"
+        : "Forum Signal Recorded"
+      : isGuild
+        ? "Guild Signal Filed"
+        : isFaction
+          ? "Signal Submitted"
+          : isRest
+            ? "Rest Signal Recorded"
+            : "Signal Recorded";
+    const defaultLines = isForum
+      ? feedback.pendingReview
+        ? ["Archivist review pending.", "Reward pending review."]
+        : ["Field Log created.", "Reward hook triggered."]
+      : isGuild
+        ? ["Cell work awaiting review.", "Reward pending review."]
+        : isFaction
+          ? ["Review pending.", "Reward pending review."]
+          : feedback.pendingReview
+            ? ["Field Log created.", "Review pending.", "Reward pending review."]
+            : ["Field Log created.", "Reward hook triggered."];
+    const defaultReturnHref = isForum
+      ? "/community/forums/quests"
+      : isGuild
+        ? returnHref ?? "/community/guilds/projects"
+        : isFaction
+          ? "/mmo/faction-calls"
+          : "/mmo/daily-signals";
+    const defaultReturnLabel = isForum
+      ? "Return to Forum Quests →"
+      : isGuild
+        ? "Return to Guild Projects →"
+        : isFaction
+          ? "Return to Faction Calls →"
+          : "Return to Daily Signals →";
+
     return (
       <CompletionHud
         feedback={feedback}
-        title={isFaction ? "Signal Submitted" : isRest ? "Rest Signal Recorded" : "Signal Recorded"}
-        lines={
-          isFaction
-            ? ["Review pending.", "Reward pending review."]
-            : feedback.pendingReview
-              ? ["Field Log created.", "Review pending.", "Reward pending review."]
-              : ["Field Log created.", "Reward hook triggered."]
-        }
-        returnHref={returnHref ?? (isFaction ? "/mmo/faction-calls" : "/mmo/daily-signals")}
-        returnLabel={isFaction ? "Return to Faction Calls →" : "Return to Daily Signals →"}
+        title={completionTitle ?? defaultTitle}
+        lines={completionLines ?? defaultLines}
+        returnHref={returnHref ?? defaultReturnHref}
+        returnLabel={returnLabel ?? defaultReturnLabel}
       />
     );
   }
@@ -113,9 +152,16 @@ export function PlayPromptCompleteForm({
       {showUrl && (
         <div className={styles.formGroup}>
           <label className={styles.formLabel} htmlFor={`url-${prompt.slug}`}>
-            URL (optional)
+            {prompt.functionSlug === "forum-quests" ? "Forum thread or reply link" : "URL (optional)"}
           </label>
-          <input id={`url-${prompt.slug}`} name="url" type="url" className={styles.input} />
+          <input
+            id={`url-${prompt.slug}`}
+            name="url"
+            type="url"
+            className={styles.input}
+            required={prompt.reviewRequired && prompt.functionSlug === "forum-quests"}
+            placeholder="/community/threads/..."
+          />
         </div>
       )}
       <CommandButton type="submit" size="sm" disabled={isDisabled}>

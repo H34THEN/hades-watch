@@ -41,11 +41,23 @@ Created in `src/lib/actions/expanded-play.ts`:
 - Public Works submit (private): `[callsign] filed a Public Works signal for review: [task title].`
 - Public Works approved: `[callsign] completed a Public Works task: [task title].`
 
+## Forum Quests & Guild Projects
+
+Created in `src/lib/actions/expanded-play.ts` and `src/lib/mmo/forum-quest-hooks.ts`:
+
+- Forum auto-complete: per-prompt templates (e.g. `[callsign] welcomed a signal into the forum relay.`)
+- Forum pending (private): `[callsign] submitted a Forum Quest signal for review.`
+- Echo quote (private, no quote body): `[callsign] echoed a signal through the forum relay (review pending).`
+- Guild pending (private): `[callsign] filed a Guild Project signal for review: [project] ([guild]).`
+- Guild approved: `[callsign] helped a guild cell stabilize a project.`
+
+See [FORUM_QUESTS.md](./FORUM_QUESTS.md) and [GUILD_PROJECTS.md](./GUILD_PROJECTS.md).
+
 Private proof body, URLs, and review notes are **never** shown in public feeds or Archivist summaries.
 
 ## UI
 
-Recent logs: `/mmo/field-log` — filters include Daily Signals, Faction Calls, Public Works, missions, Dead Drops, rewards, pending.
+Recent logs: `/mmo/field-log` — filters include Daily Signals, Faction Calls, Public Works, **Forum Quests**, **Guild Projects**, missions, Dead Drops, rewards, pending.
 
 Dossier summary: `/profile/dossier/history`
 
