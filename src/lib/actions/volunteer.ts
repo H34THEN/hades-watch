@@ -114,9 +114,9 @@ export async function submitVolunteerResponseAction(
     metadata: { opportunityId: opportunity.id },
   });
 
-  revalidatePath("/volunteer");
-  revalidatePath(`/volunteer/${opportunity.slug}`);
-  revalidatePath("/mmo/community");
+  revalidatePath("/community/volunteer");
+  revalidatePath(`/community/volunteer/opportunities/${opportunity.slug}`);
+  revalidatePath("/admin/archivist");
   return { success: true };
 }
 
@@ -159,8 +159,9 @@ export async function reviewVolunteerResponseAction(
     metadata: { status },
   });
 
-  revalidatePath("/volunteer");
-  revalidatePath(`/volunteer/${response.opportunity.slug}`);
+  revalidatePath("/community/volunteer");
+  revalidatePath(`/community/volunteer/opportunities/${response.opportunity.slug}`);
+  revalidatePath("/admin/archivist");
   revalidatePath("/admin/community");
   return { success: true };
 }
@@ -214,7 +215,8 @@ export async function createVolunteerOpportunityAction(
     metadata: { slug, lane: parsed.data.lane },
   });
 
-  revalidatePath("/volunteer");
+  revalidatePath("/community/volunteer");
   revalidatePath("/admin/community");
+  revalidatePath("/admin/archivist");
   return { success: true, slug };
 }

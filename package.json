@@ -55,6 +55,7 @@
     "db:seed:onboarding-rewards": "tsx prisma/scripts/seed-onboarding-rewards.ts",
     "db:seed:forum-quests": "tsx prisma/scripts/seed-forum-quests.ts",
     "db:seed:guild-projects": "tsx prisma/scripts/seed-guild-projects.ts",
+    "db:seed:volunteer-board": "tsx prisma/scripts/seed-volunteer-board.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh"
   },
   "dependencies": {

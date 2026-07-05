@@ -51,7 +51,16 @@ Created in `src/lib/actions/expanded-play.ts` and `src/lib/mmo/forum-quest-hooks
 - Guild pending (private): `[callsign] filed a Guild Project signal for review: [project] ([guild]).`
 - Guild approved: `[callsign] helped a guild cell stabilize a project.`
 
-See [FORUM_QUESTS.md](./FORUM_QUESTS.md) and [GUILD_PROJECTS.md](./GUILD_PROJECTS.md).
+## Volunteer Board
+
+Created in `src/lib/actions/volunteer-board.ts`:
+
+- Offer filed: `[callsign] offered skills to the Volunteer Board.`
+- Request filed (private pending): `[callsign] filed a volunteer help signal.`
+- Listing approved: `[callsign] had a Volunteer Board listing approved.`
+- Response accepted: `[callsign] completed a community support signal.`
+
+See [VOLUNTEER_BOARD.md](./VOLUNTEER_BOARD.md).
 
 Private proof body, URLs, and review notes are **never** shown in public feeds or Archivist summaries.
 

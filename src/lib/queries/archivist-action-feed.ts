@@ -25,6 +25,7 @@ export async function getArchivistActionFeed(): Promise<{
     modReports,
     communitySubs,
     volunteerResponses,
+    volunteerListingsPending,
     guildsPending,
     loreSubmissions,
     avatarForgePending,
@@ -95,6 +96,12 @@ export async function getArchivistActionFeed(): Promise<{
         user: { select: { name: true, email: true } },
         opportunity: { select: { title: true, slug: true } },
       },
+    }),
+    prisma.volunteerListing.findMany({
+      where: { reviewStatus: "PENDING" },
+      orderBy: { createdAt: "asc" },
+      take: 30,
+      include: { creator: { select: { name: true, email: true } } },
     }),
     prisma.guild.findMany({
       where: { status: "PENDING_REVIEW" },
@@ -354,17 +361,41 @@ export async function getArchivistActionFeed(): Promise<{
       sourceType: "volunteer_response",
       sourceId: v.id,
       title: v.opportunity.title,
-      summary: v.message?.slice(0, 160) ?? "Volunteer response pending review",
+      summary: "Volunteer opportunity response pending review",
+      safePreview: "Private response text is not shown in the Archivist feed.",
       status: "pending",
       priority: "normal",
       category: "Volunteer",
       createdAt: v.createdAt,
       actorName: actorLabel(v.user.name, v.user.email),
-      targetUrl: "/admin/community",
+      targetUrl: `/community/volunteer/opportunities/${v.opportunity.slug}`,
       actions: [
         { action: "approve", label: "Approve" },
         { action: "reject", label: "Reject", dangerous: true },
-        { action: "open", label: "Open Community Admin" },
+        { action: "open", label: "Open Listing" },
+      ],
+    });
+  }
+
+  for (const listing of volunteerListingsPending) {
+    items.push({
+      id: `volunteer_listing:${listing.id}`,
+      sourceType: "volunteer_listing",
+      sourceId: listing.id,
+      title: listing.title,
+      summary: `${listing.listingType.replace("_", " ")} · ${listing.category.replace(/_/g, " ")} · pending steward review`,
+      safePreview: "Private listing body is not shown in the Archivist feed.",
+      status: "pending",
+      priority: "normal",
+      category: "Volunteer Board",
+      createdAt: listing.createdAt,
+      actorName: actorLabel(listing.creator.name, listing.creator.email),
+      targetUrl: `/community/volunteer/listings/${listing.slug}`,
+      actions: [
+        { action: "approve", label: "Approve" },
+        { action: "reject", label: "Reject", dangerous: true },
+        { action: "request_revision", label: "Request Revision", requiresNote: true },
+        { action: "open", label: "Open Listing" },
       ],
     });
   }
@@ -470,7 +501,10 @@ export async function getArchivistActionFeed(): Promise<{
     handledToday,
     moderation: modReports.length,
     community:
-      communitySubs.length + volunteerResponses.length + guildsPending.length + loreSubmissions.length,
+      communitySubs.length +
+      volunteerResponses.length +
+      volunteerListingsPending.length +
+      guildsPending.length + loreSubmissions.length,
     media: 0,
     other: avatarForgePending.length + factionRequests.length,
   };

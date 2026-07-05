@@ -228,6 +228,8 @@
 - **Forum Quests:** playable loop at `/community/forums/quests` — see `docs/FORUM_QUESTS.md`
 - **Guild Projects:** templates + member submissions — see `docs/GUILD_PROJECTS.md`
 - **Seeds:** `db:seed:forum-quests`, `db:seed:guild-projects`
+- **Volunteer Board / Help Exchange:** `/community/volunteer` — see `docs/VOLUNTEER_BOARD.md`
+- **Seed:** `db:seed:volunteer-board`
 
 ## Phase 12 — Text MMO Playable Loops
 

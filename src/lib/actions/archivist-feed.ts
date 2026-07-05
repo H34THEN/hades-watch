@@ -6,6 +6,9 @@ import { setArchiveItemStatusAction } from "@/lib/actions/archive-items";
 import { reviewPlayableSubmissionAction } from "@/lib/actions/expanded-play";
 import { reviewCommunitySubmissionAction } from "@/lib/actions/community-builder";
 import { reviewVolunteerResponseAction } from "@/lib/actions/volunteer";
+import {
+  reviewVolunteerListingAction,
+} from "@/lib/actions/volunteer-board";
 import { reviewAvatarForgeAccessAction } from "@/lib/actions/avatar-forge-access";
 import { writeAuditLog } from "@/lib/audit";
 import type {
@@ -173,7 +176,25 @@ export async function executeArchivistQuickAction(
         targetId: sourceId,
         metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
       });
-      revalidateArchivistPaths(["/admin/community"]);
+      revalidateArchivistPaths(["/community/volunteer"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "volunteer_listing": {
+      let legacy: { success: boolean; error?: string } = { success: false, error: "Unsupported action." };
+      if (action === "approve") legacy = await reviewVolunteerListingAction(sourceId, "APPROVED", note);
+      else if (action === "reject") legacy = await reviewVolunteerListingAction(sourceId, "REJECTED", note);
+      else if (action === "request_revision")
+        legacy = await reviewVolunteerListingAction(sourceId, "NEEDS_REVISION", note);
+      if (!legacy.success) return { success: false, error: legacy.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
+      });
+      revalidateArchivistPaths(["/community/volunteer", "/community/volunteer/my-signals"]);
       return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
     }
 

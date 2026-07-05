@@ -24,6 +24,7 @@ const ARCHIVIST_REVALIDATE_PATHS = [
   "/mmo/daily-signals",
   "/mmo/faction-calls",
   "/community/public-works",
+  "/community/volunteer",
   "/profile/dossier/history",
   ...PROFILE_WORLD_REVALIDATE_PATHS,
 ] as const;

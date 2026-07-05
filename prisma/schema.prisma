@@ -307,6 +307,13 @@ model User {
   volunteerOpportunitiesCreated VolunteerOpportunity[] @relation("VolunteerOpportunityCreator")
   volunteerResponses           VolunteerResponse[]   @relation("VolunteerResponseAuthor")
   volunteerResponsesReviewed   VolunteerResponse[]   @relation("VolunteerResponseReviewer")
+  volunteerListingsCreated     VolunteerListing[]    @relation("VolunteerListingCreator")
+  volunteerListingsReviewed    VolunteerListing[]    @relation("VolunteerListingReviewer")
+  volunteerListingResponses    VolunteerListingResponse[] @relation("VolunteerListingResponseAuthor")
+  volunteerListingResponsesReviewed VolunteerListingResponse[] @relation("VolunteerListingResponseReviewer")
+  volunteerThreadsAsOwner        VolunteerMessageThread[] @relation("VolunteerThreadOwner")
+  volunteerThreadsAsParticipant  VolunteerMessageThread[] @relation("VolunteerThreadParticipant")
+  volunteerMessagesSent          VolunteerMessage[]    @relation("VolunteerMessageSender")
   guildsFounded                Guild[]               @relation("GuildFounder")
   guildMemberships             GuildMembership[]
   reputationEvents             ReputationEvent[]
@@ -1377,6 +1384,100 @@ enum VolunteerResponseStatus {
   ACCEPTED
   DECLINED
   WITHDRAWN
+  NEEDS_REVISION
+  CLOSED
+}
+
+enum VolunteerListingType {
+  OFFER
+  REQUEST
+  OPPORTUNITY
+}
+
+enum VolunteerListingCategory {
+  DOCUMENTATION
+  ACCESSIBILITY
+  DESIGN
+  ART_ASSETS
+  DEVELOPMENT
+  MODERATION_SUPPORT
+  LORE_WORLDBUILDING
+  COMMUNITY_WELCOME
+  TESTING_QA
+  TRANSLATION
+  SELF_HOSTING_HELP
+  MUTUAL_AID_EDUCATION
+  EVENT_SUPPORT
+  PROFILE_THEME_HELP
+}
+
+enum VolunteerLocationMode {
+  ONLINE
+  REMOTE
+  LOCAL_UNSPECIFIED
+  HYBRID_UNSPECIFIED
+}
+
+enum VolunteerListingVisibility {
+  PRIVATE
+  APPROVED_USERS
+  PUBLIC
+  GUILD_ONLY
+}
+
+enum VolunteerContactMode {
+  NO_CONTACT
+  PLATFORM_REPLIES
+  MESSAGE_THREAD_AFTER_ACCEPTANCE
+}
+
+enum VolunteerListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  ACTIVE
+  MATCHED
+  IN_PROGRESS
+  COMPLETED
+  PAUSED
+  CLOSED
+  REJECTED
+  NEEDS_REVISION
+}
+
+enum VolunteerReviewStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+  NEEDS_REVISION
+}
+
+enum VolunteerUrgencyLevel {
+  LOW
+  NORMAL
+  TIME_SENSITIVE
+  ONGOING
+}
+
+enum VolunteerListingResponseStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  WITHDRAWN
+  NEEDS_REVISION
+  CLOSED
+}
+
+enum VolunteerMessageThreadStatus {
+  OPEN
+  CLOSED
+  BLOCKED
+}
+
+enum VolunteerMessageModerationStatus {
+  ACTIVE
+  HIDDEN
+  FLAGGED
 }
 
 enum GuildStatus {
@@ -1737,6 +1838,109 @@ model VolunteerResponse {
   @@unique([opportunityId, userId])
   @@index([userId])
   @@index([status])
+}
+
+model VolunteerListing {
+  id              String                     @id @default(cuid())
+  creatorUserId   String
+  title           String
+  slug            String                     @unique
+  listingType     VolunteerListingType
+  category        VolunteerListingCategory
+  description     String                     @db.Text
+  skills          String?                    @db.Text
+  availability    String?                    @db.Text
+  timeEstimate    String?
+  locationMode    VolunteerLocationMode      @default(ONLINE)
+  boundaries      String?                    @db.Text
+  visibility      VolunteerListingVisibility @default(PRIVATE)
+  contactMode     VolunteerContactMode       @default(PLATFORM_REPLIES)
+  urgencyLevel    VolunteerUrgencyLevel?
+  status          VolunteerListingStatus     @default(DRAFT)
+  reviewStatus    VolunteerReviewStatus      @default(DRAFT)
+  safeExternalUrl String?
+  consentRelay    Boolean                    @default(false)
+  metadata        Json?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  reviewNote      String?                    @db.Text
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  creator   User                       @relation("VolunteerListingCreator", fields: [creatorUserId], references: [id], onDelete: Cascade)
+  reviewedBy User?                     @relation("VolunteerListingReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  responses VolunteerListingResponse[]
+  threads   VolunteerMessageThread[]
+
+  @@index([creatorUserId])
+  @@index([listingType])
+  @@index([category])
+  @@index([status])
+  @@index([reviewStatus])
+  @@index([visibility])
+}
+
+model VolunteerListingResponse {
+  id            String                         @id @default(cuid())
+  listingId     String
+  userId        String
+  message       String                         @db.Text
+  skills        String?                        @db.Text
+  availability  String?
+  consentRelay  Boolean                        @default(true)
+  status        VolunteerListingResponseStatus @default(PENDING)
+  reviewNote    String?                        @db.Text
+  reviewedById  String?
+  reviewedAt    DateTime?
+  createdAt     DateTime                       @default(now())
+  updatedAt     DateTime                       @updatedAt
+
+  listing    VolunteerListing         @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user       User                     @relation("VolunteerListingResponseAuthor", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?                    @relation("VolunteerListingResponseReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  thread     VolunteerMessageThread?
+
+  @@unique([listingId, userId])
+  @@index([userId])
+  @@index([status])
+}
+
+model VolunteerMessageThread {
+  id                String                       @id @default(cuid())
+  listingId         String
+  listingResponseId String?                      @unique
+  ownerUserId       String
+  participantUserId String
+  status            VolunteerMessageThreadStatus @default(OPEN)
+  createdAt         DateTime                     @default(now())
+  updatedAt         DateTime                     @updatedAt
+
+  listing         VolunteerListing          @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingResponse VolunteerListingResponse? @relation(fields: [listingResponseId], references: [id], onDelete: SetNull)
+  owner           User                      @relation("VolunteerThreadOwner", fields: [ownerUserId], references: [id], onDelete: Cascade)
+  participant     User                      @relation("VolunteerThreadParticipant", fields: [participantUserId], references: [id], onDelete: Cascade)
+  messages        VolunteerMessage[]
+
+  @@unique([listingId, ownerUserId, participantUserId])
+  @@index([ownerUserId])
+  @@index([participantUserId])
+}
+
+model VolunteerMessage {
+  id                 String                           @id @default(cuid())
+  threadId           String
+  senderUserId       String
+  body               String                           @db.Text
+  moderationStatus   VolunteerMessageModerationStatus @default(ACTIVE)
+  createdAt          DateTime                         @default(now())
+  editedAt           DateTime?
+  hiddenAt           DateTime?
+
+  thread VolunteerMessageThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  sender User                   @relation("VolunteerMessageSender", fields: [senderUserId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+  @@index([senderUserId])
 }
 
 model Guild {
