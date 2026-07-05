@@ -21,7 +21,14 @@ GL1TCH LEXICON is an **archive of corrupted speech** and an **online language fo
 | `restricted` | Do not expand into usage instructions |
 | `blocked` | Publish safety placeholder only |
 
-## Submission rules
+## Cyberpunk reference terms
+
+Cyberpunk genre / Cyberpunk RED / Cyberpunk 2077 reference slang is documented as **media-literacy glossary entries**, not Hades Watch canon or CD Projekt RED / R. Talsorian IP.
+
+- Faction and corporation names are brief reference terms only
+- `cyberpsycho` / `cyberpsychosis` include fictional mental-health safety notes
+- Net/hacking-adjacent terms remain high-level with no operational instructions
+
 
 Users must consent to Archivist review. Do not submit:
 

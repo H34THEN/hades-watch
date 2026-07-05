@@ -11,10 +11,15 @@ Private utilities and companion systems for approved operatives.
 - **CIRCE** — `/arcane-tools/circe` — private emotional telemetry, body tracking, mood colors, color strands, analytics, patterns, regulation
 - **0RVCL3** — `/arcane-tools/0rvcl3` — 78-card Hades Watch tarot terminal for symbolic reflection and private saved readings
 - **GL1TCH LEXICON** — `/arcane-tools/gl1tch-lexicon` — algospeak, leetspeak, and online speech drift glossary with timeline and reviewed submissions
+- **AUXILIARY PANZER** — `/arcane-tools/auxiliary-panzer` — tabletop character forge: build, randomize, save, and export private fantasy dossiers
 
 ## Language / Signal tools
 
 - GL1TCH LEXICON — see `docs/arcane-tools/GL1TCH_LEXICON.md`
+
+## Character / Dossier tools
+
+- AUXILIARY PANZER — see `docs/arcane-tools/AUXILIARY_PANZER_IMPLEMENTATION.md`, `docs/arcane-tools/AUXILIARY_PANZER_CHARACTER_BUILDER.md`
 
 ## Reflective tools
 

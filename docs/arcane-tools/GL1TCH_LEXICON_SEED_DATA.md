@@ -42,6 +42,21 @@ Each seed term includes:
 - No moderation-evasion instructions
 - Self-harm-coded terms include crisis-support framing without operational detail
 
+## Cyberpunk seed pack
+
+Additional terms: `prisma/seed/gl1tch-lexicon/cyberpunk-seed-data.ts` (~62 terms)
+
+Categories:
+- Cyberpunk Genre Slang
+- Cyberpunk RED / 2077 Reference Terms
+- Netrunner / Matrix Slang
+- Street Economy Slang
+- Body Modification Slang
+- Gang / Street Culture Slang
+- Corporate Dystopia Slang
+
+Upserted by the same `db:seed:gl1tch-lexicon` script after core terms. Reference-only definitions for faction/corp names; no proprietary lore or hacking instructions.
+
 ## Idempotency
 
 The seed script upserts by `slug` and only creates missing `new_term` change records.

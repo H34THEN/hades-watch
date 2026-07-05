@@ -341,6 +341,7 @@ model User {
   oracleReadings               OracleReading[]
   glitchLexiconSubmissions     GlitchLexiconSubmission[] @relation("GlitchLexiconSubmitter")
   glitchLexiconReviews         GlitchLexiconSubmission[] @relation("GlitchLexiconReviewer")
+  auxiliaryPanzerCharacters      AuxiliaryPanzerCharacter[]
   forumProfile                 ForumProfile?
   forumSignatureAssets         ForumSignatureAsset[]
   forumUserPreference          ForumUserPreference?
@@ -3237,4 +3238,87 @@ model GlitchLexiconSubmission {
 
   @@index([userId, createdAt])
   @@index([status])
+}
+
+model AuxiliaryPanzerCharacter {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  characterName String
+  playerName    String?
+
+  speciesId      String?
+  speciesName    String?
+  classId        String?
+  className      String?
+  subclassName   String?
+  backgroundId   String?
+  backgroundName String?
+
+  level            Int      @default(1)
+  experiencePoints Int?
+  alignment        String?
+  pronouns         String?
+  age              String?
+  height           String?
+  weight           String?
+  appearanceNotes  String?  @db.Text
+
+  abilityGenerationMethod String @default("manual")
+  abilityScoresJson       Json
+  abilityRollLogJson      Json?
+  proficiencyBonus        Int    @default(2)
+
+  savingThrowProficiencies Json?
+  skillProficiencies       Json?
+  skillStatesJson          Json?
+
+  armorClass         Int?
+  initiative         Int?
+  speed              Int?
+  movementJson       Json?
+  maxHitPoints       Int?
+  currentHitPoints   Int?
+  temporaryHitPoints Int?
+  hitDice            String?
+  hitPointLogJson    Json?
+
+  sensesJson        Json?
+  languagesJson     Json?
+  proficienciesJson Json?
+  toolsJson         Json?
+
+  attacksJson       Json?
+  equipmentJson     Json?
+  currencyJson      Json?
+
+  classFeaturesJson      Json?
+  speciesTraitsJson      Json?
+  backgroundFeaturesJson Json?
+  featsJson              Json?
+  customFeaturesJson     Json?
+
+  spellcastingJson Json?
+  personalityJson  Json?
+  overlayJson      Json?
+  avatarJson       Json?
+  themeJson        Json?
+  exportSettingsJson Json?
+
+  notes String? @db.Text
+
+  buildStatus String  @default("draft")
+  isArchived  Boolean @default(false)
+  isPublic    Boolean @default(false)
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  @@index([userId])
+  @@index([classId])
+  @@index([speciesId])
+  @@index([userId, createdAt])
+  @@index([userId, buildStatus])
 }

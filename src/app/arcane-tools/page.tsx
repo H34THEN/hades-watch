@@ -65,6 +65,17 @@ export default async function ArcaneToolsPage() {
             </article>
           </Link>
 
+          <Link href="/arcane-tools/auxiliary-panzer" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Character / Dossier Tools</p>
+              <h2 className={circeStyles.actionTitle}>AUXILIARY PANZER</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A cyberpunk-gothic tabletop character forge for building, randomizing, saving, and exporting fantasy dossiers.
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open Build Console</p>
+            </article>
+          </Link>
+
           {FUTURE_TOOLS.map((tool) => (
             <div
               key={tool.title}

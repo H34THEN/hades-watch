@@ -1,13 +1,18 @@
+import { CYBERPUNK_LEXICON_CATEGORIES } from "../../../prisma/seed/gl1tch-lexicon/cyberpunk-seed-data";
 import {
-  GLITCH_LEXICON_CATEGORIES,
+  GLITCH_LEXICON_CATEGORIES as CORE_GLITCH_LEXICON_CATEGORIES,
   GLITCH_LEXICON_SEED_TERMS,
   slugifyTerm,
   type GlitchLexiconRiskLevel,
   type GlitchLexiconSeedTerm,
 } from "../../../prisma/seed/gl1tch-lexicon/seed-data";
 
+export const GLITCH_LEXICON_CATEGORIES = [
+  ...CORE_GLITCH_LEXICON_CATEGORIES,
+  ...CYBERPUNK_LEXICON_CATEGORIES,
+] as const;
+
 export {
-  GLITCH_LEXICON_CATEGORIES,
   GLITCH_LEXICON_SEED_TERMS,
   slugifyTerm,
   type GlitchLexiconRiskLevel,
