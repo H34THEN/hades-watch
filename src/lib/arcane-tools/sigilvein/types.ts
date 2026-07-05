@@ -85,7 +85,34 @@ export type SigilveinUserSettings = {
   plainLanguageMode: boolean;
   cardAnimation: "off" | "subtle" | "standard";
   safetyReminders: "always" | "compact";
+  runeImageTheme: "eva-theme";
+  castingBackgroundSlug: string;
+  customBackgroundUrl?: string;
+  customBackgroundDataUrl?: string;
+  dimBackground: boolean;
+  scatterAnimation: boolean;
+  forceGlyphFallback: boolean;
 };
+
+export type SigilveinCastingBackground = {
+  id: string;
+  slug: string;
+  name: string;
+  type: "built-in" | "user-upload" | "solid";
+  imageUrl?: string;
+  color?: string;
+  overlayClass?: string;
+  credit?: string;
+  isDefault?: boolean;
+};
+
+export type SigilveinCastVisualState =
+  | "idle"
+  | "casting"
+  | "scattered"
+  | "sorting"
+  | "sorted"
+  | "result";
 
 export const SIGILVEIN_MOTTO =
   "The glyph is not the command. The signal is not the cage. The vein returns what is buried.";
@@ -93,21 +120,6 @@ export const SIGILVEIN_MOTTO =
 export const SIGILVEIN_DISCLAIMER =
   "SIGILVEIN is a symbolic reflection tool for journaling, creativity, and entertainment. It does not provide guaranteed predictions, diagnosis, or professional advice. Your agency remains central.";
 
-export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v1";
+export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v2";
 
-export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes";
-
-export type SigilveinRuneAsset = {
-  slug: string;
-  sourcePath: string;
-  fallbackGlyph: string;
-  alt: string;
-  sizes: {
-    xs48: string;
-    sm96: string;
-    md144: string;
-    lg256: string;
-    original512: string;
-  };
-  hasCustomImage: boolean;
-};
+export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes/eva-theme";

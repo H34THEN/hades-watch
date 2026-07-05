@@ -4,6 +4,8 @@ import { useState } from "react";
 import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNES } from "@/lib/arcane-tools/sigilvein/runes";
+import { SIGILVEIN_AETTS } from "@/lib/arcane-tools/sigilvein/runes";
+import { loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinRuneOrientation, SigilveinSpread } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 
@@ -16,30 +18,54 @@ export function SigilveinManualCastPicker({
   spread: SigilveinSpread;
   onChange: (picks: ManualPick[]) => void;
 }) {
+  const settings = loadSigilveinSettings();
   const [picks, setPicks] = useState<ManualPick[]>(() =>
     spread.positions.map(() => ({ runeSlug: "", orientation: "upright" as SigilveinRuneOrientation })),
   );
+  const [activePosition, setActivePosition] = useState(0);
 
   function update(next: ManualPick[]) {
     setPicks(next);
     onChange(next);
   }
 
+  const activePos = spread.positions[activePosition];
+
   return (
     <div className="space-y-4 mt-4">
-      {spread.positions.map((pos, idx) => (
-        <div key={pos.id} className="border border-border p-3">
-          <p className={styles.readingPosition}>{pos.label}</p>
-          <p className="text-xs text-muted-foreground mb-2">{pos.meaning}</p>
+      <div className={styles.chipGrid}>
+        {spread.positions.map((pos, idx) => (
+          <button
+            key={pos.id}
+            type="button"
+            className={cn(styles.chip, activePosition === idx && styles.chipSelected)}
+            onClick={() => setActivePosition(idx)}
+          >
+            {pos.label}
+            {picks[idx]?.runeSlug ? " ✓" : ""}
+          </button>
+        ))}
+      </div>
+
+      {activePos ? (
+        <div className="border border-border p-3">
+          <p className={styles.readingPosition}>{activePos.label}</p>
+          <p className="text-xs text-muted-foreground mb-3">{activePos.meaning}</p>
           <div className={styles.deckGrid}>
             {SIGILVEIN_RUNES.map((rune) => {
-              const selected = picks[idx]?.runeSlug === rune.slug;
-              const usedElsewhere = picks.some((p, i) => i !== idx && p.runeSlug === rune.slug);
+              const selected = picks[activePosition]?.runeSlug === rune.slug;
+              const usedElsewhere = picks.some(
+                (p, i) => i !== activePosition && p.runeSlug === rune.slug,
+              );
+              const aettLabel =
+                SIGILVEIN_AETTS.find((a) => a.slug === rune.aett)?.label ?? rune.aett;
               return (
                 <button
                   key={rune.slug}
                   type="button"
                   disabled={usedElsewhere}
+                  aria-pressed={selected}
+                  aria-label={`${rune.runeName}, ${rune.hadesWatchTitle}`}
                   className={cn(
                     styles.panel,
                     "p-2 text-center",
@@ -48,7 +74,7 @@ export function SigilveinManualCastPicker({
                   )}
                   onClick={() => {
                     const next = [...picks];
-                    next[idx] = { ...next[idx]!, runeSlug: rune.slug };
+                    next[activePosition] = { ...next[activePosition]!, runeSlug: rune.slug };
                     update(next);
                   }}
                 >
@@ -56,22 +82,30 @@ export function SigilveinManualCastPicker({
                     runeSlug={rune.slug}
                     glyph={rune.unicodeGlyph}
                     runeName={rune.runeName}
-                    size={48}
+                    variant="grid"
+                    forceFallback={settings.forceGlyphFallback}
                   />
-                  <span className="block text-xs mt-1">{rune.runeName}</span>
+                  <span className="block text-xs mt-1 font-medium">{rune.runeName}</span>
+                  <span className="block text-[0.65rem] text-muted-foreground line-clamp-2">
+                    {rune.hadesWatchTitle}
+                  </span>
+                  <span className={cn(styles.previewChip, "mt-1 inline-block")}>{aettLabel}</span>
                 </button>
               );
             })}
           </div>
-          <div className={cn(styles.chipGrid, "mt-2")}>
+          <div className={cn(styles.chipGrid, "mt-3")}>
             {(["upright", "shadow"] as const).map((o) => (
               <button
                 key={o}
                 type="button"
-                className={cn(styles.chip, picks[idx]?.orientation === o && styles.chipSelected)}
+                className={cn(
+                  styles.chip,
+                  picks[activePosition]?.orientation === o && styles.chipSelected,
+                )}
                 onClick={() => {
                   const next = [...picks];
-                  next[idx] = { ...next[idx]!, orientation: o };
+                  next[activePosition] = { ...next[activePosition]!, orientation: o };
                   update(next);
                 }}
               >
@@ -80,7 +114,7 @@ export function SigilveinManualCastPicker({
             ))}
           </div>
         </div>
-      ))}
+      ) : null}
     </div>
   );
 }

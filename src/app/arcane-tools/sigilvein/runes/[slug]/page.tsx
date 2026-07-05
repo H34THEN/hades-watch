@@ -2,7 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { OraclePageHeader, OracleShell } from "@/components/arcane-tools/OracleShell";
-import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
+import { SigilveinRuneDetailPreview } from "@/components/arcane-tools/sigilvein/SigilveinRuneDetailPreview";
+import { SigilveinRuneAssetStatus } from "@/components/arcane-tools/sigilvein/SigilveinRuneAssetStatus";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
@@ -37,12 +38,7 @@ export default async function SigilveinRuneDetailPage({
         <OraclePageHeader title={rune.runeName} subtitle={rune.hadesWatchTitle} />
 
         <div className="flex flex-wrap gap-6 items-start">
-          <SigilveinRuneIcon
-            runeSlug={rune.slug}
-            glyph={rune.unicodeGlyph}
-            runeName={rune.runeName}
-            size={256}
-          />
+          <SigilveinRuneDetailPreview rune={rune} />
           <div className="flex-1 min-w-[240px] space-y-3 text-sm">
             <p>
               <span className={styles.sectionLabel}>Unicode</span> {rune.unicodeGlyph}
@@ -90,6 +86,8 @@ export default async function SigilveinRuneDetailPage({
             </div>
           ) : null}
         </section>
+
+        <SigilveinRuneAssetStatus slug={rune.slug} />
 
         <SigilveinSafetyNotice compact />
 

@@ -43,8 +43,8 @@ export default async function SigilveinLedgerPage() {
                       <div className="flex flex-wrap items-start justify-between gap-2">
                         <p className={styles.sectionLabel}>{r.spreadTitle}</p>
                         <span className="font-mono text-xs text-muted-foreground">
-                          {castRunes.length} glyph{castRunes.length === 1 ? "" : "s"} · {shadow} shadow /{" "}
-                          {upright} clear
+                          Private · {castRunes.length} glyph{castRunes.length === 1 ? "" : "s"} · {shadow}{" "}
+                          shadow / {upright} clear
                         </span>
                       </div>
                       <p className="mt-1 text-sm">{new Date(r.createdAt).toLocaleString()}</p>
@@ -67,7 +67,7 @@ export default async function SigilveinLedgerPage() {
                               runeSlug={cast.runeSlug}
                               glyph={rune.unicodeGlyph}
                               runeName={rune.runeName}
-                              size={48}
+                              variant="chip"
                               orientation={cast.orientation}
                             />
                           );

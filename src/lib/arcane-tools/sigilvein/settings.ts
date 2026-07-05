@@ -11,12 +11,21 @@ export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
   plainLanguageMode: false,
   cardAnimation: "subtle",
   safetyReminders: "always",
+  runeImageTheme: "eva-theme",
+  castingBackgroundSlug: "black-glass-terminal",
+  customBackgroundUrl: "",
+  customBackgroundDataUrl: "",
+  dimBackground: true,
+  scatterAnimation: true,
+  forceGlyphFallback: false,
 };
 
 export function loadSigilveinSettings(): SigilveinUserSettings {
   if (typeof window === "undefined") return DEFAULT_SIGILVEIN_SETTINGS;
   try {
-    const raw = localStorage.getItem(SIGILVEIN_SETTINGS_KEY);
+    const raw =
+      localStorage.getItem(SIGILVEIN_SETTINGS_KEY) ??
+      localStorage.getItem("sigilvein-settings-v1");
     if (!raw) return DEFAULT_SIGILVEIN_SETTINGS;
     return { ...DEFAULT_SIGILVEIN_SETTINGS, ...JSON.parse(raw) };
   } catch {

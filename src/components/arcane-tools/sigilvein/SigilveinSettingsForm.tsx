@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SigilveinBackgroundPicker } from "@/components/arcane-tools/sigilvein/SigilveinBackgroundPicker";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_SPREADS } from "@/lib/arcane-tools/sigilvein/spreads";
 import {
@@ -115,6 +116,57 @@ export function SigilveinSettingsForm() {
           ]}
           value={settings.plainLanguageMode ? "yes" : "no"}
           onChange={(v) => update("plainLanguageMode", v === "yes")}
+        />
+      </Field>
+
+      <Field label="Rune image theme">
+        <p className="text-sm text-muted-foreground">EVA Theme — transparent 512×512 PNG assets</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Rune images use transparent 512×512 PNG assets and are resized throughout the interface.
+          Missing rune images fall back to Unicode glyph cards.
+        </p>
+      </Field>
+
+      <Field label="Casting surface background">
+        <SigilveinBackgroundPicker
+          settings={{
+            castingBackgroundSlug: settings.castingBackgroundSlug,
+            customBackgroundUrl: settings.customBackgroundUrl,
+            customBackgroundDataUrl: settings.customBackgroundDataUrl,
+            dimBackground: settings.dimBackground,
+          }}
+          onChange={(patch) => {
+            const next = { ...settings, ...patch };
+            setSettings(next);
+            saveSigilveinSettings(next);
+            setStatus("Saved locally.");
+          }}
+        />
+      </Field>
+
+      <Field label="Scatter cast animation">
+        <ChipRow
+          options={[
+            { id: "yes", label: "On" },
+            { id: "no", label: "Off" },
+          ]}
+          value={settings.scatterAnimation ? "yes" : "no"}
+          onChange={(v) => update("scatterAnimation", v === "yes")}
+        />
+        <p className="mt-2 text-xs text-muted-foreground">
+          Runes scatter across the casting surface, then sort into the spread pattern. Off or reduced
+          motion shows the sorted layout directly.
+        </p>
+      </Field>
+
+      <Field label="Force Unicode glyph fallback">
+        <ChipRow
+          options={[
+            { id: "yes", label: "On" },
+            { id: "no", label: "Off" },
+          ]}
+          value={settings.forceGlyphFallback ? "yes" : "no"}
+          onChange={(v) => update("forceGlyphFallback", v === "yes")}
         />
       </Field>
 

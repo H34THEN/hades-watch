@@ -44,3 +44,11 @@ Shadow probabilities: off 0%, gentle 20%, standard 35%, deep-shadow 50%.
 - `src/components/arcane-tools/sigilvein/` — UI components
 
 Motto: *The glyph is not the command. The signal is not the cage. The vein returns what is buried.*
+
+## Phase 2 (assets + scatter)
+
+- EVA-theme 512×512 PNG runes at `/assets/arcane-tools/sigilvein/runes/eva-theme/`
+- `npm run assets:sigilvein` — copy/validate from source folder
+- Scatter cast visual → sort into spread pattern → text reading output
+- Built-in + custom casting surface backgrounds (localStorage)
+- See `docs/arcane-tools/SIGILVEIN_ASSETS.md`

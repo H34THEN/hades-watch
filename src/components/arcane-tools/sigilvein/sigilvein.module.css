@@ -1,0 +1,180 @@
+/* SIGILVEIN casting surface + scatter cast styles */
+
+.castingSurface {
+  position: relative;
+  width: 100%;
+  min-height: min(420px, 70vw);
+  border: 2px solid hsl(var(--border));
+  border-radius: 2px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.castingSurfaceInner {
+  position: relative;
+  width: 100%;
+  min-height: inherit;
+  aspect-ratio: 4 / 3;
+}
+
+.surfaceBg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.surfaceDim {
+  position: absolute;
+  inset: 0;
+  background: hsl(0 0% 0% / 0.45);
+  pointer-events: none;
+}
+
+.surfaceScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, hsl(0 0% 0% / 0.15) 0%, hsl(0 0% 0% / 0.55) 100%);
+  pointer-events: none;
+}
+
+.runeLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.runeStone {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition:
+    left 0.65s ease,
+    top 0.65s ease,
+    transform 0.65s ease;
+  pointer-events: auto;
+}
+
+.runeStoneNoMotion {
+  transition: none;
+}
+
+.runeStoneLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(0 0% 92%);
+  text-shadow: 0 1px 4px hsl(0 0% 0% / 0.9);
+  max-width: 6rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.runeImg {
+  object-fit: contain;
+  object-position: center;
+  background: transparent;
+  display: block;
+}
+
+/* Built-in casting backgrounds */
+:global(.sigilvein-bg-black-glass-terminal) {
+  background:
+    linear-gradient(180deg, hsl(0 0% 4% / 0.95) 0%, hsl(280 20% 8% / 0.98) 100%),
+    repeating-linear-gradient(0deg, transparent, transparent 2px, hsl(0 0% 100% / 0.02) 2px, hsl(0 0% 100% / 0.02) 4px);
+}
+
+:global(.sigilvein-bg-bone-stone-table) {
+  background:
+    radial-gradient(ellipse at 50% 30%, hsl(40 12% 22%) 0%, hsl(30 8% 12%) 70%),
+    linear-gradient(145deg, hsl(35 10% 18%) 0%, hsl(25 6% 10%) 100%);
+}
+
+:global(.sigilvein-bg-oracle-violet-grid) {
+  background:
+    linear-gradient(hsl(280 40% 12% / 0.92), hsl(280 30% 8% / 0.95)),
+    repeating-linear-gradient(90deg, hsl(280 50% 50% / 0.08) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(0deg, hsl(280 50% 50% / 0.08) 0 1px, transparent 1px 32px);
+}
+
+:global(.sigilvein-bg-black-clinic-green-mat) {
+  background:
+    radial-gradient(circle at 50% 40%, hsl(142 25% 16%) 0%, hsl(142 15% 8%) 75%),
+    linear-gradient(180deg, hsl(142 20% 12%) 0%, hsl(150 10% 6%) 100%);
+}
+
+:global(.sigilvein-bg-foundry-bronze-slab) {
+  background:
+    linear-gradient(135deg, hsl(30 35% 22%) 0%, hsl(25 20% 12%) 50%, hsl(35 25% 18%) 100%);
+}
+
+:global(.sigilvein-bg-styx-rat-graffiti-table) {
+  background:
+    linear-gradient(hsl(0 0% 8% / 0.88), hsl(320 20% 10% / 0.92)),
+    repeating-linear-gradient(-12deg, transparent 0 40px, hsl(320 60% 45% / 0.06) 40px 41px);
+}
+
+:global(.sigilvein-bg-dead-index-archive-cloth) {
+  background:
+    linear-gradient(180deg, hsl(0 45% 12% / 0.85) 0%, hsl(0 0% 8% / 0.95) 100%),
+    repeating-linear-gradient(45deg, hsl(0 50% 30% / 0.04) 0 2px, transparent 2px 8px);
+}
+
+:global(.sigilvein-bg-solid) {
+  background: hsl(0 0% 8%);
+}
+
+:global(.sigilvein-bg-custom) {
+  background-color: hsl(0 0% 6%);
+}
+
+.backgroundPickerGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+}
+
+.backgroundSwatch {
+  border: 2px solid hsl(var(--border));
+  min-height: 4.5rem;
+  padding: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+  background: hsl(var(--card) / 0.6);
+}
+
+.backgroundSwatchSelected {
+  border-color: hsl(320 55% 45% / 0.75);
+  box-shadow: 0 0 0 1px hsl(320 40% 35% / 0.4);
+}
+
+.backgroundSwatchPreview {
+  min-height: 2.5rem;
+  border: 1px solid hsl(var(--border) / 0.5);
+  margin-bottom: 0.35rem;
+}
+
+.scatterStatus {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(142 55% 55%);
+  text-align: center;
+  margin-top: 0.75rem;
+}
+
+.assetStatusOk {
+  color: hsl(142 55% 50%);
+  font-size: 0.75rem;
+}
+
+.assetStatusFallback {
+  color: hsl(var(--muted-foreground));
+  font-size: 0.75rem;
+}

@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import { SigilveinCastingSurface } from "@/components/arcane-tools/sigilvein/SigilveinCastingSurface";
+import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-tools/sigilvein/SigilveinManualCastPicker";
 import { SigilveinPouchDraw } from "@/components/arcane-tools/sigilvein/SigilveinPouchDraw";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
-import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-tools/sigilvein/SigilveinManualCastPicker";
+import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
 import { SigilveinSpreadPicker } from "@/components/arcane-tools/sigilvein/SigilveinSpreadPicker";
@@ -30,7 +32,7 @@ import type {
 } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 
-type FlowStep = "spread" | "question" | "options" | "shuffle" | "result";
+type FlowStep = "spread" | "question" | "options" | "shuffle" | "cast-visual" | "result";
 
 const CAST_OPTIONS: { id: SigilveinCastMode; label: string; hint: string }[] = [
   { id: "random", label: "Random Cast", hint: "Draw from the SIGILVEIN pouch without duplicates." },
@@ -64,6 +66,7 @@ function stepFromParams(spreadSlug: string | null, stepParam: string | null): Fl
   if (!spreadSlug || !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return "spread";
   if (stepParam === "options") return "options";
   if (stepParam === "shuffle") return "shuffle";
+  if (stepParam === "cast-visual") return "cast-visual";
   if (stepParam === "result") return "result";
   return "question";
 }
@@ -114,12 +117,14 @@ export function SigilveinReadingFlow({
   const [castReady, setCastReady] = useState(false);
   const [manualPicks, setManualPicks] = useState<ManualPick[]>([]);
   const [dailyLocked, setDailyLocked] = useState(false);
+  const [castVisualReady, setCastVisualReady] = useState(false);
   const [resultTick, setResultTick] = useState(0);
 
   const lowStim = cardAnimation === "off" || settings.plainLanguageMode;
+  const showScatterVisual = settings.scatterAnimation && !lowStim;
 
   const resultReading = useMemo(() => {
-    if (step !== "result") return null;
+    if (step !== "result" && step !== "cast-visual") return null;
     void resultTick;
     return readPendingReading();
   }, [step, resultTick]);
@@ -136,7 +141,7 @@ export function SigilveinReadingFlow({
       setPouchActive(false);
       setCastReady(false);
     }
-    if (nextStep !== "result") clearPendingReading();
+    if (nextStep !== "result" && nextStep !== "cast-visual") clearPendingReading();
 
     if (!slugParam || nextStep === "spread") {
       router.push("/arcane-tools/sigilvein/read");
@@ -224,7 +229,9 @@ export function SigilveinReadingFlow({
     }
 
     setResultTick((n) => n + 1);
-    router.push(`/arcane-tools/sigilvein/read?spread=${spreadSlug}&step=result`);
+    const nextStep = showScatterVisual ? "cast-visual" : "result";
+    if (nextStep === "cast-visual") setCastVisualReady(false);
+    router.push(`/arcane-tools/sigilvein/read?spread=${spreadSlug}&step=${nextStep}`);
   }
 
   function clearDailyCast() {
@@ -261,6 +268,41 @@ export function SigilveinReadingFlow({
     "A shadow glyph is not a curse. It may reflect blockage, hidden process, inversion, delay, misuse, imbalance, or a quieter lesson beneath the clear signal.";
 
   if (spreadSlug && !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return null;
+
+  if (step === "cast-visual" && resultReading && spreadSlug) {
+    return (
+      <div className={cn(lowStim && styles.lowStim, "space-y-6")}>
+        <SigilveinScatterCast
+          spreadSlug={spreadSlug}
+          castRunes={resultReading.castRunes}
+          seed={resultReading.generatedAt}
+          backgroundSlug={settings.castingBackgroundSlug}
+          customBackgroundUrl={settings.customBackgroundUrl}
+          customBackgroundDataUrl={settings.customBackgroundDataUrl}
+          dimBackground={settings.dimBackground}
+          lowStim={lowStim}
+          scatterEnabled={settings.scatterAnimation}
+          forceGlyphFallback={settings.forceGlyphFallback}
+          onComplete={() => setCastVisualReady(true)}
+        />
+        <p className="text-xs text-muted-foreground text-center">
+          Decorative scatter rotation is not a reversed rune. Orientation is Clear or Shadow Signal only.
+        </p>
+        <div className={styles.stepNav}>
+          <CommandButton
+            onClick={() => goTo("result")}
+            disabled={!castVisualReady && showScatterVisual}
+          >
+            {castVisualReady ? "View Signal Return" : "Sorting…"}
+          </CommandButton>
+          <CommandButton variant="secondary" onClick={() => goTo("shuffle")}>
+            Back
+          </CommandButton>
+        </div>
+        <SigilveinSafetyNotice compact />
+      </div>
+    );
+  }
 
   if (step === "result" && resultReading) {
     return (
@@ -300,6 +342,12 @@ export function SigilveinReadingFlow({
           onSave={handleSave}
           saving={saving}
           saveStatus={saveStatus}
+          showScatterSummary
+          backgroundSlug={settings.castingBackgroundSlug}
+          customBackgroundUrl={settings.customBackgroundUrl}
+          customBackgroundDataUrl={settings.customBackgroundDataUrl}
+          dimBackground={settings.dimBackground}
+          forceGlyphFallback={settings.forceGlyphFallback}
         />
       </div>
     );
@@ -450,14 +498,23 @@ export function SigilveinReadingFlow({
           {castMode === "manual" ? (
             <SigilveinManualCastPicker key={spread.slug} spread={spread} onChange={setManualPicks} />
           ) : (
-            <SigilveinPouchDraw
-              active={pouchActive}
-              lowStim={lowStim}
-              onSettled={() => {
-                setCastReady(true);
-                executeCast(getDailyUserKey(userId), localDateKey());
-              }}
-            />
+            <>
+              <SigilveinCastingSurface
+                backgroundSlug={settings.castingBackgroundSlug}
+                customBackgroundUrl={settings.customBackgroundUrl}
+                customBackgroundDataUrl={settings.customBackgroundDataUrl}
+                dimBackground={settings.dimBackground}
+                className="mt-4 opacity-90"
+              />
+              <SigilveinPouchDraw
+                active={pouchActive}
+                lowStim={lowStim}
+                onSettled={() => {
+                  setCastReady(true);
+                  executeCast(getDailyUserKey(userId), localDateKey());
+                }}
+              />
+            </>
           )}
 
           <div className={styles.stepNav}>

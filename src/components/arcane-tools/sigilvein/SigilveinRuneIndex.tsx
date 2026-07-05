@@ -102,7 +102,7 @@ export function SigilveinRuneIndex() {
                   runeSlug={rune.slug}
                   glyph={rune.unicodeGlyph}
                   runeName={rune.runeName}
-                  size={96}
+                  variant="grid"
                 />
                 <div className={view === "list" ? "flex-1" : "mt-3"}>
                   <p className={styles.actionLabel}>{rune.aett} aett</p>

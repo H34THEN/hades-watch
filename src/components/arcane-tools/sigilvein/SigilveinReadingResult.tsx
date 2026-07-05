@@ -5,6 +5,7 @@ import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
+import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { countOrientations, normalizeCastRunes, orientationLabel, shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
@@ -25,6 +26,12 @@ export function SigilveinReadingResult({
   onSave,
   saving = false,
   saveStatus,
+  showScatterSummary = false,
+  backgroundSlug,
+  customBackgroundUrl,
+  customBackgroundDataUrl,
+  dimBackground = true,
+  forceGlyphFallback = false,
 }: {
   reading: SigilveinReadingPayload;
   journalNotes?: string | null;
@@ -36,6 +43,12 @@ export function SigilveinReadingResult({
   onSave?: () => void;
   saving?: boolean;
   saveStatus?: string | null;
+  showScatterSummary?: boolean;
+  backgroundSlug?: string;
+  customBackgroundUrl?: string;
+  customBackgroundDataUrl?: string;
+  dimBackground?: boolean;
+  forceGlyphFallback?: boolean;
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
@@ -75,6 +88,25 @@ export function SigilveinReadingResult({
 
   return (
     <div className={cn(lowStim && styles.lowStim)}>
+      {showScatterSummary && backgroundSlug ? (
+        <section className="mb-6" aria-label="Cast pattern layout">
+          <SigilveinScatterCast
+            spreadSlug={reading.spreadSlug}
+            castRunes={castRunes}
+            seed={reading.generatedAt}
+            backgroundSlug={backgroundSlug}
+            customBackgroundUrl={customBackgroundUrl}
+            customBackgroundDataUrl={customBackgroundDataUrl}
+            dimBackground={dimBackground}
+            lowStim={lowStim}
+            scatterEnabled={false}
+            forceGlyphFallback={forceGlyphFallback}
+            showStatus={false}
+            initialState="sorted"
+          />
+        </section>
+      ) : null}
+
       <div className={cn(styles.panel, styles.panelAccent, "rounded-sm mb-6")}>
         <p className={styles.sectionLabel}>SIGILVEIN Signal Returned</p>
         <h2 className="mt-2 font-mono text-lg tracking-widest uppercase">{reading.spreadTitle}</h2>
@@ -111,9 +143,11 @@ export function SigilveinReadingResult({
                   runeSlug={rune.slug}
                   glyph={rune.unicodeGlyph}
                   runeName={rune.runeName}
-                  size={144}
+                  variant="cast"
                   orientation={cast.orientation}
                   showFallbackFrame
+                  forceFallback={forceGlyphFallback}
+                  lowStim={lowStim}
                 />
                 <div>
                   <h3 className="text-base font-semibold">

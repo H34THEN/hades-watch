@@ -1,49 +1,123 @@
-import { SIGILVEIN_ASSET_BASE } from "@/lib/arcane-tools/sigilvein/types";
-import type { SigilveinRuneAsset } from "@/lib/arcane-tools/sigilvein/types";
+import { SIGILVEIN_RUNES } from "@/lib/arcane-tools/sigilvein/runes";
 
-export type RuneIconSize = 48 | 96 | 144 | 256 | 512;
+export type SigilveinRuneIconSize = 48 | 96 | 144 | 256 | 512;
 
-const RUNE_SLUGS = [
+export type SigilveinRuneAssetTheme = "eva-theme";
+
+export type SigilveinRuneAsset = {
+  slug: string;
+  runeName: string;
+  glyph: string;
+  alt: string;
+  theme: SigilveinRuneAssetTheme;
+  sourceSize: 512;
+  publicPath: string;
+  sizes: {
+    xs48: string;
+    sm96: string;
+    md144: string;
+    lg256: string;
+    original512: string;
+  };
+  hasCustomImage: boolean;
+};
+
+export const SIGILVEIN_RUNE_THEME: SigilveinRuneAssetTheme = "eva-theme";
+
+export const SIGILVEIN_RUNE_PUBLIC_BASE = "/assets/arcane-tools/sigilvein/runes/eva-theme";
+
+export const REQUIRED_RUNE_SLUGS = [
   "fehu", "uruz", "thurisaz", "ansuz", "raidho", "kenaz", "gebo", "wunjo",
   "hagalaz", "nauthiz", "isa", "jera", "eihwaz", "perthro", "algiz", "sowilo",
   "tiwaz", "berkano", "ehwaz", "mannaz", "laguz", "ingwaz", "dagaz", "othala",
 ] as const;
 
-export function runeAssetPath(slug: string): string {
-  return `${SIGILVEIN_ASSET_BASE}/${slug}.png`;
+function publicPathForSlug(slug: string): string {
+  return `${SIGILVEIN_RUNE_PUBLIC_BASE}/${slug}.png`;
 }
 
-export function buildRuneAsset(slug: string, fallbackGlyph: string, runeName: string): SigilveinRuneAsset {
-  const sourcePath = runeAssetPath(slug);
+function buildAssetFromRune(slug: string): SigilveinRuneAsset | null {
+  const rune = SIGILVEIN_RUNES.find((r) => r.slug === slug);
+  if (!rune) return null;
+  const publicPath = publicPathForSlug(slug);
   return {
     slug,
-    sourcePath,
-    fallbackGlyph,
-    alt: `Rune ${runeName}, SIGILVEIN glyph icon`,
+    runeName: rune.runeName,
+    glyph: rune.unicodeGlyph,
+    alt: rune.alt || `Rune ${rune.runeName}, SIGILVEIN glyph icon`,
+    theme: SIGILVEIN_RUNE_THEME,
+    sourceSize: 512,
+    publicPath,
     sizes: {
-      xs48: sourcePath,
-      sm96: sourcePath,
-      md144: sourcePath,
-      lg256: sourcePath,
-      original512: sourcePath,
+      xs48: publicPath,
+      sm96: publicPath,
+      md144: publicPath,
+      lg256: publicPath,
+      original512: publicPath,
     },
-    hasCustomImage: false,
+    hasCustomImage: true,
   };
 }
 
-export function sizeToPixels(size: RuneIconSize): number {
-  return size;
+export const SIGILVEIN_RUNE_ASSETS: Record<string, SigilveinRuneAsset> = Object.fromEntries(
+  REQUIRED_RUNE_SLUGS.map((slug) => {
+    const asset = buildAssetFromRune(slug)!;
+    return [slug, asset];
+  }),
+);
+
+export function getSigilveinRuneAsset(slug: string): SigilveinRuneAsset | null {
+  return SIGILVEIN_RUNE_ASSETS[slug] ?? null;
 }
 
-export function sizeToClass(size: RuneIconSize): string {
-  const map: Record<RuneIconSize, string> = {
-    48: "h-12 w-12",
-    96: "h-24 w-24",
-    144: "h-36 w-36",
-    256: "h-64 w-64",
-    512: "h-[32rem] w-[32rem]",
+export function getSigilveinRuneImagePath(slug: string, size?: SigilveinRuneIconSize): string | null {
+  const asset = getSigilveinRuneAsset(slug);
+  if (!asset) return null;
+  if (!size) return asset.publicPath;
+  const map: Record<SigilveinRuneIconSize, string> = {
+    48: asset.sizes.xs48,
+    96: asset.sizes.sm96,
+    144: asset.sizes.md144,
+    256: asset.sizes.lg256,
+    512: asset.sizes.original512,
   };
   return map[size];
 }
 
-export { RUNE_SLUGS };
+export function getSigilveinRuneAlt(slug: string): string {
+  return getSigilveinRuneAsset(slug)?.alt ?? `Rune ${slug}, SIGILVEIN glyph icon`;
+}
+
+export function hasSigilveinRuneImage(slug: string): boolean {
+  return Boolean(getSigilveinRuneAsset(slug)?.hasCustomImage);
+}
+
+export function sizeToPixels(size: SigilveinRuneIconSize): number {
+  return size;
+}
+
+export type SigilveinRuneIconVariant = "chip" | "grid" | "cast" | "detail" | "pouch" | "spread";
+
+export function variantToSize(variant?: SigilveinRuneIconVariant): SigilveinRuneIconSize {
+  switch (variant) {
+    case "chip":
+      return 48;
+    case "grid":
+    case "pouch":
+      return 96;
+    case "cast":
+    case "spread":
+      return 144;
+    case "detail":
+      return 256;
+    default:
+      return 96;
+  }
+}
+
+/** @deprecated use getSigilveinRuneImagePath */
+export function runeAssetPath(slug: string): string {
+  return getSigilveinRuneImagePath(slug) ?? `${SIGILVEIN_RUNE_PUBLIC_BASE}/${slug}.png`;
+}
+
+export { REQUIRED_RUNE_SLUGS as RUNE_SLUGS };
