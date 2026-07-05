@@ -52,6 +52,7 @@
     "db:seed:daily-signals": "tsx prisma/scripts/seed-daily-signals.ts",
     "db:seed:weekly-faction-calls": "tsx prisma/scripts/seed-weekly-faction-calls.ts",
     "db:seed:public-works": "tsx prisma/scripts/seed-public-works.ts",
+    "db:seed:onboarding-rewards": "tsx prisma/scripts/seed-onboarding-rewards.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh"
   },
   "dependencies": {

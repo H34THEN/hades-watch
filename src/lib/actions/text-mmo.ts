@@ -30,6 +30,7 @@ export type TextMmoActionResult =
 
 const GAMEPLAY_REVALIDATE_PATHS = [
   "/mmo/field-log",
+  "/mmo/onboarding",
   "/profile/dossier/history",
   "/profile/dossier",
 ] as const;

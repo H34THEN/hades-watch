@@ -1,0 +1,245 @@
+.onboardingShell {
+  position: relative;
+}
+
+.onboardingInner {
+  width: 100%;
+  max-width: var(--hw-width-dashboard);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.heroTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.heroSubtitle {
+  margin-top: 0.75rem;
+  max-width: 48rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.6;
+}
+
+.welcomeLine {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.layout {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    align-items: start;
+  }
+}
+
+.stepGrid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.progressPanel {
+  border: 1px solid hsl(var(--border) / 0.5);
+  border-radius: 0.25rem;
+  padding: 1rem 1.25rem;
+  background: hsl(var(--background) / 0.6);
+}
+
+.progressMeter {
+  margin-top: 0.75rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: hsl(var(--muted) / 0.4);
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    hsl(142 60% 35% / 0.9),
+    hsl(160 50% 40% / 0.85)
+  );
+  transition: width 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progressFill {
+    transition: none;
+  }
+}
+
+.progressMeta {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.suggestedPanel {
+  border: 1px solid hsl(var(--primary) / 0.25);
+  border-radius: 0.25rem;
+  padding: 1rem;
+  background: hsl(var(--primary) / 0.04);
+}
+
+.stepCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.stepHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.stepTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.statusChip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.15rem;
+  border: 1px solid hsl(var(--border) / 0.6);
+}
+
+.statusComplete {
+  color: hsl(142 55% 45%);
+  border-color: hsl(142 40% 35% / 0.5);
+  background: hsl(142 40% 20% / 0.15);
+}
+
+.statusAvailable {
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.35);
+}
+
+.statusPending {
+  color: hsl(38 80% 55%);
+  border-color: hsl(38 60% 40% / 0.45);
+  background: hsl(38 50% 20% / 0.12);
+}
+
+.statusOptional {
+  color: hsl(270 40% 70%);
+  border-color: hsl(270 30% 45% / 0.4);
+}
+
+.loreCopy {
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.55;
+}
+
+.description {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.safetyNote {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid hsl(var(--border) / 0.4);
+  border-radius: 0.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+
+.sidePanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tracePreview {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+
+.nextPathGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+}
+
+.nextPathCard {
+  display: block;
+  padding: 0.75rem;
+  border: 1px solid hsl(var(--border) / 0.45);
+  border-radius: 0.25rem;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.nextPathCard:hover {
+  border-color: hsl(var(--primary) / 0.45);
+}
+
+.nextPathTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.nextPathCopy {
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.highlightComplete {
+  outline: 1px solid hsl(142 45% 35% / 0.35);
+}

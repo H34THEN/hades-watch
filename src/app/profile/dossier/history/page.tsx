@@ -54,6 +54,11 @@ export default async function DossierHistoryPage() {
               Public Works
             </CommandButton>
           </Link>
+          <Link href="/mmo/onboarding">
+            <CommandButton size="sm" variant="outline">
+              New Operative Path
+            </CommandButton>
+          </Link>
           <Link href="/profile/world">
             <CommandButton size="sm" variant="outline">
               Profile World

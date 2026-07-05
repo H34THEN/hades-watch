@@ -449,6 +449,7 @@ export async function completeMissionAction(questId: string): Promise<ActionResu
   revalidatePath("/mmo");
   revalidatePath("/mmo/missions");
   revalidatePath("/mmo/field-log");
+  revalidatePath("/mmo/onboarding");
   revalidatePath("/profile/dossier/history");
   for (const path of PROFILE_WORLD_REVALIDATE_PATHS) {
     revalidatePath(path);

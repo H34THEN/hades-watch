@@ -15,6 +15,8 @@ import { resolveHubModules } from "@/lib/mmo/hub-access";
 import { getHubModulesForSection, HUB_SECTIONS } from "@/lib/mmo/hub-modules";
 import { getMmoHubContext } from "@/lib/mmo/hub-queries";
 import { getUserActiveMissions } from "@/lib/actions/mmo";
+import { OnboardingHubCard } from "@/components/mmo/OnboardingHubCard";
+import { getNewOperativeOnboardingProgress } from "@/lib/mmo/onboarding-progress";
 import { requireAuth } from "@/lib/auth/session";
 
 export const metadata = {
@@ -25,9 +27,10 @@ export const metadata = {
 
 export default async function MmoPage() {
   const user = await requireAuth();
-  const [context, activeMissions] = await Promise.all([
+  const [context, activeMissions, onboardingProgress] = await Promise.all([
     getMmoHubContext(user),
     getUserActiveMissions(user.id),
+    getNewOperativeOnboardingProgress(user.id),
   ]);
 
   const sectionModules = HUB_SECTIONS.map((section) => ({
@@ -47,6 +50,7 @@ export default async function MmoPage() {
       <MmoNav active="/mmo" />
       <MmoHubHeader />
       <MmoHubStatusStrip context={context} />
+      <OnboardingHubCard progress={onboardingProgress} loggedIn />
       <MmoHubOperativePanel context={context} />
 
       {activeMissions.length > 0 && (

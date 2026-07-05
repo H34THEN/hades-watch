@@ -24,6 +24,7 @@ const EXPANDED_PLAY_PATHS = [
   "/mmo/faction-calls",
   "/community/public-works",
   "/mmo/field-log",
+  "/mmo/onboarding",
   "/profile/dossier/history",
   "/profile/world",
   "/admin/archivist",

@@ -137,6 +137,17 @@
 - Seed: `db:seed:missions:first-descent` (production-safe, idempotent)
 - Canonical lore: `docs/missions/FIRST_DESCENT_PROTOCOLS.md`
 
+## Phase 12 — New Operative Onboarding
+
+- **Guided path** at `/mmo/onboarding` (alias `/mmo/new-operative`)
+- **Real progress** from mission completions, Dead Drops, Daily Signals, Field Logs, and RewardGrants
+- **Manual marks** via `OnboardingProgress` for dossier review, profile visit, field log viewed
+- **First Descent gateway** at `/mmo/missions/first-descent`
+- **Completion rewards:** New Operative badge, Underwatch Initiate title, Pomegranate Gate Fragment, signal pin
+- Hub cards on `/mmo`, `/mmo/play`, `/dashboard`
+- Seed: `db:seed:onboarding-rewards`; migration: `20260704180000_onboarding_progress`
+- Docs: [NEW_OPERATIVE_ONBOARDING.md](NEW_OPERATIVE_ONBOARDING.md)
+
 ## Phase 11 — Underwatch Civic Action Protocols
 
 - **Mission Pack II:** nine safe, legal, nonviolent civic action support missions

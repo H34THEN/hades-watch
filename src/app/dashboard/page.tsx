@@ -12,6 +12,8 @@ import { getModerationStats } from "@/lib/actions/moderation";
 import { getAvailableQuests, getUserCharacter } from "@/lib/actions/mmo";
 import { getDeadDropsForUser } from "@/lib/actions/phase4";
 import { getHighestRole, isAdmin, isModerator, isOwner } from "@/lib/auth/roles";
+import { OnboardingHubCard } from "@/components/mmo/OnboardingHubCard";
+import { getNewOperativeOnboardingProgress } from "@/lib/mmo/onboarding-progress";
 import { requireAuth } from "@/lib/auth/session";
 import { getThemeById } from "@/lib/themes/registry";
 
@@ -25,7 +27,7 @@ export default async function DashboardPage() {
   const showAdmin = isAdmin(user.roles);
   const showOwner = isOwner(user.roles);
 
-  const [transmissions, upcomingEvents, character, missions, lore, deadDrops, modStats] =
+  const [transmissions, upcomingEvents, character, missions, lore, deadDrops, modStats, onboardingProgress] =
     await Promise.all([
       getPublishedTransmissions(user.roles),
       getUpcomingEvents(user.roles, 3),
@@ -34,6 +36,7 @@ export default async function DashboardPage() {
       getLoreForUser(user.id, user.roles),
       getDeadDropsForUser(user.roles),
       showMod ? getModerationStats() : null,
+      getNewOperativeOnboardingProgress(user.id),
     ]);
 
   const readableLore = lore.filter((e) => e.canRead).length;
@@ -79,6 +82,12 @@ export default async function DashboardPage() {
           </div>
         </dl>
       </TerminalPanel>
+
+      {!onboardingProgress.pathComplete ? (
+        <div className="mb-8">
+          <OnboardingHubCard progress={onboardingProgress} loggedIn />
+        </div>
+      ) : null}
 
       {showMod && modStats && modStats.open > 0 && (
         <TerminalPanel title="moderation.alert" className="mb-8">

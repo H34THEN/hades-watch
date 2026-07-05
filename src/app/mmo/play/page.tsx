@@ -3,7 +3,9 @@ import { ExpandedPlayFunctionCard } from "@/components/mmo/ExpandedPlayFunctionC
 import { MmoTextNav } from "@/components/mmo/MmoTextNav";
 import styles from "@/components/mmo/expanded-play.module.css";
 import { getPlayFunctions } from "@/lib/queries/expanded-play";
-import { requireAuth } from "@/lib/auth/session";
+import { OnboardingHubCard } from "@/components/mmo/OnboardingHubCard";
+import { getNewOperativeOnboardingProgress } from "@/lib/mmo/onboarding-progress";
+import { getSessionUser, requireAuth } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -14,7 +16,11 @@ export const metadata = {
 
 export default async function MmoPlayHubPage() {
   await requireAuth();
-  const functions = await getPlayFunctions();
+  const user = await getSessionUser();
+  const [functions, onboardingProgress] = await Promise.all([
+    getPlayFunctions(),
+    user ? getNewOperativeOnboardingProgress(user.id) : Promise.resolve(null),
+  ]);
 
   return (
     <PageShell variant="dashboard" scanlines className={styles.shell} contentClassName={styles.inner}>
@@ -24,6 +30,7 @@ export default async function MmoPlayHubPage() {
         challenges that keep the Underwatch alive.
       </p>
       <MmoTextNav active="/mmo/play" />
+      <OnboardingHubCard progress={onboardingProgress} loggedIn={Boolean(user)} />
 
       <div className={styles.grid}>
         {functions.map((fn) => (
