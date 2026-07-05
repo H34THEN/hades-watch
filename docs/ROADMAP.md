@@ -235,6 +235,7 @@
 - **CIRCE Phase 3:** grouped body check-in, color strands, HUD analytics — see `docs/CIRCE_BODY_CHECKIN.md`, `docs/CIRCE_COLOR_STRANDS.md`, `docs/CIRCE_ANALYTICS_DASHBOARD.md`
 - **CIRCE Phase 4:** private journal, calendar, codex, signal cards, display modes, Specter — see `docs/CIRCE_PRIVATE_JOURNAL.md`, `docs/CIRCE_EMOTION_CODEX.md`
 - **CIRCE Phase 5:** regulation session memory, helpfulness analytics, export v2, device sync prep — see `docs/CIRCE_REGULATION_SESSION_MEMORY.md`, `docs/CIRCE_WHAT_HELPED_ANALYTICS.md`, `docs/CIRCE_EXPORT_SCHEMA.md`
+- **0RVCL3:** Arcane Tools tarot reader — see `docs/arcane-tools/0RVCL3_READER.md`, `docs/arcane-tools/0RVCL3_TAROT_DECK.md`
 - **Seed:** `db:seed:circe`
 
 ## Phase 12 — Text MMO Playable Loops

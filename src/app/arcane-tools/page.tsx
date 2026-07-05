@@ -42,6 +42,18 @@ export default async function ArcaneToolsPage() {
             </article>
           </Link>
 
+          <Link href="/arcane-tools/0rvcl3" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Oracle</p>
+              <h2 className={circeStyles.actionTitle}>0RVCL3</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A symbolic tarot terminal using a full 78-card Hades Watch deck for reflective readings
+                and journaling.
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open 0RVCL3</p>
+            </article>
+          </Link>
+
           {FUTURE_TOOLS.map((tool) => (
             <div
               key={tool.title}

@@ -338,6 +338,7 @@ model User {
   onboardingProgress           OnboardingProgress[]
   circeEntries                 CirceEntry[]
   circeUserSettings            CirceUserSettings?
+  oracleReadings               OracleReading[]
   forumProfile                 ForumProfile?
   forumSignatureAssets         ForumSignatureAsset[]
   forumUserPreference          ForumUserPreference?
@@ -3139,4 +3140,28 @@ model CirceUserSettings {
   updatedAt             DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OracleReading {
+  id            String    @id @default(cuid())
+  userId        String
+  deckSlug      String    @default("0rvcl3")
+  spreadSlug    String
+  spreadTitle   String
+  question      String?   @db.Text
+  reversalMode  String    @default("optional")
+  renderMode    String    @default("terminal")
+  cards         Json
+  notes         String?   @db.Text
+  saved         Boolean   @default(true)
+  privateLocked Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  deletedAt     DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, deckSlug])
+  @@index([userId, spreadSlug])
 }

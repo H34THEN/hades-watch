@@ -1,0 +1,300 @@
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--hw-width-dashboard, 72rem);
+  margin: 0 auto;
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+
+.backRow {
+  margin-bottom: 1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.backRow a {
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+}
+
+.backRow a:hover {
+  color: hsl(142 70% 55%);
+}
+
+.panel {
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.92);
+  box-shadow: 0 0 0 1px hsl(142 60% 45% / 0.08), inset 0 1px 0 hsl(320 80% 55% / 0.06);
+  padding: 1.15rem 1.25rem;
+}
+
+.panelAccent {
+  border-color: hsl(142 55% 40% / 0.45);
+}
+
+.headerTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.headerSubtitle {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.55;
+  max-width: 42rem;
+}
+
+.motto {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: hsl(320 60% 70%);
+  font-style: italic;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.cardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.actionCard {
+  padding: 1.15rem 1.25rem;
+  min-height: 5.5rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.actionCard:hover {
+  border-color: hsl(142 55% 45% / 0.55);
+  box-shadow: 0 0 24px hsl(142 60% 40% / 0.08);
+}
+
+.actionLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(142 60% 55%);
+}
+
+.actionTitle {
+  margin-top: 0.35rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.05rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sectionLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(142 55% 50%);
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.5);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.chipSelected {
+  border-color: hsl(142 55% 45% / 0.6);
+  background: hsl(142 30% 12% / 0.6);
+  color: hsl(142 60% 78%);
+}
+
+.stepNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.6);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+}
+
+.textarea {
+  width: 100%;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.6);
+  padding: 0.65rem 0.85rem;
+  font-size: 0.875rem;
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.safetyNotice {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px dashed hsl(142 40% 35% / 0.5);
+  background: hsl(142 20% 8% / 0.5);
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.5;
+}
+
+.safetyCompact {
+  font-size: 0.7rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.deckGrid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+}
+
+.cardFace {
+  border: 2px solid hsl(var(--border));
+  background: linear-gradient(145deg, hsl(0 0% 6%) 0%, hsl(320 20% 10%) 100%);
+  padding: 1rem;
+  min-height: 10rem;
+  position: relative;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.cardFaceReversed {
+  transform: rotate(180deg);
+}
+
+.cardFaceMajor {
+  border-color: hsl(320 60% 45% / 0.5);
+}
+
+.cardFaceMinorWands {
+  border-color: hsl(0 70% 45% / 0.4);
+}
+
+.cardFaceMinorCups {
+  border-color: hsl(200 60% 45% / 0.4);
+}
+
+.cardFaceMinorSwords {
+  border-color: hsl(210 15% 55% / 0.4);
+}
+
+.cardFaceMinorPentacles {
+  border-color: hsl(142 45% 40% / 0.4);
+}
+
+.cardGlyph {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(142 55% 55%);
+}
+
+.cardStandardName {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cardOracleTitle {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: hsl(320 50% 72%);
+}
+
+.reversedBadge {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(320 60% 65%);
+  border: 1px solid hsl(320 50% 45% / 0.5);
+  padding: 0.15rem 0.35rem;
+}
+
+.readingCard {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.88);
+}
+
+.readingPosition {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(142 55% 50%);
+}
+
+.keywordRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.keyword {
+  font-size: 0.65rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
+
+.lowStim .cardFace {
+  transition: none;
+}
+
+.lowStim .actionCard:hover {
+  box-shadow: none;
+}
+
+.historyRow {
+  padding: 0.85rem 1rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.85);
+}
+
+.previewStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.previewChip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--muted-foreground));
+}
