@@ -1,0 +1,214 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { CommandButton } from "@/components/terminal/CommandButton";
+import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
+import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
+import styles from "@/components/arcane-tools/oracle.module.css";
+import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
+import { countOrientations, normalizeCastRunes, orientationLabel, shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
+import { exportReadingMarkdown } from "@/lib/arcane-tools/sigilvein/export";
+import { castModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
+import type { SigilveinDisplayMode, SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
+import { SIGILVEIN_DISCLAIMER } from "@/lib/arcane-tools/sigilvein/types";
+import { cn } from "@/lib/utils";
+
+export function SigilveinReadingResult({
+  reading,
+  journalNotes,
+  displayMode = "terminal",
+  plainLanguage = false,
+  showCulturalNotes = true,
+  lowStim = false,
+  isAuthenticated = false,
+  onSave,
+  saving = false,
+  saveStatus,
+}: {
+  reading: SigilveinReadingPayload;
+  journalNotes?: string | null;
+  displayMode?: SigilveinDisplayMode;
+  plainLanguage?: boolean;
+  showCulturalNotes?: boolean;
+  lowStim?: boolean;
+  isAuthenticated?: boolean;
+  onSave?: () => void;
+  saving?: boolean;
+  saveStatus?: string | null;
+}) {
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+
+  function toggle(key: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }
+
+  const castRunes = normalizeCastRunes(reading.castRunes);
+  const orientations = countOrientations(castRunes);
+
+  async function handleCopy() {
+    const md = exportReadingMarkdown(reading, journalNotes ?? undefined);
+    try {
+      await navigator.clipboard.writeText(md);
+      setCopyStatus("Copied as Markdown.");
+    } catch {
+      setCopyStatus("Could not copy.");
+    }
+  }
+
+  function handleExportDownload() {
+    const md = exportReadingMarkdown(reading, journalNotes ?? undefined);
+    const blob = new Blob([md], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sigilvein-${reading.spreadSlug}-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className={cn(lowStim && styles.lowStim)}>
+      <div className={cn(styles.panel, styles.panelAccent, "rounded-sm mb-6")}>
+        <p className={styles.sectionLabel}>SIGILVEIN Signal Returned</p>
+        <h2 className="mt-2 font-mono text-lg tracking-widest uppercase">{reading.spreadTitle}</h2>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {new Date(reading.generatedAt).toLocaleString()} · {castModeLabel(reading.castMode)} ·{" "}
+          {shadowModeLabel(reading.shadowMode)} · {orientations.shadow} shadow / {orientations.upright} clear
+        </p>
+        {reading.question ? (
+          <p className="mt-3 text-sm">
+            <span className="text-muted-foreground">Question / Intention:</span> {reading.question}
+          </p>
+        ) : null}
+        {reading.summary ? (
+          <p className="mt-4 text-sm border-t border-border pt-3">{reading.summary}</p>
+        ) : null}
+      </div>
+
+      <div className="space-y-4">
+        {castRunes.map((cast) => {
+          const rune = SIGILVEIN_RUNE_BY_SLUG[cast.runeSlug];
+          if (!rune) return null;
+          const isShadow = cast.orientation === "shadow";
+          const meaning = isShadow ? rune.shadowMeaning : rune.uprightMeaning;
+          const keywords = isShadow ? rune.shadowKeywords : rune.uprightKeywords;
+          const key = `${cast.positionId}-${cast.runeSlug}`;
+          const isOpen = expanded.has(key);
+
+          return (
+            <article key={key} className={styles.readingCard}>
+              <p className={styles.readingPosition}>{cast.positionLabel}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{cast.positionMeaning}</p>
+              <div className="mt-4 grid gap-4 md:grid-cols-[min(160px,100%)_1fr]">
+                <SigilveinRuneIcon
+                  runeSlug={rune.slug}
+                  glyph={rune.unicodeGlyph}
+                  runeName={rune.runeName}
+                  size={144}
+                  orientation={cast.orientation}
+                  showFallbackFrame
+                />
+                <div>
+                  <h3 className="text-base font-semibold">
+                    {rune.unicodeGlyph} {rune.runeName} — {rune.hadesWatchTitle}
+                  </h3>
+                  <p
+                    className={cn(
+                      "mt-2 inline-block font-mono text-xs tracking-widest uppercase px-2 py-1 border",
+                      isShadow ? "border-primary/60 text-primary" : "border-border text-muted-foreground",
+                    )}
+                  >
+                    {orientationLabel(cast.orientation)}
+                  </p>
+                  <div className={styles.keywordRow}>
+                    {keywords.map((k) => (
+                      <span key={k} className={styles.keyword}>
+                        {k}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-3 text-sm">{plainLanguage ? simplifyText(meaning) : meaning}</p>
+                  <p className="mt-3 text-sm">
+                    <span className={styles.sectionLabel}>Hades Watch Signal</span>
+                    <br />
+                    {rune.hadesWatchSignal}
+                  </p>
+                  <p className="mt-3 text-sm italic text-muted-foreground">
+                    Vein Question: {rune.reflectionPrompt}
+                  </p>
+                  {showCulturalNotes && rune.culturalNote ? (
+                    <button
+                      type="button"
+                      className="mt-2 text-xs text-primary hover:underline"
+                      onClick={() => toggle(key)}
+                    >
+                      {isOpen ? "Hide cultural note" : "Cultural / safety note"}
+                    </button>
+                  ) : null}
+                  {isOpen && rune.culturalNote ? (
+                    <p className="mt-2 text-xs text-muted-foreground border-t border-border pt-2">
+                      {rune.culturalNote}
+                    </p>
+                  ) : null}
+                  <p className="mt-2 text-xs">
+                    <Link href={`/arcane-tools/sigilvein/runes/${rune.slug}`} className="text-primary hover:underline">
+                      View rune archive entry
+                    </Link>
+                  </p>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      {journalNotes ? (
+        <div className={cn(styles.panel, "mt-4 rounded-sm")}>
+          <p className={styles.sectionLabel}>Journal notes</p>
+          <p className="mt-2 text-sm">{journalNotes}</p>
+        </div>
+      ) : null}
+
+      <SigilveinSafetyNotice compact={displayMode !== "plain"} />
+
+      <p className="mt-4 text-xs text-muted-foreground">{SIGILVEIN_DISCLAIMER}</p>
+
+      <div className={styles.stepNav}>
+        {onSave && isAuthenticated ? (
+          <CommandButton onClick={onSave} disabled={saving}>
+            {saving ? "Saving…" : "Save Private Reading"}
+          </CommandButton>
+        ) : onSave ? (
+          <Link href="/login">
+            <CommandButton>Log in to save this signal</CommandButton>
+          </Link>
+        ) : null}
+        <CommandButton variant="secondary" onClick={handleCopy}>
+          Copy Markdown
+        </CommandButton>
+        <CommandButton variant="secondary" onClick={handleExportDownload}>
+          Export Markdown
+        </CommandButton>
+        <Link href="/arcane-tools/sigilvein/read">
+          <CommandButton variant="secondary">New Cast</CommandButton>
+        </Link>
+        <Link href="/arcane-tools/sigilvein/runes">
+          <CommandButton variant="secondary">Browse Rune Index</CommandButton>
+        </Link>
+      </div>
+      {saveStatus ? <p className="mt-2 text-sm text-primary">{saveStatus}</p> : null}
+      {copyStatus ? <p className="mt-2 text-sm text-muted-foreground">{copyStatus}</p> : null}
+    </div>
+  );
+}
+
+function simplifyText(text: string): string {
+  return text.replace(/\bmay suggest\b/gi, "might relate to").replace(/\bmay reflect\b/gi, "could reflect");
+}

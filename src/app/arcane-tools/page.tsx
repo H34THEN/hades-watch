@@ -76,6 +76,18 @@ export default async function ArcaneToolsPage() {
             </article>
           </Link>
 
+          <Link href="/arcane-tools/sigilvein" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Reflective Tool · Not Prophecy</p>
+              <h2 className={circeStyles.actionTitle}>SIGILVEIN</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Rune scanner / glyph archive / underworld signal casting. Cast Elder Futhark-inspired glyphs for
+                journaling, symbolic reflection, and private signal analysis.
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open the Vein</p>
+            </article>
+          </Link>
+
           {FUTURE_TOOLS.map((tool) => (
             <div
               key={tool.title}

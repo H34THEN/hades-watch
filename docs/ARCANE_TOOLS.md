@@ -12,6 +12,7 @@ Private utilities and companion systems for approved operatives.
 - **0RVCL3** — `/arcane-tools/0rvcl3` — 78-card Hades Watch tarot terminal for symbolic reflection and private saved readings
 - **GL1TCH LEXICON** — `/arcane-tools/gl1tch-lexicon` — algospeak, leetspeak, and online speech drift glossary with timeline and reviewed submissions
 - **AUXILIARY PANZER** — `/arcane-tools/auxiliary-panzer` — tabletop character forge: build, randomize, save, and export private fantasy dossiers
+- **SIGILVEIN** — `/arcane-tools/sigilvein` — Elder Futhark rune scanner, glyph archive, and private signal casting (reflective tool, not prophecy)
 
 ## Language / Signal tools
 
@@ -23,7 +24,7 @@ Private utilities and companion systems for approved operatives.
 
 ## Reflective tools
 
-- CIRCE, 0RVCL3
+- CIRCE, 0RVCL3, SIGILVEIN — see `docs/arcane-tools/SIGILVEIN_READER.md`, `docs/arcane-tools/SIGILVEIN_SAFETY.md`
 
 ## Future (placeholder cards only)
 

@@ -339,6 +339,7 @@ model User {
   circeEntries                 CirceEntry[]
   circeUserSettings            CirceUserSettings?
   oracleReadings               OracleReading[]
+  sigilveinReadings            SigilveinReading[]
   glitchLexiconSubmissions     GlitchLexiconSubmission[] @relation("GlitchLexiconSubmitter")
   glitchLexiconReviews         GlitchLexiconSubmission[] @relation("GlitchLexiconReviewer")
   auxiliaryPanzerCharacters      AuxiliaryPanzerCharacter[]
@@ -3167,6 +3168,32 @@ model OracleReading {
   @@index([userId, createdAt])
   @@index([userId, deckSlug])
   @@index([userId, spreadSlug])
+}
+
+model SigilveinReading {
+  id           String    @id @default(cuid())
+  userId       String
+  spreadSlug   String
+  spreadTitle  String
+  castMode     String    @default("random")
+  shadowMode   String    @default("standard")
+  displayMode  String    @default("terminal")
+  question     String?   @db.Text
+  intention    String?   @db.Text
+  castRunes    Json
+  summary      String?   @db.Text
+  journalNotes String?   @db.Text
+  tags         Json?
+  isPrivate    Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, createdAt])
+  @@index([spreadSlug])
 }
 
 model GlitchLexiconTerm {

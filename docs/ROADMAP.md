@@ -236,6 +236,7 @@
 - **CIRCE Phase 4:** private journal, calendar, codex, signal cards, display modes, Specter — see `docs/CIRCE_PRIVATE_JOURNAL.md`, `docs/CIRCE_EMOTION_CODEX.md`
 - **CIRCE Phase 5:** regulation session memory, helpfulness analytics, export v2, device sync prep — see `docs/CIRCE_REGULATION_SESSION_MEMORY.md`, `docs/CIRCE_WHAT_HELPED_ANALYTICS.md`, `docs/CIRCE_EXPORT_SCHEMA.md`
 - **0RVCL3:** Arcane Tools tarot reader + guided reading flow, Underwatch Cross 5-card spread — see `docs/arcane-tools/0RVCL3_READER.md`
+- **SIGILVEIN:** Elder Futhark rune reader, 11 spreads, Clear/Shadow orientation, private ledger — see `docs/arcane-tools/SIGILVEIN_READER.md`
 - **GL1TCH LEXICON:** algospeak / leetspeak glossary — see `docs/arcane-tools/GL1TCH_LEXICON.md`
 - **AUXILIARY PANZER:** tabletop character dossier builder + Play Table Mode, level-up, trackers — see `docs/arcane-tools/AUXILIARY_PANZER_IMPLEMENTATION.md`
 - **Seed:** `db:seed:circe`, `db:seed:gl1tch-lexicon`
