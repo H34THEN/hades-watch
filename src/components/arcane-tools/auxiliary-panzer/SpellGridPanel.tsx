@@ -4,6 +4,7 @@ import styles from "@/components/arcane-tools/oracle.module.css";
 import type { AuxiliaryPanzerCharacterDraft, AuxiliaryPanzerSpell } from "@/lib/arcane-tools/auxiliary-panzer/types";
 import { syncSpellcastingDerived } from "@/lib/arcane-tools/auxiliary-panzer/calculations";
 import { nextAuxiliaryPanzerId } from "@/lib/arcane-tools/auxiliary-panzer/client-utils";
+import { cn } from "@/lib/utils";
 
 type Props = {
   draft: AuxiliaryPanzerCharacterDraft;
