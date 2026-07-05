@@ -13,6 +13,8 @@ type CharacterSummary = Pick<
   | "level"
   | "buildStatus"
   | "updatedAt"
+  | "themeJson"
+  | "avatar"
 >;
 
 export function CharacterDossierCard({ character }: { character: CharacterSummary & { id: string } }) {
@@ -44,6 +46,9 @@ export function CharacterDossierCard({ character }: { character: CharacterSummar
           ) : null}
           {character.className ? (
             <span className={styles.previewChip}>{character.className}</span>
+          ) : null}
+          {character.themeJson?.themeSlug ? (
+            <span className={styles.previewChip}>{character.themeJson.themeSlug}</span>
           ) : null}
         </div>
         <p className="mt-3 font-mono text-xs text-muted-foreground">Updated {updated}</p>

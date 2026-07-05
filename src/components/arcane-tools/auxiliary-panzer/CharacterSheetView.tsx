@@ -1,7 +1,5 @@
-"use client";
-
-import Link from "next/link";
 import styles from "@/components/arcane-tools/oracle.module.css";
+import { CharacterQuickActions } from "@/components/arcane-tools/auxiliary-panzer/CharacterQuickActions";
 import { AbilityCorePanel } from "@/components/arcane-tools/auxiliary-panzer/AbilityCorePanel";
 import { SkillMatrixPanel } from "@/components/arcane-tools/auxiliary-panzer/SkillMatrixPanel";
 import { LoadoutBayPanel } from "@/components/arcane-tools/auxiliary-panzer/LoadoutBayPanel";
@@ -39,15 +37,16 @@ export function CharacterSheetView({ draft }: { draft: AuxiliaryPanzerCharacterD
           {draft.hadesWatchOverlay?.enabled ? (
             <span className={styles.previewChip}>Overlay: {draft.hadesWatchOverlay.mode}</span>
           ) : null}
+          {draft.themeJson?.themeSlug ? (
+            <span className={styles.previewChip}>Theme: {draft.themeJson.themeSlug}</span>
+          ) : null}
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Link href={`/arcane-tools/auxiliary-panzer/builder/${draft.id}`} className={styles.chip}>
-            Edit in Builder
-          </Link>
-          <Link href={`/arcane-tools/auxiliary-panzer/characters/${draft.id}/export`} className={styles.chip}>
-            Export
-          </Link>
+        <div className="mt-4">
+          <CharacterQuickActions
+            characterId={draft.id!}
+            isArchived={status === "archived"}
+          />
         </div>
       </header>
 

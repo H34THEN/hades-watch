@@ -3306,6 +3306,10 @@ model AuxiliaryPanzerCharacter {
   themeJson        Json?
   exportSettingsJson Json?
 
+  playStateJson      Json?
+  sessionNotesJson   Json?
+  levelHistoryJson   Json?
+
   notes String? @db.Text
 
   buildStatus String  @default("draft")

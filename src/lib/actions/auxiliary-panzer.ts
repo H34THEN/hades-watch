@@ -3,22 +3,32 @@
 import { revalidatePath } from "next/cache";
 import { getApprovedUserForAction, type ActionAuthError } from "@/lib/auth/session";
 import type { AuxiliaryPanzerCharacterDraft } from "@/lib/arcane-tools/auxiliary-panzer/types";
+import type { AuxiliaryPanzerExportOptions, AuxiliaryPanzerSessionNote } from "@/lib/arcane-tools/auxiliary-panzer/types";
 import { draftToPrismaData, rowToCharacterDraft } from "@/lib/arcane-tools/auxiliary-panzer/schema";
 import { validateCharacterDraft } from "@/lib/arcane-tools/auxiliary-panzer/validation";
 import { exportCharacterJson, exportCharacterMarkdown } from "@/lib/arcane-tools/auxiliary-panzer/exports";
 import { randomizeCharacter } from "@/lib/arcane-tools/auxiliary-panzer/randomizer";
+import { applyLevelUp, type LevelUpInput } from "@/lib/arcane-tools/auxiliary-panzer/level-up";
+import { nextAuxiliaryPanzerId } from "@/lib/arcane-tools/auxiliary-panzer/client-utils";
 import type { AuxiliaryPanzerRandomBuildConfig } from "@/lib/arcane-tools/auxiliary-panzer/types";
 import { prisma } from "@/lib/prisma";
 
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
 
-function revalidatePanzer() {
+function revalidatePanzer(characterId?: string) {
   for (const p of [
     "/arcane-tools/auxiliary-panzer",
     "/arcane-tools/auxiliary-panzer/characters",
     "/arcane-tools/auxiliary-panzer/builder",
   ]) {
     revalidatePath(p);
+  }
+  if (characterId) {
+    revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}`);
+    revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}/play`);
+    revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}/level-up`);
+    revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}/notes`);
+    revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}/print`);
   }
 }
 
@@ -60,8 +70,121 @@ export async function updateAuxiliaryPanzerCharacterAction(
     data: draftToPrismaData(draft, auth.id),
   });
 
-  revalidatePanzer();
-  revalidatePath(`/arcane-tools/auxiliary-panzer/characters/${characterId}`);
+  revalidatePanzer(characterId);
+  return { ok: true };
+}
+
+export async function patchAuxiliaryPanzerCharacterAction(
+  characterId: string,
+  patch: Partial<AuxiliaryPanzerCharacterDraft>,
+): Promise<ActionResult> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const existing = await prisma.auxiliaryPanzerCharacter.findFirst({
+    where: { id: characterId, userId: auth.id, deletedAt: null },
+  });
+  if (!existing) return { ok: false, error: "Character not found." };
+
+  const draft = rowToCharacterDraft(existing);
+  const merged: AuxiliaryPanzerCharacterDraft = { ...draft, ...patch, id: characterId };
+
+  await prisma.auxiliaryPanzerCharacter.update({
+    where: { id: characterId },
+    data: draftToPrismaData(merged, auth.id),
+  });
+
+  revalidatePanzer(characterId);
+  return { ok: true };
+}
+
+export async function levelUpAuxiliaryPanzerCharacterAction(
+  characterId: string,
+  input: LevelUpInput,
+): Promise<ActionResult> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const existing = await prisma.auxiliaryPanzerCharacter.findFirst({
+    where: { id: characterId, userId: auth.id, deletedAt: null },
+  });
+  if (!existing) return { ok: false, error: "Character not found." };
+
+  const draft = rowToCharacterDraft(existing);
+  const merged = applyLevelUp(draft, input);
+
+  await prisma.auxiliaryPanzerCharacter.update({
+    where: { id: characterId },
+    data: draftToPrismaData({ ...merged, id: characterId }, auth.id),
+  });
+
+  revalidatePanzer(characterId);
+  return { ok: true };
+}
+
+export async function addAuxiliaryPanzerSessionNoteAction(
+  characterId: string,
+  note: { title?: string; body: string; tags?: string[] },
+): Promise<ActionResult> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  if (!note.body.trim()) return { ok: false, error: "Note body is required." };
+
+  const existing = await prisma.auxiliaryPanzerCharacter.findFirst({
+    where: { id: characterId, userId: auth.id, deletedAt: null },
+  });
+  if (!existing) return { ok: false, error: "Character not found." };
+
+  const draft = rowToCharacterDraft(existing);
+  const entry: AuxiliaryPanzerSessionNote = {
+    id: nextAuxiliaryPanzerId("note"),
+    title: note.title?.trim() || undefined,
+    body: note.body.trim(),
+    tags: note.tags?.filter(Boolean),
+    createdAt: new Date().toISOString(),
+  };
+
+  const merged: AuxiliaryPanzerCharacterDraft = {
+    ...draft,
+    id: characterId,
+    sessionNotesJson: [entry, ...(draft.sessionNotesJson ?? [])],
+  };
+
+  await prisma.auxiliaryPanzerCharacter.update({
+    where: { id: characterId },
+    data: draftToPrismaData(merged, auth.id),
+  });
+
+  revalidatePanzer(characterId);
+  return { ok: true };
+}
+
+export async function deleteAuxiliaryPanzerSessionNoteAction(
+  characterId: string,
+  noteId: string,
+): Promise<ActionResult> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const existing = await prisma.auxiliaryPanzerCharacter.findFirst({
+    where: { id: characterId, userId: auth.id, deletedAt: null },
+  });
+  if (!existing) return { ok: false, error: "Character not found." };
+
+  const draft = rowToCharacterDraft(existing);
+  const merged: AuxiliaryPanzerCharacterDraft = {
+    ...draft,
+    id: characterId,
+    sessionNotesJson: (draft.sessionNotesJson ?? []).filter((n) => n.id !== noteId),
+  };
+
+  await prisma.auxiliaryPanzerCharacter.update({
+    where: { id: characterId },
+    data: draftToPrismaData(merged, auth.id),
+  });
+
+  revalidatePanzer(characterId);
   return { ok: true };
 }
 
@@ -144,6 +267,7 @@ export async function randomizeAuxiliaryPanzerCharacterAction(
 export async function exportAuxiliaryPanzerCharacterAction(
   characterId: string,
   format: "json" | "markdown",
+  options: AuxiliaryPanzerExportOptions = {},
 ): Promise<ActionResult<{ content: string; filename: string }>> {
   const auth = await getApprovedUserForAction();
   if ("error" in auth) return { ok: false, error: auth.error };
@@ -158,12 +282,12 @@ export async function exportAuxiliaryPanzerCharacterAction(
   if (format === "json") {
     return {
       ok: true,
-      data: { content: exportCharacterJson(draft), filename: `auxiliary-panzer-${slug}.json` },
+      data: { content: exportCharacterJson(draft, options), filename: `auxiliary-panzer-${slug}.json` },
     };
   }
   return {
     ok: true,
-    data: { content: exportCharacterMarkdown(draft), filename: `auxiliary-panzer-${slug}.md` },
+    data: { content: exportCharacterMarkdown(draft, options), filename: `auxiliary-panzer-${slug}.md` },
   };
 }
 

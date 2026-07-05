@@ -21,7 +21,22 @@ Ability methods: standard array, point spread, point buy, random roll (4d6 drop 
 
 ## Export
 
-JSON (`auxiliary-panzer-character-v1`) and Markdown via `/characters/[id]/export`.
+JSON (`auxiliary-panzer-character-v2`) and Markdown via `/characters/[id]/export` with optional tracker/notes/avatar toggles.
+
+## Phase 2 — Play dossier
+
+| Route | Purpose |
+|---|---|
+| `/characters/[id]/play` | Play Table Mode — HP, slots, features, rests |
+| `/characters/[id]/level-up` | Advance Protocol |
+| `/characters/[id]/notes` | Session log |
+| `/characters/[id]/print` | Print view |
+
+See also:
+
+- [AUXILIARY_PANZER_PLAY_TABLE_MODE.md](AUXILIARY_PANZER_PLAY_TABLE_MODE.md)
+- [AUXILIARY_PANZER_LEVEL_UP_PROTOCOL.md](AUXILIARY_PANZER_LEVEL_UP_PROTOCOL.md)
+- [AUXILIARY_PANZER_TRACKERS.md](AUXILIARY_PANZER_TRACKERS.md)
 
 ## Canonical blueprint
 

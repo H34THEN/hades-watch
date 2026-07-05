@@ -7,6 +7,7 @@ export type LexiconListQuery = {
   category?: string;
   risk?: string;
   tag?: string;
+  sourceContext?: string;
 };
 
 export async function listGlitchLexiconTerms(query: LexiconListQuery = {}, limit = 200) {
@@ -36,6 +37,15 @@ export async function listGlitchLexiconTerms(query: LexiconListQuery = {}, limit
   if (query.tag?.trim()) {
     const tag = query.tag.trim().toLowerCase();
     return terms.filter((t) => parseJsonArray(t.tags).some((x) => x.toLowerCase() === tag));
+  }
+
+  if (query.sourceContext?.trim()) {
+    const ctx = query.sourceContext.trim().toLowerCase();
+    return terms.filter((t) => {
+      const tags = parseJsonArray(t.tags).map((x) => x.toLowerCase());
+      const platforms = parseJsonArray(t.platformContext).map((x) => x.toLowerCase());
+      return tags.includes(ctx) || platforms.includes(ctx);
+    });
   }
 
   return terms;

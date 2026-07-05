@@ -12,8 +12,12 @@ Key fields:
 - Features: class/species/background/feats JSON arrays
 - Spellcasting: `spellcastingJson` (user-entered spells, no proprietary text)
 - Presentation: `overlayJson`, `avatarJson`, `themeJson`
+- Play (Phase 2): `playStateJson`, `sessionNotesJson`, `levelHistoryJson`
 - Lifecycle: `buildStatus` (draft | complete | archived), `deletedAt` soft delete
 
-Migration: `prisma/migrations/20260705010000_auxiliary_panzer`
+Migrations:
+
+- `20260705010000_auxiliary_panzer`
+- `20260705020000_auxiliary_panzer_phase2`
 
 Catalog options remain in TypeScript seed files (not DB) for MVP.

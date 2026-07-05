@@ -29,6 +29,12 @@ export default async function GlitchLexiconTermPage({
   if (!term || term.riskLevel === "blocked") notFound();
 
   const related = await getRelatedGlitchTerms(term);
+  const platforms = parseJsonArray(term.platformContext);
+  const tags = parseJsonArray(term.tags);
+  const isCyberpunkRef =
+    term.category.startsWith("cyberpunk") ||
+    tags.some((t) => t.startsWith("cyberpunk")) ||
+    platforms.some((p) => p.startsWith("cyberpunk"));
 
   return (
     <PageShell variant="dashboard" scanlines>
@@ -69,6 +75,27 @@ export default async function GlitchLexiconTermPage({
             ) : null}
             {term.usageNote ? <Section label="Usage Note" body={term.usageNote} /> : null}
             {term.safetyNote ? <Section label="Safety Note" body={term.safetyNote} /> : null}
+            {platforms.length || tags.length ? (
+              <div>
+                <dt className={styles.sectionLabel}>Reference Context</dt>
+                <dd className="mt-1 flex flex-wrap gap-2">
+                  {platforms.map((p) => (
+                    <span key={p} className={styles.previewChip}>{p}</span>
+                  ))}
+                  {tags.filter((t) => t.includes("cyberpunk") || t.includes("reference")).map((t) => (
+                    <span key={t} className={styles.previewChip}>{t}</span>
+                  ))}
+                </dd>
+              </div>
+            ) : null}
+            {isCyberpunkRef ? (
+              <div>
+                <dt className={styles.sectionLabel}>Canon Status</dt>
+                <dd className="text-sm text-muted-foreground">
+                  Not Hades Watch canon — reference glossary entry for cyberpunk media literacy only.
+                </dd>
+              </div>
+            ) : null}
           </dl>
         </div>
 

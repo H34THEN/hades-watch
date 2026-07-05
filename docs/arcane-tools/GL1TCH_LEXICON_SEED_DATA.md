@@ -57,6 +57,13 @@ Categories:
 
 Upserted by the same `db:seed:gl1tch-lexicon` script after core terms. Reference-only definitions for faction/corp names; no proprietary lore or hacking instructions.
 
+Browse by category or reference context:
+
+- `/arcane-tools/gl1tch-lexicon?category=cyberpunk-genre-slang`
+- `/arcane-tools/gl1tch-lexicon?sourceContext=cyberpunk-2077`
+
+Cyberpunk RED / 2077 terms are **not Hades Watch canon** — media-literacy reference entries only.
+
 ## Idempotency
 
 The seed script upserts by `slug` and only creates missing `new_term` change records.

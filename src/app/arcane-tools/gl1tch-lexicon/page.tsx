@@ -11,9 +11,23 @@ export const metadata = {
   description: "Algospeak, leetspeak, and online speech drift archive.",
 };
 
-export default async function GlitchLexiconHomePage() {
+export default async function GlitchLexiconHomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string; sourceContext?: string }>;
+}) {
   await requireApprovedAuth();
-  const [terms, stats] = await Promise.all([listGlitchLexiconTerms({}, 500), getGlitchLexiconStats()]);
+  const params = await searchParams;
+  const [terms, stats] = await Promise.all([
+    listGlitchLexiconTerms(
+      {
+        category: params.category,
+        sourceContext: params.sourceContext,
+      },
+      500,
+    ),
+    getGlitchLexiconStats(),
+  ]);
 
   return (
     <PageShell variant="dashboard" scanlines>
@@ -37,7 +51,11 @@ export default async function GlitchLexiconHomePage() {
           <Link href="/arcane-tools/gl1tch-lexicon/my-submissions" className={styles.chip}>My Submissions</Link>
         </div>
 
-        <LexiconBrowser terms={terms} />
+        <LexiconBrowser
+          terms={terms}
+          initialCategory={params.category}
+          initialSourceContext={params.sourceContext}
+        />
       </LexiconShell>
     </PageShell>
   );

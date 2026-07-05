@@ -571,9 +571,51 @@ export type AuxiliaryPanzerCharacterDraft = Partial<AuxiliaryPanzerCharacter> & 
   customFeaturesJson?: AuxiliaryPanzerFeature[];
   themeJson?: { themeSlug?: string; useHudLabels?: boolean };
   exportSettingsJson?: Record<string, unknown>;
+  playStateJson?: AuxiliaryPanzerPlayState;
+  sessionNotesJson?: AuxiliaryPanzerSessionNote[];
+  levelHistoryJson?: AuxiliaryPanzerLevelHistoryEntry[];
 };
 
-export const AP_EXPORT_SCHEMA = "auxiliary-panzer-character-v1";
+export type AuxiliaryPanzerDeathSaves = {
+  enabled: boolean;
+  successes: number;
+  failures: number;
+};
+
+export type AuxiliaryPanzerPlayState = {
+  deathSaves?: AuxiliaryPanzerDeathSaves;
+  hitDiceUsed?: number;
+  pinnedSpellIds?: string[];
+};
+
+export type AuxiliaryPanzerSessionNote = {
+  id: string;
+  title?: string;
+  body: string;
+  tags?: string[];
+  createdAt: string;
+  updatedAt?: string;
+};
+
+export type AuxiliaryPanzerLevelHistoryEntry = {
+  fromLevel: number;
+  toLevel: number;
+  changedAt: string;
+  hpChange?: number;
+  notes?: string;
+  featureNotes?: string;
+};
+
+export type AuxiliaryPanzerExportOptions = {
+  includePrivateNotes?: boolean;
+  includeAvatarMetadata?: boolean;
+  includePlayTrackers?: boolean;
+  includeSessionNotes?: boolean;
+  includeArchivedFields?: boolean;
+};
+
+export const AP_EXPORT_SCHEMA = "auxiliary-panzer-character-v2";
+export const AP_EXPORT_SCHEMA_V1 = "auxiliary-panzer-character-v1";
 export const AP_DRAFT_STORAGE_KEY = "auxiliary-panzer-draft-v1";
 
 export const AP_ABILITY_KEYS: AuxiliaryPanzerAbilityKey[] = [
