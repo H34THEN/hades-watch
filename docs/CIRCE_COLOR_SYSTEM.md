@@ -31,3 +31,7 @@ dark · dim · balanced · bright
 muted · soft · vivid
 
 No universal emotion meanings are shown in UI.
+
+## Color strands (Phase 3)
+
+Chronological bead timeline at `/arcane-tools/circe/strands`. Beads use saved `colorHex`; trait labels appear in accessible descriptions only. See [CIRCE_COLOR_STRANDS.md](./CIRCE_COLOR_STRANDS.md).

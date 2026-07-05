@@ -75,15 +75,18 @@ export function ReviewClient({
   entries,
   count,
   filterOptions,
+  lowStim = false,
 }: {
   entries: CirceEntry[];
   count: number;
   filterOptions: FilterOptions;
+  lowStim?: boolean;
 }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = parseQuery(searchParams);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [layout, setLayout] = useState<"cards" | "timeline" | "compact">("cards");
 
   const hasExtraFilters =
     query.bodyArea ||
@@ -205,11 +208,37 @@ export function ReviewClient({
         <span>
           {count} entr{count === 1 ? "y" : "ies"}
         </span>
-        {hasExtraFilters ? (
-          <CommandButton size="sm" variant="secondary" onClick={() => router.push("/arcane-tools/circe/review")}>
-            Clear filters
-          </CommandButton>
-        ) : null}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/arcane-tools/circe/strands" className="text-primary hover:underline">
+            Color strands
+          </Link>
+          <button
+            type="button"
+            className={cn(styles.chip, layout === "cards" && styles.chipSelected)}
+            onClick={() => setLayout("cards")}
+          >
+            Cards
+          </button>
+          <button
+            type="button"
+            className={cn(styles.chip, layout === "timeline" && styles.chipSelected)}
+            onClick={() => setLayout("timeline")}
+          >
+            Timeline
+          </button>
+          <button
+            type="button"
+            className={cn(styles.chip, layout === "compact" && styles.chipSelected)}
+            onClick={() => setLayout("compact")}
+          >
+            Compact
+          </button>
+          {hasExtraFilters ? (
+            <CommandButton size="sm" variant="secondary" onClick={() => router.push("/arcane-tools/circe/review")}>
+              Clear filters
+            </CommandButton>
+          ) : null}
+        </div>
       </div>
 
       {entries.length === 0 ? (
@@ -217,7 +246,7 @@ export function ReviewClient({
           No entries match this signal. Nothing is wrong. You can widen the filters or go home.
         </p>
       ) : (
-        <MemoryTimeline entries={entries} />
+        <MemoryTimeline entries={entries} lowStim={lowStim} layout={layout} />
       )}
     </div>
   );

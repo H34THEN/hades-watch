@@ -21,6 +21,8 @@ function revalidateCirce() {
   revalidatePath("/arcane-tools/circe/review");
   revalidatePath("/arcane-tools/circe/patterns");
   revalidatePath("/arcane-tools/circe/body-map");
+  revalidatePath("/arcane-tools/circe/strands");
+  revalidatePath("/arcane-tools/circe/analytics");
 }
 
 export async function createCirceCheckInEntry(
@@ -47,6 +49,10 @@ export async function createCirceCheckInEntry(
       entryMode: "BODY_CHECKIN",
       bodyArea: draft.bodyArea ?? null,
       bodySensation: draft.bodySensation ?? null,
+      secondaryBodyAreas: draft.secondaryBodyAreas?.length ? draft.secondaryBodyAreas : undefined,
+      secondaryBodySensations: draft.secondaryBodySensations?.length
+        ? draft.secondaryBodySensations
+        : undefined,
       intensity: draft.intensity ?? null,
       emotionalTone,
       emotionL1: draft.emotionL1 ?? null,

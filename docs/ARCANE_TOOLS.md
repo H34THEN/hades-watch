@@ -8,7 +8,7 @@ Private utilities and companion systems for approved operatives.
 
 ## Live tools
 
-- **CIRCE** — `/arcane-tools/circe` — private emotional telemetry, body tracking, mood colors, patterns, regulation
+- **CIRCE** — `/arcane-tools/circe` — private emotional telemetry, body tracking, mood colors, color strands, analytics, patterns, regulation
 
 ## Future (placeholder cards only)
 

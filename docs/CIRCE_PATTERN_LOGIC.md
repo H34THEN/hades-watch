@@ -19,4 +19,8 @@ Patterns page supports `?range=today|week|month|all` and `?category=body|tone|co
 
 Every card includes “This is only an observation.” or equivalent.
 
+## Phase 3 UI
+
+Patterns page shows summary mini-graphs (color families, body areas, strongest intensity) for the selected range, plus links to Review and Color Strands.
+
 No predictions or diagnoses.

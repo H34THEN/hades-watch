@@ -17,4 +17,11 @@ Sort: score ↓, count ↓, max intensity ↓.
 
 Filters: Today / Week / Month / All via query param on `/arcane-tools/circe/body-map`.
 
+## Phase 3 UI
+
+- Top body signal card (count, avg, max)
+- Larger HUD bars with intensity heat gradient (high/mid)
+- Recent body signal timeline (strand beads, links to `/strands`)
+- Link to color strands from filter row
+
 Future: silhouette heat map (deferred).

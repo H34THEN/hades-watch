@@ -1,0 +1,107 @@
+import type { CirceEntry } from "@/generated/prisma/client";
+import { summarizeStrand, toStrandEntry, type CirceColorStrandEntry } from "@/lib/circe/color-strands";
+
+export type CirceAnalyticsSnapshot = {
+  entriesToday: number;
+  entriesWeek: number;
+  regulationToday: number;
+  regulationWeek: number;
+  topBodyAreaWeek: string | null;
+  topEmotionL1Week: string | null;
+  topColorFamilyWeek: string | null;
+  strongIntensityWeek: number;
+  strandPreview: CirceColorStrandEntry[];
+  bodyMapTop: { bodyArea: string; count: number } | null;
+  greeting: string;
+  companionLines: string[];
+};
+
+function timeOfDayGreeting(): string {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 12) return "Good morning.";
+  if (h >= 12 && h < 17) return "Good afternoon.";
+  if (h >= 17 && h < 22) return "Good evening.";
+  return "Good night.";
+}
+
+function tallyField(entries: CirceEntry[], field: keyof CirceEntry): string | null {
+  const map = new Map<string, number>();
+  for (const e of entries) {
+    const v = e[field];
+    if (typeof v !== "string" || !v || v === "Skip") continue;
+    map.set(v, (map.get(v) ?? 0) + 1);
+  }
+  let best: string | null = null;
+  let max = 0;
+  for (const [k, c] of map) {
+    if (c > max) {
+      max = c;
+      best = k;
+    }
+  }
+  return best;
+}
+
+export function buildAnalyticsSnapshot(
+  todayEntries: CirceEntry[],
+  weekEntries: CirceEntry[],
+): CirceAnalyticsSnapshot {
+  const regulationToday = todayEntries.filter((e) => e.entryMode === "REGULATION").length;
+  const regulationWeek = weekEntries.filter((e) => e.entryMode === "REGULATION").length;
+  const strongIntensityWeek = weekEntries.filter((e) => (e.intensity ?? 0) >= 8).length;
+
+  const bodyCounts = new Map<string, number>();
+  for (const e of weekEntries) {
+    if (!e.bodyArea || e.bodyArea === "Skip") continue;
+    bodyCounts.set(e.bodyArea, (bodyCounts.get(e.bodyArea) ?? 0) + 1);
+  }
+  let bodyMapTop: { bodyArea: string; count: number } | null = null;
+  for (const [bodyArea, count] of bodyCounts) {
+    if (!bodyMapTop || count > bodyMapTop.count) bodyMapTop = { bodyArea, count };
+  }
+
+  const strandEntries = weekEntries
+    .filter((e) => e.colorHex)
+    .slice(0, 12)
+    .map(toStrandEntry)
+    .reverse();
+
+  const summary = summarizeStrand(weekEntries.map(toStrandEntry), "this week");
+  const companionLines: string[] = [];
+
+  if (todayEntries.length === 0) {
+    companionLines.push("No entry yet today. Quiet records are allowed.");
+  } else {
+    companionLines.push(
+      `${todayEntries.length} entr${todayEntries.length === 1 ? "y" : "ies"} today. Your body has been heard.`,
+    );
+  }
+
+  const topBody = tallyField(weekEntries, "bodyArea");
+  if (topBody && (bodyCounts.get(topBody) ?? 0) >= 2) {
+    companionLines.push(`${topBody} appeared ${bodyCounts.get(topBody)} times this week. This is only an observation.`);
+  }
+
+  if (strandEntries.length > 0) {
+    companionLines.push("Your recent color strand is ready. Only you decide what it means.");
+  }
+
+  if (regulationToday > 0) {
+    companionLines.push(`Regulation used ${regulationToday} time${regulationToday === 1 ? "" : "s"} today.`);
+  }
+
+  return {
+    entriesToday: todayEntries.length,
+    entriesWeek: weekEntries.length,
+    regulationToday,
+    regulationWeek,
+    topBodyAreaWeek: topBody,
+    topEmotionL1Week: tallyField(weekEntries, "emotionL1"),
+    topColorFamilyWeek: summary.dominantColorFamily,
+    strongIntensityWeek,
+    strandPreview: strandEntries,
+    bodyMapTop,
+    greeting: timeOfDayGreeting(),
+    companionLines,
+  };
+}

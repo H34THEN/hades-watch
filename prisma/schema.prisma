@@ -3028,6 +3028,8 @@ model CirceEntry {
   externalEntryId       String?
   bodyArea              String?
   bodySensation         String?
+  secondaryBodyAreas    Json?
+  secondaryBodySensations Json?
   intensity             Int?
   emotionalTone         String?
   emotionL1             String?

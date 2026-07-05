@@ -4,6 +4,7 @@ Prisma models in `prisma/schema.prisma`:
 
 - **CirceEntry** — check-ins and regulation sessions (soft delete)
   - `emotionL1`, `emotionL2`, `emotionL3` (Phase 2)
+  - `secondaryBodyAreas`, `secondaryBodySensations` (JSON, Phase 3, max 3 each)
   - `emotionalTone`, `secondaryEmotionTags` (JSON)
 - **CirceEmotionTaxonomy** — L1/L2/L3 seed taxonomy
 - **CirceColorPreset** — mood color presets

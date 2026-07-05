@@ -11,6 +11,8 @@ export type CirceColorTraits = {
 export type CirceCheckInDraft = {
   bodyArea?: string;
   bodySensation?: string;
+  secondaryBodyAreas?: string[];
+  secondaryBodySensations?: string[];
   intensity?: number;
   emotionalTone?: string;
   emotionL1?: string;
@@ -61,11 +63,15 @@ export type CirceBodyMapRow = {
 export type CirceHomeSummary = {
   todayCount: number;
   companionLine: string;
+  greeting: string;
+  companionLines: string[];
   topBodyAreaToday: string | null;
   topBodyAreaWeek: string | null;
   lastReflection: string | null;
+  regulationToday: number;
+  strandPreview: import("@/lib/circe/color-strands").CirceColorStrandEntry[];
 };
 
-export const CIRCE_DRAFT_STORAGE_KEY = "circe-checkin-draft-v2";
+export const CIRCE_DRAFT_STORAGE_KEY = "circe-checkin-draft-v3";
 
 export const MAX_SECONDARY_EMOTION_TAGS = 5;

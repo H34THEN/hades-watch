@@ -4,17 +4,19 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CirceColorPreset } from "@/generated/prisma/client";
 import { createCirceCheckInEntry } from "@/lib/circe/actions";
-import { CIRCE_BODY_AREAS, CIRCE_BODY_SENSATIONS } from "@/lib/circe/reference-data";
 import type { TaxonomyTreeNode } from "@/lib/circe/taxonomy";
-import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import type { CirceCheckInDraft } from "@/lib/circe/types";
 import { CIRCE_DRAFT_STORAGE_KEY } from "@/lib/circe/types";
+import { CirceBodySignalSummary } from "@/components/circe/CirceBodySignalSummary";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CirceStatusBanner } from "@/components/circe/CircePageHeader";
 import { EmotionTaxonomySelector } from "@/components/circe/EmotionTaxonomySelector";
+import {
+  GroupedBodyAreaSelector,
+  GroupedBodySensationSelector,
+} from "@/components/circe/GroupedBodySelectors";
 import { IntensitySlider } from "@/components/circe/IntensitySlider";
 import { MoodColorFieldPicker } from "@/components/circe/MoodColorFieldPicker";
-import { BodyAreaSelector, BodySensationSelector } from "@/components/circe/Selectors";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/circe/circe.module.css";
 
@@ -68,7 +70,6 @@ export function CheckInFlow({
   }, []);
 
   const stepIndex = STEPS.indexOf(step);
-  const toneSummary = formatEmotionalToneLabel(draft);
 
   function goNext() {
     const next = STEPS[stepIndex + 1];
@@ -103,28 +104,20 @@ export function CheckInFlow({
 
       <CirceHudPanel accent title={`check-in.${step}`}>
         {step === "body" && (
-          <>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Start with the body. Where is the signal strongest?
-            </p>
-            <BodyAreaSelector
-              options={CIRCE_BODY_AREAS}
-              value={draft.bodyArea}
-              onChange={(bodyArea) => updateDraft({ bodyArea })}
-            />
-          </>
+          <GroupedBodyAreaSelector
+            value={draft.bodyArea}
+            onChange={(bodyArea) => updateDraft({ bodyArea })}
+            secondary={draft.secondaryBodyAreas ?? []}
+            onSecondaryChange={(secondaryBodyAreas) => updateDraft({ secondaryBodyAreas })}
+          />
         )}
         {step === "sensation" && (
-          <>
-            <p className="mb-4 text-sm text-muted-foreground">
-              What kind of signal is it? No need to decide what it means yet.
-            </p>
-            <BodySensationSelector
-              options={CIRCE_BODY_SENSATIONS}
-              value={draft.bodySensation}
-              onChange={(bodySensation) => updateDraft({ bodySensation })}
-            />
-          </>
+          <GroupedBodySensationSelector
+            value={draft.bodySensation}
+            onChange={(bodySensation) => updateDraft({ bodySensation })}
+            secondary={draft.secondaryBodySensations ?? []}
+            onSecondaryChange={(secondaryBodySensations) => updateDraft({ secondaryBodySensations })}
+          />
         )}
         {step === "intensity" && (
           <>
@@ -167,26 +160,9 @@ export function CheckInFlow({
           </>
         )}
         {step === "ready" && (
-          <div className="space-y-2 text-sm">
-            <p>Ready to save this private entry.</p>
-            <ul className="list-inside list-disc text-muted-foreground">
-              {draft.bodyArea ? <li>Body: {draft.bodyArea}</li> : null}
-              {draft.bodySensation ? <li>Sensation: {draft.bodySensation}</li> : null}
-              {draft.intensity != null ? <li>Intensity: {draft.intensity}</li> : null}
-              {toneSummary ? <li>Tone: {toneSummary}</li> : null}
-              {draft.secondaryEmotionTags?.length ? (
-                <li>Secondary: {draft.secondaryEmotionTags.join(", ")}</li>
-              ) : null}
-              {draft.colorHex ? (
-                <li className="flex items-center gap-2">
-                  Color: {draft.colorHex}
-                  <span
-                    className="inline-block h-4 w-4 rounded-full border"
-                    style={{ background: draft.colorHex }}
-                  />
-                </li>
-              ) : null}
-            </ul>
+          <div className="space-y-4">
+            <p className="text-sm">Ready to save this private entry.</p>
+            <CirceBodySignalSummary draft={draft} />
           </div>
         )}
       </CirceHudPanel>

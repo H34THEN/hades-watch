@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CircePageHeader } from "@/components/circe/CircePageHeader";
 import { CirceShell } from "@/components/circe/CirceShell";
+import { CirceIntensityBar } from "@/components/circe/CirceIntensityBar";
 import { DeleteEntryButton } from "@/components/circe/DeleteEntryButton";
 import styles from "@/components/circe/circe.module.css";
 import { formatColorTraitShort, deriveColorTraits } from "@/lib/circe/color-traits";
@@ -11,7 +13,7 @@ import { getCirceEntryForUser } from "@/lib/circe/queries";
 
 export const metadata = { title: "CIRCE Entry" };
 
-function parseSecondaryTags(raw: unknown): string[] {
+function parseStringArray(raw: unknown): string[] {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw.filter((t): t is string => typeof t === "string");
   return [];
@@ -27,7 +29,9 @@ export default async function CirceReviewEntryPage({
   const entry = await getCirceEntryForUser(user.id, entryId);
   if (!entry) notFound();
 
-  const secondaryTags = parseSecondaryTags(entry.secondaryEmotionTags);
+  const secondaryTags = parseStringArray(entry.secondaryEmotionTags);
+  const secondaryAreas = parseStringArray(entry.secondaryBodyAreas);
+  const secondarySensations = parseStringArray(entry.secondaryBodySensations);
   const toneLabel = formatEmotionalToneLabel(entry);
   const colorTraits = entry.colorHex ? deriveColorTraits(entry.colorHex) : null;
 
@@ -45,16 +49,30 @@ export default async function CirceReviewEntryPage({
                 <dd>{entry.bodyArea}</dd>
               </div>
             ) : null}
+            {secondaryAreas.length > 0 ? (
+              <div>
+                <dt className="text-muted-foreground">Secondary areas</dt>
+                <dd>{secondaryAreas.join(", ")}</dd>
+              </div>
+            ) : null}
             {entry.bodySensation ? (
               <div>
                 <dt className="text-muted-foreground">Sensation</dt>
                 <dd>{entry.bodySensation}</dd>
               </div>
             ) : null}
+            {secondarySensations.length > 0 ? (
+              <div>
+                <dt className="text-muted-foreground">Secondary sensations</dt>
+                <dd>{secondarySensations.join(", ")}</dd>
+              </div>
+            ) : null}
             {entry.intensity != null ? (
               <div>
                 <dt className="text-muted-foreground">Intensity</dt>
-                <dd>{entry.intensity}</dd>
+                <dd className="mt-1 max-w-xs">
+                  <CirceIntensityBar value={entry.intensity} showLabel />
+                </dd>
               </div>
             ) : null}
             {!entry.bodyArea && !entry.bodySensation && entry.intensity == null && entry.entryMode !== "REGULATION" ? (
@@ -192,6 +210,12 @@ export default async function CirceReviewEntryPage({
           </p>
         </div>
       </CirceHudPanel>
+
+      <p className="mt-4 text-sm">
+        <Link href="/arcane-tools/circe/strands" className="text-primary hover:underline">
+          View in color strands
+        </Link>
+      </p>
 
       <div className="mt-6">
         <DeleteEntryButton entryId={entry.id} />

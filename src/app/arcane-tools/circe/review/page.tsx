@@ -6,6 +6,7 @@ import { requireApprovedAuth } from "@/lib/auth/session";
 import {
   countCirceEntriesWithQuery,
   getCirceReviewFilterOptions,
+  getOrCreateCirceSettings,
   listCirceEntriesWithQuery,
   parseCirceReviewQuery,
 } from "@/lib/circe/queries";
@@ -20,17 +21,23 @@ export default async function CirceReviewPage({
   const user = await requireApprovedAuth();
   const params = await searchParams;
   const query = parseCirceReviewQuery(params);
-  const [entries, count, filterOptions] = await Promise.all([
+  const [entries, count, filterOptions, settings] = await Promise.all([
     listCirceEntriesWithQuery(user.id, query),
     countCirceEntriesWithQuery(user.id, query),
     getCirceReviewFilterOptions(user.id),
+    getOrCreateCirceSettings(user.id),
   ]);
 
   return (
     <CirceShell>
       <CircePageHeader title="Review" subtitle="Private memory timeline. Quiet records are allowed." />
       <Suspense fallback={<p className="text-sm text-muted-foreground">Loading review…</p>}>
-        <ReviewClient entries={entries} count={count} filterOptions={filterOptions} />
+        <ReviewClient
+          entries={entries}
+          count={count}
+          filterOptions={filterOptions}
+          lowStim={settings.lowStimulationMode}
+        />
       </Suspense>
     </CirceShell>
   );

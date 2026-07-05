@@ -36,6 +36,9 @@ export default async function CirceReflectionPage({
         <Link href="/arcane-tools/circe/review">
           <CommandButton>Review</CommandButton>
         </Link>
+        <Link href="/arcane-tools/circe/strands">
+          <CommandButton variant="secondary">Color Strands</CommandButton>
+        </Link>
         <Link href="/arcane-tools/circe/regulate">
           <CommandButton>Regulate</CommandButton>
         </Link>
@@ -43,6 +46,9 @@ export default async function CirceReflectionPage({
           <CommandButton>Home</CommandButton>
         </Link>
       </div>
+      <p className="mt-4 text-center text-sm text-muted-foreground">
+        You can regulate now, review later, or go home.
+      </p>
     </CirceShell>
   );
 }

@@ -3,52 +3,22 @@ import { prisma } from "@/lib/prisma";
 import type { CirceBodyMapFilter, CircePatternCategory, CirceReviewFilter, CirceReviewQuery } from "@/lib/circe/types";
 import { computeBodyMapRows } from "@/lib/circe/body-map";
 import { computePatterns } from "@/lib/circe/patterns";
+import { getDateRangeForReviewFilter, localDateKey } from "@/lib/circe/date-filters";
 import { pickDailyCompanionLine } from "@/lib/circe/reflection";
 import { buildTaxonomyTree } from "@/lib/circe/taxonomy";
+import { buildAnalyticsSnapshot } from "@/lib/circe/analytics";
+import {
+  filterEntriesForStrandRange,
+  summarizeStrand,
+  toStrandEntry,
+  type CirceColorStrandEntry,
+  type CirceStrandSummary,
+  type StrandRange,
+} from "@/lib/circe/color-strands";
 
 const ACTIVE_ENTRY_WHERE = { deletedAt: null } as const;
 
-function startOfLocalDay(d: Date): Date {
-  const copy = new Date(d);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
-}
-
-function localDateKey(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
-
-export function getDateRangeForReviewFilter(filter: CirceReviewFilter): { gte?: Date; lt?: Date } | null {
-  const now = new Date();
-  const todayStart = startOfLocalDay(now);
-
-  switch (filter) {
-    case "today":
-      return { gte: todayStart };
-    case "yesterday": {
-      const yStart = new Date(todayStart);
-      yStart.setDate(yStart.getDate() - 1);
-      return { gte: yStart, lt: todayStart };
-    }
-    case "week": {
-      const weekStart = new Date(todayStart);
-      weekStart.setDate(weekStart.getDate() - 7);
-      return { gte: weekStart };
-    }
-    case "month": {
-      const monthStart = new Date(todayStart);
-      monthStart.setDate(monthStart.getDate() - 30);
-      return { gte: monthStart };
-    }
-    case "all":
-      return null;
-    default:
-      return null;
-  }
-}
+export { getDateRangeForReviewFilter, localDateKey } from "@/lib/circe/date-filters";
 
 export function getDateRangeForBodyMapFilter(filter: CirceBodyMapFilter): { gte?: Date; lt?: Date } | null {
   const mapped: CirceReviewFilter =
@@ -202,34 +172,56 @@ export async function getRecentUserColors(userId: string, limit = 12): Promise<s
 
 export async function getCirceHomeSummary(userId: string) {
   const today = localDateKey(new Date());
-  const [todayCount, recent, weekEntries] = await Promise.all([
-    getCirceTodayCount(userId),
+  const [recent, weekEntries, todayEntriesList] = await Promise.all([
     getRecentCirceEntries(userId, 5),
     listCirceEntriesForUser(userId, "week", 50),
+    listCirceEntriesForUser(userId, "today", 50),
   ]);
 
-  const todayEntries = weekEntries.filter((e) => e.localDate === today);
-  const bodyToday = todayEntries.map((e) => e.bodyArea).find((a) => a && a !== "Skip");
-  const bodyWeekCounts = new Map<string, number>();
-  for (const e of weekEntries) {
-    if (!e.bodyArea || e.bodyArea === "Skip") continue;
-    bodyWeekCounts.set(e.bodyArea, (bodyWeekCounts.get(e.bodyArea) ?? 0) + 1);
-  }
-  let topBodyAreaWeek: string | null = null;
-  let topCount = 0;
-  for (const [area, count] of bodyWeekCounts) {
-    if (count > topCount) {
-      topCount = count;
-      topBodyAreaWeek = area;
-    }
-  }
+  const analytics = buildAnalyticsSnapshot(todayEntriesList, weekEntries);
+  const bodyToday = todayEntriesList.map((e) => e.bodyArea).find((a) => a && a !== "Skip");
 
   return {
-    todayCount,
+    todayCount: analytics.entriesToday,
     companionLine: pickDailyCompanionLine(userId, today),
+    greeting: analytics.greeting,
+    companionLines: analytics.companionLines,
     topBodyAreaToday: bodyToday ?? null,
-    topBodyAreaWeek: topBodyAreaWeek,
+    topBodyAreaWeek: analytics.topBodyAreaWeek,
     lastReflection: recent.find((e) => e.reflection)?.reflection ?? null,
+    regulationToday: analytics.regulationToday,
+    strandPreview: analytics.strandPreview,
+  };
+}
+
+export async function getCirceAnalyticsSnapshot(userId: string) {
+  const [todayEntries, weekEntries] = await Promise.all([
+    listCirceEntriesForUser(userId, "today", 100),
+    listCirceEntriesForUser(userId, "week", 200),
+  ]);
+  return buildAnalyticsSnapshot(todayEntries, weekEntries);
+}
+
+export async function getCirceColorStrands(
+  userId: string,
+  range: StrandRange = "week",
+): Promise<{ entries: CirceColorStrandEntry[]; summary: CirceStrandSummary }> {
+  const limit = range === "all" ? 500 : 200;
+  const raw = await listCirceEntriesForUser(userId, range === "yesterday" ? "yesterday" : range, limit);
+  const filtered = filterEntriesForStrandRange(raw.map(toStrandEntry), range);
+  const periodLabel =
+    range === "today"
+      ? "today"
+      : range === "yesterday"
+        ? "yesterday"
+        : range === "week"
+          ? "this week"
+          : range === "month"
+            ? "this month"
+            : "in your records";
+  return {
+    entries: filtered.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime()),
+    summary: summarizeStrand(filtered, periodLabel),
   };
 }
 
@@ -291,4 +283,3 @@ export async function getOrCreateCirceSettings(userId: string) {
   });
 }
 
-export { localDateKey };
