@@ -9,6 +9,7 @@ import { reviewVolunteerResponseAction } from "@/lib/actions/volunteer";
 import {
   reviewVolunteerListingAction,
 } from "@/lib/actions/volunteer-board";
+import { reviewGlitchSubmission } from "@/lib/arcane-tools/gl1tch-lexicon-actions";
 import { reviewAvatarForgeAccessAction } from "@/lib/actions/avatar-forge-access";
 import { writeAuditLog } from "@/lib/audit";
 import type {
@@ -211,6 +212,31 @@ export async function executeArchivistQuickAction(
         metadata: { archivistFeed: true, archivistAction: action, note: note?.slice(0, 200) },
       });
       revalidateArchivistPaths(["/admin/avatar-forge-access"]);
+      return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
+    }
+
+    case "glitch_lexicon_submission": {
+      let mapped: "approve" | "reject" | "needs_revision" | null = null;
+      if (action === "approve") mapped = "approve";
+      else if (action === "reject") mapped = "reject";
+      else if (action === "request_revision") mapped = "needs_revision";
+      if (!mapped) return { success: false, error: "Unsupported lexicon action." };
+
+      const result = await reviewGlitchSubmission(sourceId, mapped, note);
+      if (!result.ok) return { success: false, error: result.error ?? "Action failed.", stale: true };
+      await writeAuditLog({
+        action: "archivist.action",
+        actorId: auth.user.id,
+        targetType: sourceType,
+        targetId: sourceId,
+        metadata: {
+          archivistFeed: true,
+          archivistAction: action,
+          note: note?.slice(0, 200),
+          termSlug: result.data?.termSlug,
+        },
+      });
+      revalidateArchivistPaths(["/admin/gl1tch-lexicon", "/arcane-tools/gl1tch-lexicon"]);
       return { success: true, message: "ACTION CONFIRMED // SIGNAL HANDLED" };
     }
 

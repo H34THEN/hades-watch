@@ -236,7 +236,8 @@
 - **CIRCE Phase 4:** private journal, calendar, codex, signal cards, display modes, Specter — see `docs/CIRCE_PRIVATE_JOURNAL.md`, `docs/CIRCE_EMOTION_CODEX.md`
 - **CIRCE Phase 5:** regulation session memory, helpfulness analytics, export v2, device sync prep — see `docs/CIRCE_REGULATION_SESSION_MEMORY.md`, `docs/CIRCE_WHAT_HELPED_ANALYTICS.md`, `docs/CIRCE_EXPORT_SCHEMA.md`
 - **0RVCL3:** Arcane Tools tarot reader — see `docs/arcane-tools/0RVCL3_READER.md`, `docs/arcane-tools/0RVCL3_TAROT_DECK.md`
-- **Seed:** `db:seed:circe`
+- **GL1TCH LEXICON:** algospeak / leetspeak glossary — see `docs/arcane-tools/GL1TCH_LEXICON.md`
+- **Seed:** `db:seed:circe`, `db:seed:gl1tch-lexicon`
 
 ## Phase 12 — Text MMO Playable Loops
 

@@ -83,3 +83,37 @@ export async function deleteOracleReading(readingId: string): Promise<ActionResu
   revalidateOrvcl3();
   return { ok: true };
 }
+
+export async function exportOracleReadings(): Promise<ActionResult<{ json: string }>> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const rows = await prisma.oracleReading.findMany({
+    where: { userId: auth.id, deletedAt: null, saved: true },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+  });
+
+  const payload = {
+    schema: "hades-watch-oracle-readings",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    readings: rows.map((row) => ({
+      id: row.id,
+      createdAt: row.createdAt.toISOString(),
+      notes: row.notes,
+      ...{
+        deckSlug: row.deckSlug,
+        spreadSlug: row.spreadSlug,
+        spreadTitle: row.spreadTitle,
+        question: row.question ?? undefined,
+        reversalMode: row.reversalMode,
+        renderMode: row.renderMode,
+        cards: row.cards,
+        generatedAt: row.createdAt.toISOString(),
+      },
+    })),
+  };
+
+  return { ok: true, data: { json: JSON.stringify(payload, null, 2) } };
+}

@@ -4,6 +4,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { OraclePageHeader, OracleShell } from "@/components/arcane-tools/OracleShell";
 import { OracleReadingResult } from "@/components/arcane-tools/OracleReadingResult";
 import { DeleteOracleReadingButton } from "@/components/arcane-tools/DeleteOracleReadingButton";
+import { OracleReadingNotesForm } from "@/components/arcane-tools/OracleReadingNotesForm";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { getOracleReadingForUser, oracleReadingToPayload } from "@/lib/arcane-tools/0rvcl3-queries";
 
@@ -27,11 +28,11 @@ export default async function Orvcl3SavedReadingPage({
         <OraclePageHeader title="Saved Reading" subtitle="Private record — only you can view this." />
         <OracleReadingResult
           reading={reading}
-          notes={row.notes}
           renderMode={reading.renderMode}
           isAuthenticated
         />
-        <div className="mt-6">
+        <div className="mt-6 space-y-4">
+          <OracleReadingNotesForm readingId={row.id} initialNotes={row.notes} />
           <DeleteOracleReadingButton readingId={row.id} />
         </div>
         <p className="mt-4 text-sm">

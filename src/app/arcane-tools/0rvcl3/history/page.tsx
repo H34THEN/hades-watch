@@ -18,6 +18,7 @@ export default async function Orvcl3HistoryPage() {
           title="Saved Readings"
           subtitle="Private history — only you can view these records."
         />
+        <p className="mb-4 text-sm text-muted-foreground">Saved readings are private to you.</p>
 
         {readings.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">

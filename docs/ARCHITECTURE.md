@@ -28,7 +28,7 @@ src/
     ciphers/                   # Cipher puzzles (roleplay)
     chat/                      # AIM-style temporary chat (approved users)
     community/                 # Forums, builder, volunteer, guilds, lore, recognition
-    arcane-tools/              # CIRCE + 0RVCL3 tarot reader + future arcane utilities
+    arcane-tools/              # CIRCE + 0RVCL3 + GL1TCH LEXICON + future arcane utilities
     layout/                    # PageShell, AdminShell, AppShell — responsive width system
     net-neighbors/             # Old-web banner wall
     moderation/                # Moderation console

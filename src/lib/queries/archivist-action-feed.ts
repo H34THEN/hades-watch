@@ -30,6 +30,7 @@ export async function getArchivistActionFeed(): Promise<{
     loreSubmissions,
     avatarForgePending,
     factionRequests,
+    glitchLexiconPending,
   ] = await Promise.all([
     prisma.netNeighbor.findMany({
       where: { status: "PENDING" },
@@ -129,6 +130,12 @@ export async function getArchivistActionFeed(): Promise<{
         user: { select: { name: true, email: true } },
         faction: { select: { name: true, slug: true } },
       },
+    }),
+    prisma.glitchLexiconSubmission.findMany({
+      where: { status: "pending" },
+      orderBy: { createdAt: "asc" },
+      take: 30,
+      include: { user: { select: { name: true, email: true } } },
     }),
   ]);
 
@@ -472,6 +479,29 @@ export async function getArchivistActionFeed(): Promise<{
     });
   }
 
+  for (const s of glitchLexiconPending) {
+    items.push({
+      id: `glitch_lexicon_submission:${s.id}`,
+      sourceType: "glitch_lexicon_submission",
+      sourceId: s.id,
+      title: s.submittedTerm,
+      summary: s.suggestedMeaning.slice(0, 160),
+      safePreview: "Term suggestion for GL1TCH LEXICON — full review on lexicon admin.",
+      status: "pending",
+      priority: "normal",
+      category: "GL1TCH LEXICON",
+      createdAt: s.createdAt,
+      actorName: s.user ? actorLabel(s.user.name, s.user.email) : undefined,
+      targetUrl: "/admin/gl1tch-lexicon",
+      actions: [
+        { action: "approve", label: "Approve Term" },
+        { action: "reject", label: "Reject", dangerous: true, requiresNote: true },
+        { action: "request_revision", label: "Needs Revision", requiresNote: true },
+        { action: "open", label: "Open Lexicon Review" },
+      ],
+    });
+  }
+
   items.sort((a, b) => {
     const priorityOrder = { urgent: 0, high: 1, normal: 2, low: 3 };
     const pd = priorityOrder[a.priority] - priorityOrder[b.priority];
@@ -506,7 +536,7 @@ export async function getArchivistActionFeed(): Promise<{
       volunteerListingsPending.length +
       guildsPending.length + loreSubmissions.length,
     media: 0,
-    other: avatarForgePending.length + factionRequests.length,
+    other: avatarForgePending.length + factionRequests.length + glitchLexiconPending.length,
   };
 
   return { items, stats };

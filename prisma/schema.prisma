@@ -339,6 +339,8 @@ model User {
   circeEntries                 CirceEntry[]
   circeUserSettings            CirceUserSettings?
   oracleReadings               OracleReading[]
+  glitchLexiconSubmissions     GlitchLexiconSubmission[] @relation("GlitchLexiconSubmitter")
+  glitchLexiconReviews         GlitchLexiconSubmission[] @relation("GlitchLexiconReviewer")
   forumProfile                 ForumProfile?
   forumSignatureAssets         ForumSignatureAsset[]
   forumUserPreference          ForumUserPreference?
@@ -3164,4 +3166,75 @@ model OracleReading {
   @@index([userId, createdAt])
   @@index([userId, deckSlug])
   @@index([userId, spreadSlug])
+}
+
+model GlitchLexiconTerm {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  term            String
+  normalizedTerm  String?
+  displayTerm     String?
+  shortDefinition String
+  longDefinition  String?  @db.Text
+  category        String
+  tags            Json?
+  variants        Json?
+  examples        Json?
+  firstSeenApprox   String?
+  platformContext Json?
+  riskLevel       String   @default("low")
+  safetyNote      String?  @db.Text
+  usageNote       String?  @db.Text
+  originNote      String?  @db.Text
+  status          String   @default("active")
+  sourceType      String   @default("seed")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  changes GlitchLexiconChange[]
+
+  @@index([category])
+  @@index([status])
+  @@index([riskLevel])
+}
+
+model GlitchLexiconChange {
+  id         String   @id @default(cuid())
+  termId     String
+  term       GlitchLexiconTerm @relation(fields: [termId], references: [id], onDelete: Cascade)
+  changeType String
+  summary    String
+  context    String?  @db.Text
+  observedAt DateTime @default(now())
+  sourceNote String?
+  createdAt  DateTime @default(now())
+
+  @@index([termId, observedAt])
+  @@index([observedAt])
+}
+
+model GlitchLexiconSubmission {
+  id               String    @id @default(cuid())
+  userId           String?
+  submittedTerm    String
+  suggestedMeaning String    @db.Text
+  category         String?
+  variants         Json?
+  contextNote      String?   @db.Text
+  whyItMatters     String?   @db.Text
+  safetyConcern    String?   @db.Text
+  consentToReview  Boolean   @default(true)
+  status           String    @default("pending")
+  reviewNote       String?   @db.Text
+  reviewedById     String?
+  reviewedAt       DateTime?
+  mergedTermId     String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  user       User? @relation("GlitchLexiconSubmitter", fields: [userId], references: [id], onDelete: SetNull)
+  reviewedBy User? @relation("GlitchLexiconReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status])
 }

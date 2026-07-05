@@ -58,6 +58,7 @@
     "db:seed:volunteer-board": "tsx prisma/scripts/seed-volunteer-board.ts",
     "db:seed:circe": "prisma generate && tsx prisma/scripts/seed-circe.ts",
     "db:seed:0rvcl3": "tsx prisma/scripts/seed-0rvcl3.ts",
+    "db:seed:gl1tch-lexicon": "tsx prisma/scripts/seed-gl1tch-lexicon.ts",
     "generate:0rvcl3-deck": "tsx scripts/generate-0rvcl3-deck.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh"
   },

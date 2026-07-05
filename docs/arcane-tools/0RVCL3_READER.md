@@ -25,6 +25,21 @@ Aliases: `/arcane-tools/orvcl3`, `/arcane-tools/tarot`
 5. View interpretation with safety disclaimer
 6. Optionally save privately (authenticated)
 
+## Settings
+
+Local reader preferences (reversal default, render mode, animation, safety reminder).
+
+**Deck Status** — validation strip showing 78-card breakdown, source MD path, and generated TS path.
+
+**Export Saved Readings** — explicit JSON export of the user's private saved readings (`hades-watch-oracle-readings` v1).
+
+## Saved readings
+
+- Private to the authenticated user
+- Edit private notes on saved reading detail
+- Delete saved reading
+- Export via settings (JSON, user-scoped)
+
 ## Render modes
 
 Terminal, Shrine, Dossier, Journal — presentation only; meanings unchanged.
@@ -33,4 +48,5 @@ Terminal, Shrine, Dossier, Journal — presentation only; meanings unchanged.
 
 - `src/components/arcane-tools/*` — UI
 - `src/lib/arcane-tools/0rvcl3-reading.ts` — shuffle/draw
-- `src/lib/arcane-tools/0rvcl3-actions.ts` — save/delete
+- `src/lib/arcane-tools/0rvcl3-actions.ts` — save/delete/export
+- `src/lib/arcane-tools/0rvcl3-deck-status.ts` — deck validation

@@ -54,6 +54,17 @@ export default async function ArcaneToolsPage() {
             </article>
           </Link>
 
+          <Link href="/arcane-tools/gl1tch-lexicon" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Language / Signal</p>
+              <h2 className={circeStyles.actionTitle}>GL1TCH LEXICON</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                A living archive of algospeak, leetspeak, platform-coded language, and online speech drift.
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open Lexicon</p>
+            </article>
+          </Link>
+
           {FUTURE_TOOLS.map((tool) => (
             <div
               key={tool.title}

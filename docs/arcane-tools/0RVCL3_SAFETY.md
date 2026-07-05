@@ -9,6 +9,8 @@
 - No deterministic prediction language
 - No medical, legal, or financial advice
 - Saved readings are private and user-scoped
+- Users may edit private notes and delete saved readings
+- JSON export is explicit, user-initiated, and not publicly shared
 - No Profile World or public Field Log posting
 
 ## Preferred phrasing
