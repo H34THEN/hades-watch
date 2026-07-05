@@ -3052,6 +3052,12 @@ model CirceEntry {
   regulationSteps       Int?
   regulationRounds      Int?
   regulationPaceMs      Int?
+  sourceEntryId         String?
+  helpfulnessRating     String?
+  helpfulnessNote       String?          @db.Text
+  beforeIntensity       Int?
+  afterIntensity        Int?
+  supportTags           Json?
   photoAttached         Boolean          @default(false)
   photoId               String?
   photoPath             String?
@@ -3066,6 +3072,7 @@ model CirceEntry {
   @@index([userId, createdAt])
   @@index([userId, localDate])
   @@index([userId, entryMode])
+  @@index([userId, sourceEntryId])
 }
 
 model CirceEmotionTaxonomy {

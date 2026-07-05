@@ -4,6 +4,10 @@ import Link from "next/link";
 import type { CirceEntry } from "@/generated/prisma/client";
 import { toStrandEntry } from "@/lib/circe/color-strands";
 import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
+import {
+  helpfulnessLabel,
+  regulationToolLabel,
+} from "@/lib/circe/regulation-sessions";
 import type { ResolvedCirceDisplay } from "@/lib/circe/display-settings";
 import { CirceIntensityBar } from "@/components/circe/CirceIntensityBar";
 import { CirceSignalCard } from "@/components/circe/CirceSignalCard";
@@ -49,9 +53,12 @@ export function MemoryEntryCard({
         </time>
         <p className="mt-2 text-sm">
           {entry.entryMode === "REGULATION"
-            ? `Regulation · ${entry.regulationType ?? "session"}`
+            ? `Support · ${regulationToolLabel(entry.regulationType)}${entry.regulationDurationSec != null ? ` · ${entry.regulationDurationSec}s` : ""}${entry.helpfulnessRating ? ` · ${helpfulnessLabel(entry.helpfulnessRating)}` : ""}`
             : [entry.bodyArea, entry.bodySensation, tone].filter(Boolean).join(" · ") || "Body check-in"}
         </p>
+        {entry.entryMode === "REGULATION" && entry.sourceEntryId ? (
+          <p className="mt-1 text-xs text-primary">Linked to earlier body signal</p>
+        ) : null}
         {entry.intensity != null ? (
           <div className="mt-2 max-w-xs">
             <CirceIntensityBar value={entry.intensity} showLabel />

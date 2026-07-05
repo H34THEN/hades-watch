@@ -10,6 +10,7 @@ import { CirceDisplayModeSwitcher } from "@/components/circe/CirceDisplayModeSwi
 import { MemoryTimeline } from "@/components/circe/MemoryTimeline";
 import { CirceSignalCard } from "@/components/circe/CirceSignalCard";
 import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
+import { helpfulnessLabel, regulationToolLabel } from "@/lib/circe/regulation-sessions";
 import { CirceIntensityBar } from "@/components/circe/CirceIntensityBar";
 import styles from "@/components/circe/circe.module.css";
 import { cn } from "@/lib/utils";
@@ -178,25 +179,45 @@ function JournalEntryCard({
           <span className={styles.entryChip}>{entryModeLabel(entry.entryMode)}</span>
         </div>
         {entry.reflection ? <p className="mt-2 text-sm italic">{entry.reflection}</p> : null}
-        {entry.bodyArea || entry.bodySensation ? (
-          <p className="mt-2 text-sm">
-            {[entry.bodyArea, entry.bodySensation].filter(Boolean).join(" · ")}
-          </p>
-        ) : null}
-        {entry.intensity != null ? (
-          <div className="mt-2 max-w-xs">
-            <CirceIntensityBar value={entry.intensity} showLabel />
+        {entry.entryMode === "REGULATION" ? (
+          <div className="mt-2 text-sm">
+            <p>{regulationToolLabel(entry.regulationType)}</p>
+            {entry.regulationDurationSec != null ? (
+              <p className="text-muted-foreground">{entry.regulationDurationSec}s session</p>
+            ) : null}
+            {entry.helpfulnessRating ? (
+              <p className="text-muted-foreground">Helpfulness · {helpfulnessLabel(entry.helpfulnessRating)}</p>
+            ) : null}
+            {entry.helpfulnessNote ? (
+              <p className="text-xs text-muted-foreground italic">{entry.helpfulnessNote}</p>
+            ) : null}
+            {entry.sourceEntryId ? (
+              <p className="text-xs text-primary">Linked to earlier body signal</p>
+            ) : null}
           </div>
-        ) : null}
-        {tone ? <p className="mt-2 text-sm text-primary">{tone}</p> : null}
-        {entry.colorHex ? (
-          <div className="mt-2 flex items-center gap-2">
-            <span className={styles.colorOrb} style={{ width: "1.25rem", height: "1.25rem", background: entry.colorHex }} />
-            <span className="text-xs text-muted-foreground">
-              {[entry.colorSaturationLabel, entry.colorFamily].filter(Boolean).join(" · ")}
-            </span>
-          </div>
-        ) : null}
+        ) : (
+          <>
+            {entry.bodyArea || entry.bodySensation ? (
+              <p className="mt-2 text-sm">
+                {[entry.bodyArea, entry.bodySensation].filter(Boolean).join(" · ")}
+              </p>
+            ) : null}
+            {entry.intensity != null ? (
+              <div className="mt-2 max-w-xs">
+                <CirceIntensityBar value={entry.intensity} showLabel />
+              </div>
+            ) : null}
+            {tone ? <p className="mt-2 text-sm text-primary">{tone}</p> : null}
+            {entry.colorHex ? (
+              <div className="mt-2 flex items-center gap-2">
+                <span className={styles.colorOrb} style={{ width: "1.25rem", height: "1.25rem", background: entry.colorHex }} />
+                <span className="text-xs text-muted-foreground">
+                  {[entry.colorSaturationLabel, entry.colorFamily].filter(Boolean).join(" · ")}
+                </span>
+              </div>
+            ) : null}
+          </>
+        )}
       </Link>
       {entry.note ? (
         <div className="mt-2">

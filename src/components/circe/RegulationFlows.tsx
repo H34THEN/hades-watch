@@ -6,6 +6,7 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import { createRegulationSession } from "@/lib/circe/actions";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CirceStatusBanner } from "@/components/circe/CircePageHeader";
+import { regulationSavedPath } from "@/lib/circe/regulation-sessions";
 import styles from "@/components/circe/circe.module.css";
 
 interface RegulationStepFlowProps {
@@ -13,9 +14,18 @@ interface RegulationStepFlowProps {
   title: string;
   steps: string[];
   dimMode?: boolean;
+  sourceEntryId?: string;
+  lowStim?: boolean;
 }
 
-export function RegulationStepFlow({ regulationType, title, steps, dimMode }: RegulationStepFlowProps) {
+export function RegulationStepFlow({
+  regulationType,
+  title,
+  steps,
+  dimMode,
+  sourceEntryId,
+  lowStim,
+}: RegulationStepFlowProps) {
   const router = useRouter();
   const [index, setIndex] = useState(0);
   const [status, setStatus] = useState<string | null>(null);
@@ -29,6 +39,7 @@ export function RegulationStepFlow({ regulationType, title, steps, dimMode }: Re
       durationSec: Math.round((Date.now() - startRef.current) / 1000),
       completed,
       steps: index + 1,
+      sourceEntryId,
     });
     if (!result.ok) {
       setStatus(result.error);
@@ -36,12 +47,12 @@ export function RegulationStepFlow({ regulationType, title, steps, dimMode }: Re
     }
     setStatus("Entry Saved");
     if (result.data?.entryId) {
-      router.push(`/arcane-tools/circe/reflection/${result.data.entryId}`);
+      router.push(regulationSavedPath(result.data.entryId, sourceEntryId));
     }
   }
 
   return (
-    <div className={dimMode ? styles.dimMode : undefined}>
+    <div className={dimMode || lowStim ? styles.dimMode : undefined}>
       {status ? (
         <CirceStatusBanner message={status} variant={status === "Entry Saved" ? "ok" : "default"} />
       ) : null}
@@ -77,23 +88,34 @@ export function RegulationStepFlow({ regulationType, title, steps, dimMode }: Re
 
 interface BilateralTapPacerProps {
   reducedMotion?: boolean;
+  lowStim?: boolean;
+  sourceEntryId?: string;
 }
 
-export function BilateralTapPacer({ reducedMotion }: BilateralTapPacerProps) {
+export function BilateralTapPacer({ reducedMotion, lowStim, sourceEntryId }: BilateralTapPacerProps) {
   const router = useRouter();
   const [side, setSide] = useState<"left" | "right">("left");
   const [running, setRunning] = useState(false);
   const [paceMs, setPaceMs] = useState(800);
   const [status, setStatus] = useState<string | null>(null);
   const startRef = useRef<number | null>(null);
+  const calmMode = reducedMotion || lowStim;
 
   useEffect(() => {
-    if (!running || reducedMotion) return;
+    if (!running || calmMode) return;
     const id = window.setInterval(() => {
       setSide((s) => (s === "left" ? "right" : "left"));
     }, paceMs);
     return () => window.clearInterval(id);
-  }, [running, paceMs, reducedMotion]);
+  }, [running, paceMs, calmMode]);
+
+  useEffect(() => {
+    if (!running || !calmMode) return;
+    const id = window.setInterval(() => {
+      setSide((s) => (s === "left" ? "right" : "left"));
+    }, Math.max(paceMs, 1200));
+    return () => window.clearInterval(id);
+  }, [running, paceMs, calmMode]);
 
   async function save() {
     if (startRef.current == null) startRef.current = Date.now();
@@ -103,30 +125,38 @@ export function BilateralTapPacer({ reducedMotion }: BilateralTapPacerProps) {
       durationSec: Math.round((Date.now() - startRef.current) / 1000),
       completed: true,
       paceMs,
+      sourceEntryId,
     });
     if (!result.ok) {
       setStatus(result.error);
       return;
     }
-    if (result.data?.entryId) router.push(`/arcane-tools/circe/reflection/${result.data.entryId}`);
+    if (result.data?.entryId) {
+      router.push(regulationSavedPath(result.data.entryId, sourceEntryId));
+    }
   }
 
+  const leftActive = side === "left";
+  const rightActive = side === "right";
+
   return (
-    <div>
+    <div className={calmMode ? styles.signalCardLowStim : undefined}>
       {status ? <CirceStatusBanner message={status} /> : null}
       <div className="flex min-h-[12rem] items-center justify-center gap-8 py-8">
         <div
           className={styles.pulseDot}
           style={{
-            opacity: side === "left" ? 1 : 0.25,
-            transform: side === "left" && running && !reducedMotion ? "scale(1.1)" : "scale(1)",
+            opacity: leftActive ? 1 : calmMode ? 0.4 : 0.25,
+            transform: leftActive && running && !calmMode ? "scale(1.1)" : "scale(1)",
+            transition: calmMode ? "opacity 0.6s ease" : undefined,
           }}
         />
         <div
           className={styles.pulseDot}
           style={{
-            opacity: side === "right" ? 1 : 0.25,
-            transform: side === "right" && running && !reducedMotion ? "scale(1.1)" : "scale(1)",
+            opacity: rightActive ? 1 : calmMode ? 0.4 : 0.25,
+            transform: rightActive && running && !calmMode ? "scale(1.1)" : "scale(1)",
+            transition: calmMode ? "opacity 0.6s ease" : undefined,
           }}
         />
       </div>

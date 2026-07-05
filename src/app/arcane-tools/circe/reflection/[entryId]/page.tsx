@@ -8,6 +8,7 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/circe/circe.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { getCirceEntryForUser, getOrCreateCirceSettings } from "@/lib/circe/queries";
+import { regulateToolHref } from "@/lib/circe/regulation-sessions";
 
 export const metadata = { title: "CIRCE Reflection" };
 
@@ -21,6 +22,7 @@ export default async function CirceReflectionPage({
   const entry = await getCirceEntryForUser(user.id, entryId);
   if (!entry) notFound();
   const settings = await getOrCreateCirceSettings(user.id);
+  const regulateHref = regulateToolHref("/arcane-tools/circe/regulate", entryId);
 
   return (
     <CirceShell>
@@ -36,14 +38,14 @@ export default async function CirceReflectionPage({
         ) : null}
       </CirceHudPanel>
       <div className={`${styles.stepNav} mt-6`}>
+        <Link href={regulateHref}>
+          <CommandButton>Regulate Now</CommandButton>
+        </Link>
         <Link href="/arcane-tools/circe/review">
-          <CommandButton>Review</CommandButton>
+          <CommandButton variant="secondary">Review</CommandButton>
         </Link>
         <Link href="/arcane-tools/circe/strands">
           <CommandButton variant="secondary">Color Strands</CommandButton>
-        </Link>
-        <Link href="/arcane-tools/circe/regulate">
-          <CommandButton>Regulate</CommandButton>
         </Link>
         <Link href="/arcane-tools/circe">
           <CommandButton>Home</CommandButton>

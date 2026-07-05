@@ -1,11 +1,21 @@
 import type { CirceEntry } from "@/generated/prisma/client";
 import { summarizeStrand, toStrandEntry, type CirceColorStrandEntry } from "@/lib/circe/color-strands";
+import { supportAnalyticsFromEntries } from "@/lib/circe/support-patterns";
 
 export type CirceAnalyticsSnapshot = {
   entriesToday: number;
   entriesWeek: number;
   regulationToday: number;
   regulationWeek: number;
+  mostUsedSupportTool: string | null;
+  lastSupportTool: string | null;
+  linkedSupportToday: number;
+  helpfulnessCounts: {
+    yes: number;
+    a_little: number;
+    not_sure: number;
+    not_today: number;
+  };
   topBodyAreaWeek: string | null;
   topEmotionL1Week: string | null;
   topColorFamilyWeek: string | null;
@@ -46,8 +56,7 @@ export function buildAnalyticsSnapshot(
   todayEntries: CirceEntry[],
   weekEntries: CirceEntry[],
 ): CirceAnalyticsSnapshot {
-  const regulationToday = todayEntries.filter((e) => e.entryMode === "REGULATION").length;
-  const regulationWeek = weekEntries.filter((e) => e.entryMode === "REGULATION").length;
+  const support = supportAnalyticsFromEntries(weekEntries, todayEntries);
   const strongIntensityWeek = weekEntries.filter((e) => (e.intensity ?? 0) >= 8).length;
 
   const bodyCounts = new Map<string, number>();
@@ -86,15 +95,30 @@ export function buildAnalyticsSnapshot(
     companionLines.push("Your recent color strand is ready. Only you decide what it means.");
   }
 
-  if (regulationToday > 0) {
-    companionLines.push(`Regulation used ${regulationToday} time${regulationToday === 1 ? "" : "s"} today.`);
+  if (support.regulationToday > 0) {
+    companionLines.push(
+      `Regulation was used ${support.regulationToday} time${support.regulationToday === 1 ? "" : "s"} today.`,
+    );
+    if (support.linkedSupportToday > 0) {
+      companionLines.push("You returned to support.");
+    }
+  } else {
+    companionLines.push("No support session saved today. Nothing is wrong.");
+  }
+
+  if (support.lastSupportTool) {
+    companionLines.push(`${support.lastSupportTool} was your latest support tool. This is only an observation.`);
   }
 
   return {
     entriesToday: todayEntries.length,
     entriesWeek: weekEntries.length,
-    regulationToday,
-    regulationWeek,
+    regulationToday: support.regulationToday,
+    regulationWeek: support.regulationWeek,
+    mostUsedSupportTool: support.mostUsedTool,
+    lastSupportTool: support.lastSupportTool,
+    linkedSupportToday: support.linkedSupportToday,
+    helpfulnessCounts: support.helpfulnessCounts,
     topBodyAreaWeek: topBody,
     topEmotionL1Week: tallyField(weekEntries, "emotionL1"),
     topColorFamilyWeek: summary.dominantColorFamily,

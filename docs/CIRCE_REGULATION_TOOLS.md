@@ -12,4 +12,11 @@ Seeded slugs and routes:
 
 Saved sessions create `CirceEntry` with `entryMode = REGULATION`.
 
+## Phase 5 session memory
+
+- Reflection → **Regulate Now** preserves `sourceEntryId` through tool links
+- Completion routes to `/arcane-tools/circe/regulate/saved/[entryId]`
+- Optional **Did this help?** follow-up (`yes`, `a_little`, `not_sure`, `not_today`, `skipped`)
+- Low-stimulation mode softens breathing glow and bilateral tap animation
+
 No EMDR or treatment claims. Copy: “Follow the pulse if useful.”

@@ -3,16 +3,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { createRegulationSession } from "@/lib/circe/actions";
+import { regulationSavedPath } from "@/lib/circe/regulation-sessions";
 import styles from "@/components/circe/circe.module.css";
 import { CirceStatusBanner } from "@/components/circe/CircePageHeader";
 import { useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
 
 type Phase = "inhale" | "hold" | "exhale";
 
 const PHASE_MS: Record<Phase, number> = { inhale: 4000, hold: 2000, exhale: 6000 };
 const DEFAULT_ROUNDS = 3;
 
-export function BreathingPacer() {
+export function BreathingPacer({
+  sourceEntryId,
+  lowStim = false,
+  reducedMotion = false,
+}: {
+  sourceEntryId?: string;
+  lowStim?: boolean;
+  reducedMotion?: boolean;
+}) {
   const router = useRouter();
   const [running, setRunning] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -21,6 +31,7 @@ export function BreathingPacer() {
   const [status, setStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const startRef = useRef<number | null>(null);
+  const calmMode = lowStim || reducedMotion;
 
   const advance = useCallback(() => {
     setPhase((current) => {
@@ -54,6 +65,7 @@ export function BreathingPacer() {
       completed,
       rounds: round,
       steps: 3,
+      sourceEntryId,
     });
     setSaving(false);
     if (!result.ok) {
@@ -62,22 +74,25 @@ export function BreathingPacer() {
     }
     setStatus("Entry Saved");
     if (result.data?.entryId) {
-      router.push(`/arcane-tools/circe/reflection/${result.data.entryId}`);
+      router.push(regulationSavedPath(result.data.entryId, sourceEntryId));
     }
   }
 
   const phaseLabel = phase === "inhale" ? "Inhale 4" : phase === "hold" ? "Hold 2" : "Exhale 6";
+  const scale =
+    phase === "inhale" ? (calmMode ? "scale(1.05)" : "scale(1.15)") : phase === "exhale" ? "scale(0.9)" : "scale(1)";
 
   return (
-    <div className="space-y-6">
+    <div className={cn("space-y-6", calmMode && styles.signalCardLowStim)}>
       {status ? <CirceStatusBanner message={status} variant={status === "Entry Saved" ? "ok" : "default"} /> : null}
       <div className="flex flex-col items-center gap-4 py-8">
         <div
           className={styles.colorOrb}
           style={{
-            transform: phase === "inhale" ? "scale(1.15)" : phase === "exhale" ? "scale(0.85)" : "scale(1)",
-            transition: paused ? "none" : "transform 1s ease-in-out",
-            background: "hsl(320 60% 45%)",
+            transform: scale,
+            transition: paused || calmMode ? "transform 1.5s ease-in-out" : "transform 1s ease-in-out",
+            background: calmMode ? "hsl(320 40% 40%)" : "hsl(320 60% 45%)",
+            boxShadow: calmMode ? "none" : undefined,
           }}
         />
         <p className="font-mono text-lg tracking-widest text-primary uppercase">{phaseLabel}</p>

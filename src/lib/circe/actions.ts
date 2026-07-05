@@ -12,7 +12,11 @@ import {
 } from "@/lib/circe/queries";
 import type { CirceCheckInDraft } from "@/lib/circe/types";
 import { buildEmotionalToneFromTaxonomy } from "@/lib/circe/taxonomy";
+import { buildCirceExportPayload, type CirceExportOptions } from "@/lib/circe/export";
+import type { CirceHelpfulnessRating, RegulationSessionInput } from "@/lib/circe/regulation-sessions";
 import { prisma } from "@/lib/prisma";
+
+export type { RegulationSessionInput };
 
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
 
@@ -29,6 +33,8 @@ function revalidateCirce() {
     "/arcane-tools/circe/cards",
     "/arcane-tools/circe/codex",
     "/arcane-tools/circe/blanket",
+    "/arcane-tools/circe/settings/export",
+    "/arcane-tools/circe/device",
   ];
   for (const p of paths) revalidatePath(p);
 }
@@ -142,20 +148,19 @@ export async function createCirceQuickNote(input: QuickNoteInput): Promise<Actio
   return { ok: true, data: { entryId: entry.id } };
 }
 
-export type RegulationSessionInput = {
-  regulationType: string;
-  durationSec: number;
-  completed: boolean;
-  steps?: number;
-  rounds?: number;
-  paceMs?: number;
-};
-
 export async function createRegulationSession(
   input: RegulationSessionInput,
 ): Promise<ActionResult<{ entryId: string }>> {
   const auth = await getApprovedUserForAction();
   if ("error" in auth) return { ok: false, error: auth.error };
+
+  let beforeIntensity = input.beforeIntensity ?? null;
+  if (input.sourceEntryId) {
+    const source = await getCirceEntryForUser(auth.id, input.sourceEntryId);
+    if (source?.intensity != null) {
+      beforeIntensity = source.intensity;
+    }
+  }
 
   const entry = await prisma.circeEntry.create({
     data: {
@@ -168,14 +173,45 @@ export async function createRegulationSession(
       regulationSteps: input.steps ?? null,
       regulationRounds: input.rounds ?? null,
       regulationPaceMs: input.paceMs ?? null,
-      reflection: input.completed ? "I saved this session with you." : "Session paused — saved when you chose.",
+      sourceEntryId: input.sourceEntryId ?? null,
+      beforeIntensity,
+      reflection: input.completed
+        ? "Private session saved. No need to decide what it means yet."
+        : "Session paused — saved when you chose.",
       privateLocked: true,
       trainingOk: false,
     },
   });
 
   revalidateCirce();
+  revalidatePath(`/arcane-tools/circe/regulate/saved/${entry.id}`);
   return { ok: true, data: { entryId: entry.id } };
+}
+
+export async function updateRegulationHelpfulness(
+  entryId: string,
+  rating: CirceHelpfulnessRating,
+  note?: string,
+): Promise<ActionResult> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  const existing = await getCirceEntryForUser(auth.id, entryId);
+  if (!existing || existing.entryMode !== "REGULATION") {
+    return { ok: false, error: "Regulation session not found." };
+  }
+
+  await prisma.circeEntry.update({
+    where: { id: entryId },
+    data: {
+      helpfulnessRating: rating,
+      helpfulnessNote: note?.trim() || null,
+    },
+  });
+
+  revalidateCirce();
+  revalidatePath(`/arcane-tools/circe/regulate/saved/${entryId}`);
+  return { ok: true };
 }
 
 export async function deleteCirceEntry(entryId: string): Promise<ActionResult> {
@@ -246,20 +282,25 @@ export async function updateCirceSettings(input: CirceSettingsUpdate): Promise<A
   return { ok: true };
 }
 
-export async function exportCirceEntries(): Promise<ActionResult<{ json: string }>> {
+export async function exportCirceEntries(
+  options: CirceExportOptions = {},
+): Promise<ActionResult<{ json: string }>> {
   const auth = await getApprovedUserForAction();
   if ("error" in auth) return { ok: false, error: auth.error };
 
+  const includeDeleted = options.includeDeleted === true;
   const entries = await prisma.circeEntry.findMany({
-    where: { userId: auth.id, deletedAt: null },
+    where: {
+      userId: auth.id,
+      ...(includeDeleted ? {} : { deletedAt: null }),
+    },
     orderBy: { createdAt: "asc" },
   });
 
-  const payload = {
-    exportedAt: new Date().toISOString(),
-    userId: auth.id,
-    entries,
-  };
+  const settings =
+    options.includeSettings !== false ? await getOrCreateCirceSettings(auth.id) : null;
+
+  const payload = buildCirceExportPayload(auth.id, entries, settings, options);
 
   return { ok: true, data: { json: JSON.stringify(payload, null, 2) } };
 }

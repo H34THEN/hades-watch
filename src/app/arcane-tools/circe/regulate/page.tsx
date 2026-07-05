@@ -4,6 +4,7 @@ import { CirceShell } from "@/components/circe/CirceShell";
 import styles from "@/components/circe/circe.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { getCirceRegulationTools } from "@/lib/circe/queries";
+import { regulateToolHref } from "@/lib/circe/regulation-sessions";
 
 export const metadata = { title: "CIRCE Regulation" };
 
@@ -15,16 +16,34 @@ const SLUG_ROUTES: Record<string, string> = {
   "bilateral-tap": "/arcane-tools/circe/regulate/bilateral-tap",
 };
 
-export default async function CirceRegulatePage() {
+export default async function CirceRegulatePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ sourceEntryId?: string }>;
+}) {
   await requireApprovedAuth();
+  const { sourceEntryId } = await searchParams;
   const tools = await getCirceRegulationTools();
 
   return (
     <CirceShell>
-      <CircePageHeader title="Regulate" subtitle="You can regulate now, review later, or go home." />
+      <CircePageHeader
+        title="Regulate"
+        subtitle={
+          sourceEntryId
+            ? "Support can be recorded without explaining it."
+            : "You can regulate now, review later, or go home."
+        }
+      />
+      {sourceEntryId ? (
+        <p className="mb-4 text-sm text-muted-foreground">
+          Linked to your earlier check-in. Choose a support tool below.
+        </p>
+      ) : null}
       <div className={styles.grid}>
         {tools.map((tool) => {
-          const href = SLUG_ROUTES[tool.slug] ?? "/arcane-tools/circe/regulate";
+          const base = SLUG_ROUTES[tool.slug] ?? "/arcane-tools/circe/regulate";
+          const href = regulateToolHref(base, sourceEntryId);
           return (
             <Link key={tool.id} href={href} className={styles.cardLink}>
               <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>

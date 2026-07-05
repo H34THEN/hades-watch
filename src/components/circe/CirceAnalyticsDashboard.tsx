@@ -14,6 +14,12 @@ export function CirceAnalyticsDashboard({
   analytics: CirceAnalyticsSnapshot;
   lowStim?: boolean;
 }) {
+  const helpfulTotal =
+    analytics.helpfulnessCounts.yes +
+    analytics.helpfulnessCounts.a_little +
+    analytics.helpfulnessCounts.not_sure +
+    analytics.helpfulnessCounts.not_today;
+
   return (
     <div>
       <p className="mb-6 text-sm text-muted-foreground">
@@ -25,6 +31,17 @@ export function CirceAnalyticsDashboard({
         <CirceMetricCard label="Entries this week" value={analytics.entriesWeek} />
         <CirceMetricCard label="Regulation today" value={analytics.regulationToday} />
         <CirceMetricCard label="Regulation week" value={analytics.regulationWeek} />
+        {analytics.mostUsedSupportTool ? (
+          <CirceMetricCard label="Most used support" value={analytics.mostUsedSupportTool} detail="This week" />
+        ) : null}
+        {analytics.lastSupportTool ? (
+          <CirceMetricCard label="Latest support tool" value={analytics.lastSupportTool} />
+        ) : null}
+        <CirceMetricCard
+          label="Linked support today"
+          value={analytics.linkedSupportToday}
+          detail="After check-in"
+        />
         <CirceMetricCard
           label="Strong intensity"
           value={analytics.strongIntensityWeek}
@@ -40,6 +57,21 @@ export function CirceAnalyticsDashboard({
           <CirceMetricCard label="Top color family" value={analytics.topColorFamilyWeek} />
         ) : null}
       </div>
+
+      {helpfulTotal >= 2 ? (
+        <section className={`${styles.panel} mt-6 rounded-sm p-4`}>
+          <p className={styles.sectionLabel}>Helpfulness responses</p>
+          <CirceMiniGraph
+            items={[
+              { label: "Yes", value: analytics.helpfulnessCounts.yes },
+              { label: "A little", value: analytics.helpfulnessCounts.a_little },
+              { label: "Not sure", value: analytics.helpfulnessCounts.not_sure },
+              { label: "Not today", value: analytics.helpfulnessCounts.not_today },
+            ].filter((i) => i.value > 0)}
+          />
+          <p className="mt-2 text-xs text-muted-foreground">This is only an observation.</p>
+        </section>
+      ) : null}
 
       {analytics.strandPreview.length > 0 ? (
         <section className={`${styles.panel} mt-6 rounded-sm p-4`}>
@@ -62,6 +94,18 @@ export function CirceAnalyticsDashboard({
           </Link>
         </section>
       ) : null}
+
+      <section className={`${styles.panel} mt-4 rounded-sm p-4`}>
+        <p className={styles.sectionLabel}>Support timeline</p>
+        <p className="text-sm text-muted-foreground">
+          {analytics.regulationWeek > 0
+            ? `${analytics.regulationWeek} support session${analytics.regulationWeek === 1 ? "" : "s"} this week.`
+            : "No support sessions this week. Quiet records are allowed."}
+        </p>
+        <Link href="/arcane-tools/circe/review?entryMode=REGULATION" className="mt-2 inline-block text-xs text-primary hover:underline">
+          View regulation entries
+        </Link>
+      </section>
 
       <ul className="mt-6 space-y-2 text-sm text-muted-foreground">
         {analytics.companionLines.map((line) => (

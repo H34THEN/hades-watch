@@ -6,8 +6,10 @@ import { CirceShell } from "@/components/circe/CirceShell";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { computeBodyMapRows } from "@/lib/circe/body-map";
 import { summarizeStrand, toStrandEntry } from "@/lib/circe/color-strands";
-import { getCircePatternsForUser, listCirceEntriesForUser } from "@/lib/circe/queries";
-import type { CircePatternCategory, CirceReviewFilter } from "@/lib/circe/types";
+import { computePatterns } from "@/lib/circe/patterns";
+import { listCirceEntriesForUser } from "@/lib/circe/queries";
+import { computeSupportPatterns } from "@/lib/circe/support-patterns";
+import type { CircePatternCategory, CircePatternObservation, CirceReviewFilter } from "@/lib/circe/types";
 
 export const metadata = { title: "CIRCE Patterns" };
 
@@ -25,10 +27,32 @@ export default async function CircePatternsPage({
     ? rawCategory
     : "all") as CircePatternCategory;
 
-  const [observations, entries] = await Promise.all([
-    getCircePatternsForUser(user.id, range, category),
-    listCirceEntriesForUser(user.id, range, 100),
-  ]);
+  const entries = await listCirceEntriesForUser(user.id, range, 100);
+  const periodLabel =
+    range === "today"
+      ? "today"
+      : range === "yesterday"
+        ? "yesterday"
+        : range === "week"
+          ? "this week"
+          : range === "month"
+            ? "this month"
+            : "in your records";
+
+  const baseObservations = computePatterns(entries, periodLabel, category);
+  const supportPatterns =
+    category === "all" || category === "regulation"
+      ? computeSupportPatterns(entries, periodLabel)
+      : [];
+  const supportObservations: CircePatternObservation[] = supportPatterns.map((p, i) => ({
+    id: `support-${p.type}-${i}`,
+    category: "regulation" as const,
+    label: p.body,
+    detail: p.disclaimer,
+    reviewHref: p.reviewHref,
+  }));
+  const observations = [...baseObservations, ...supportObservations];
+
   const strandEntries = entries.map(toStrandEntry);
   const summary = summarizeStrand(strandEntries, range);
   const bodyMini = computeBodyMapRows(entries)

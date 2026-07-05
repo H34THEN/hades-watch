@@ -10,6 +10,10 @@ import { formatColorTraitShort, deriveColorTraits } from "@/lib/circe/color-trai
 import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { getCirceEntryForUser } from "@/lib/circe/queries";
+import {
+  helpfulnessLabel,
+  regulationToolLabel,
+} from "@/lib/circe/regulation-sessions";
 
 export const metadata = { title: "CIRCE Entry" };
 
@@ -28,6 +32,10 @@ export default async function CirceReviewEntryPage({
   const { entryId } = await params;
   const entry = await getCirceEntryForUser(user.id, entryId);
   if (!entry) notFound();
+
+  const linkedSource = entry.sourceEntryId
+    ? await getCirceEntryForUser(user.id, entry.sourceEntryId)
+    : null;
 
   const secondaryTags = parseStringArray(entry.secondaryEmotionTags);
   const secondaryAreas = parseStringArray(entry.secondaryBodyAreas);
@@ -177,19 +185,71 @@ export default async function CirceReviewEntryPage({
 
         {entry.entryMode === "REGULATION" ? (
           <div className={styles.entrySection}>
-            <p className={styles.sectionLabel}>Regulation session</p>
+            <p className={styles.sectionLabel}>Support session</p>
             <dl className="grid gap-2 text-sm">
               <div>
-                <dt className="text-muted-foreground">Type</dt>
-                <dd>{entry.regulationType}</dd>
+                <dt className="text-muted-foreground">Support Tool</dt>
+                <dd>{regulationToolLabel(entry.regulationType)}</dd>
               </div>
               {entry.regulationDurationSec != null ? (
                 <div>
-                  <dt className="text-muted-foreground">Duration</dt>
+                  <dt className="text-muted-foreground">Session Length</dt>
                   <dd>{entry.regulationDurationSec}s</dd>
                 </div>
               ) : null}
+              {entry.regulationSteps != null ? (
+                <div>
+                  <dt className="text-muted-foreground">Steps Completed</dt>
+                  <dd>{entry.regulationSteps}</dd>
+                </div>
+              ) : null}
+              {entry.regulationRounds != null ? (
+                <div>
+                  <dt className="text-muted-foreground">Rounds</dt>
+                  <dd>{entry.regulationRounds}</dd>
+                </div>
+              ) : null}
+              {entry.regulationPaceMs != null ? (
+                <div>
+                  <dt className="text-muted-foreground">Pace</dt>
+                  <dd>{entry.regulationPaceMs}ms</dd>
+                </div>
+              ) : null}
+              <div>
+                <dt className="text-muted-foreground">Completed</dt>
+                <dd>{entry.regulationCompleted === false ? "Partial" : "Yes"}</dd>
+              </div>
+              {entry.helpfulnessRating ? (
+                <div>
+                  <dt className="text-muted-foreground">Helpfulness</dt>
+                  <dd>{helpfulnessLabel(entry.helpfulnessRating)}</dd>
+                </div>
+              ) : null}
+              {entry.helpfulnessNote ? (
+                <div>
+                  <dt className="text-muted-foreground">Private support note</dt>
+                  <dd>{entry.helpfulnessNote}</dd>
+                </div>
+              ) : null}
+              {linkedSource ? (
+                <div>
+                  <dt className="text-muted-foreground">Linked Signal</dt>
+                  <dd>
+                    <Link href={`/arcane-tools/circe/review/${linkedSource.id}`} className="text-primary hover:underline">
+                      {[linkedSource.bodyArea, linkedSource.bodySensation].filter(Boolean).join(" · ") ||
+                        "Earlier check-in"}
+                    </Link>
+                  </dd>
+                </div>
+              ) : null}
             </dl>
+            {linkedSource ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Support used after this signal. This is only an observation.
+              </p>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">Private support record.</p>
+            )}
           </div>
         ) : null}
 

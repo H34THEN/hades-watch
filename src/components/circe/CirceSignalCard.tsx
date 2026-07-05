@@ -4,6 +4,11 @@ import Link from "next/link";
 import type { CirceEntry } from "@/generated/prisma/client";
 import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import { entryModeLabel } from "@/lib/circe/chronicle";
+import {
+  formatRegulationSummary,
+  helpfulnessLabel,
+  regulationToolLabel,
+} from "@/lib/circe/regulation-sessions";
 import { CirceIntensityBar } from "@/components/circe/CirceIntensityBar";
 import type { CirceEntryCardStyle, ResolvedCirceDisplay } from "@/lib/circe/display-settings";
 import { hudOutlineClass } from "@/lib/circe/display-settings";
@@ -24,7 +29,8 @@ export function CirceSignalCard({
   const tone = formatEmotionalToneLabel(entry);
   const style = cardStyle ?? display?.cardStyle ?? "signal_card";
   const outline = display ? styles[hudOutlineClass(display.hudOutline)] : styles.hudOutlineOracle;
-  const hex = entry.colorHex ?? "#2D3748";
+  const isSupport = entry.entryMode === "REGULATION";
+  const hex = isSupport ? "#4A5568" : (entry.colorHex ?? "#2D3748");
   const glow = display?.effectiveGlow;
 
   const inner = (
@@ -49,7 +55,7 @@ export function CirceSignalCard({
           aria-hidden
         />
         <div className="min-w-0 flex-1">
-          <p className={styles.sectionLabel}>Signal Card</p>
+          <p className={styles.sectionLabel}>{isSupport ? "Support Card" : "Signal Card"}</p>
           <time className="font-mono text-[10px] text-muted-foreground">
             {new Date(entry.createdAt).toLocaleString()}
           </time>
@@ -57,8 +63,23 @@ export function CirceSignalCard({
         <span className={styles.entryChip}>{entryModeLabel(entry.entryMode)}</span>
       </div>
 
-      {entry.entryMode === "REGULATION" ? (
-        <p className="mt-2 text-sm">Regulation · {entry.regulationType ?? "session"}</p>
+      {isSupport ? (
+        <div className="mt-2 space-y-1 text-sm">
+          <p>Support Tool · {regulationToolLabel(entry.regulationType)}</p>
+          {entry.regulationDurationSec != null ? (
+            <p className="text-muted-foreground">Session Length · {entry.regulationDurationSec}s</p>
+          ) : null}
+          {entry.regulationSteps != null ? (
+            <p className="text-muted-foreground">Steps Completed · {entry.regulationSteps}</p>
+          ) : null}
+          {entry.helpfulnessRating ? (
+            <p className="text-muted-foreground">Helpfulness · {helpfulnessLabel(entry.helpfulnessRating)}</p>
+          ) : null}
+          {entry.sourceEntryId ? (
+            <p className="text-primary">Linked Signal · earlier body check-in</p>
+          ) : null}
+          <p className="text-xs text-muted-foreground">{formatRegulationSummary(entry)}</p>
+        </div>
       ) : (
         <>
           {(entry.bodyArea || entry.bodySensation) && (
