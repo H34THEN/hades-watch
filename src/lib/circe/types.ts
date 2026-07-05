@@ -13,6 +13,9 @@ export type CirceCheckInDraft = {
   bodySensation?: string;
   intensity?: number;
   emotionalTone?: string;
+  emotionL1?: string;
+  emotionL2?: string;
+  emotionL3?: string;
   secondaryEmotionTags?: string[];
   colorHex?: string;
   colorTraits?: CirceColorTraits;
@@ -23,10 +26,27 @@ export type CirceReviewFilter = "today" | "yesterday" | "week" | "month" | "all"
 
 export type CirceBodyMapFilter = "today" | "week" | "month" | "all";
 
+export type CircePatternCategory = "all" | "body" | "tone" | "color" | "intensity" | "regulation";
+
+export type CirceReviewQuery = {
+  filter?: CirceReviewFilter;
+  bodyArea?: string;
+  bodySensation?: string;
+  emotionalTone?: string;
+  emotionL1?: string;
+  colorFamily?: string;
+  colorTemperature?: string;
+  intensityMin?: number;
+  intensityMax?: number;
+  entryMode?: "BODY_CHECKIN" | "REGULATION";
+};
+
 export type CircePatternObservation = {
   id: string;
+  category: CircePatternCategory;
   label: string;
   detail?: string;
+  reviewHref?: string;
 };
 
 export type CirceBodyMapRow = {
@@ -46,4 +66,6 @@ export type CirceHomeSummary = {
   lastReflection: string | null;
 };
 
-export const CIRCE_DRAFT_STORAGE_KEY = "circe-checkin-draft-v1";
+export const CIRCE_DRAFT_STORAGE_KEY = "circe-checkin-draft-v2";
+
+export const MAX_SECONDARY_EMOTION_TAGS = 5;

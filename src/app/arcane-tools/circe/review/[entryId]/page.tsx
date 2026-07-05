@@ -3,10 +3,19 @@ import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CircePageHeader } from "@/components/circe/CircePageHeader";
 import { CirceShell } from "@/components/circe/CirceShell";
 import { DeleteEntryButton } from "@/components/circe/DeleteEntryButton";
+import styles from "@/components/circe/circe.module.css";
+import { formatColorTraitShort, deriveColorTraits } from "@/lib/circe/color-traits";
+import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import { requireApprovedAuth } from "@/lib/auth/session";
 import { getCirceEntryForUser } from "@/lib/circe/queries";
 
 export const metadata = { title: "CIRCE Entry" };
+
+function parseSecondaryTags(raw: unknown): string[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) return raw.filter((t): t is string => typeof t === "string");
+  return [];
+}
 
 export default async function CirceReviewEntryPage({
   params,
@@ -18,75 +27,172 @@ export default async function CirceReviewEntryPage({
   const entry = await getCirceEntryForUser(user.id, entryId);
   if (!entry) notFound();
 
+  const secondaryTags = parseSecondaryTags(entry.secondaryEmotionTags);
+  const toneLabel = formatEmotionalToneLabel(entry);
+  const colorTraits = entry.colorHex ? deriveColorTraits(entry.colorHex) : null;
+
   return (
     <CirceShell backHref="/arcane-tools/circe/review">
-      <CircePageHeader title="Entry Detail" subtitle="Private record — only you can see this." />
+      <CircePageHeader title="Entry Detail" subtitle="This record belongs to you." />
+
       <CirceHudPanel accent>
-        <dl className="grid gap-3 text-sm">
-          <div>
-            <dt className="text-muted-foreground">Saved</dt>
-            <dd>{new Date(entry.createdAt).toLocaleString()}</dd>
+        <div className={styles.entrySection}>
+          <p className={styles.sectionLabel}>Body signal</p>
+          <dl className="grid gap-2 text-sm">
+            {entry.bodyArea ? (
+              <div>
+                <dt className="text-muted-foreground">Area</dt>
+                <dd>{entry.bodyArea}</dd>
+              </div>
+            ) : null}
+            {entry.bodySensation ? (
+              <div>
+                <dt className="text-muted-foreground">Sensation</dt>
+                <dd>{entry.bodySensation}</dd>
+              </div>
+            ) : null}
+            {entry.intensity != null ? (
+              <div>
+                <dt className="text-muted-foreground">Intensity</dt>
+                <dd>{entry.intensity}</dd>
+              </div>
+            ) : null}
+            {!entry.bodyArea && !entry.bodySensation && entry.intensity == null && entry.entryMode !== "REGULATION" ? (
+              <p className="text-muted-foreground">No body fields recorded.</p>
+            ) : null}
+          </dl>
+        </div>
+
+        {(toneLabel || entry.emotionL1 || secondaryTags.length > 0) && entry.entryMode !== "REGULATION" ? (
+          <div className={styles.entrySection}>
+            <p className={styles.sectionLabel}>Emotional tone</p>
+            <dl className="grid gap-2 text-sm">
+              {entry.emotionL1 ? (
+                <div>
+                  <dt className="text-muted-foreground">L1</dt>
+                  <dd>{entry.emotionL1}</dd>
+                </div>
+              ) : null}
+              {entry.emotionL2 ? (
+                <div>
+                  <dt className="text-muted-foreground">L2</dt>
+                  <dd>{entry.emotionL2}</dd>
+                </div>
+              ) : null}
+              {entry.emotionL3 ? (
+                <div>
+                  <dt className="text-muted-foreground">L3</dt>
+                  <dd>{entry.emotionL3}</dd>
+                </div>
+              ) : null}
+              {toneLabel ? (
+                <div>
+                  <dt className="text-muted-foreground">Display tone</dt>
+                  <dd>{toneLabel}</dd>
+                </div>
+              ) : null}
+              {secondaryTags.length > 0 ? (
+                <div>
+                  <dt className="text-muted-foreground">Secondary tags</dt>
+                  <dd>{secondaryTags.join(", ")}</dd>
+                </div>
+              ) : null}
+            </dl>
           </div>
-          {entry.bodyArea ? (
-            <div>
-              <dt className="text-muted-foreground">Body area</dt>
-              <dd>{entry.bodyArea}</dd>
+        ) : null}
+
+        {entry.colorHex ? (
+          <div className={styles.entrySection}>
+            <p className={styles.sectionLabel}>Mood color</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <span
+                className={styles.colorOrb}
+                style={{ background: entry.colorHex, width: "3rem", height: "3rem" }}
+              />
+              <dl className="text-sm">
+                <div>
+                  <dt className="text-muted-foreground">Hex</dt>
+                  <dd>{entry.colorHex}</dd>
+                </div>
+                {entry.colorFamily ? (
+                  <div>
+                    <dt className="text-muted-foreground">Family</dt>
+                    <dd>{entry.colorFamily}</dd>
+                  </div>
+                ) : null}
+                {entry.colorTemperature ? (
+                  <div>
+                    <dt className="text-muted-foreground">Temperature</dt>
+                    <dd>{entry.colorTemperature}</dd>
+                  </div>
+                ) : null}
+                {entry.colorBrightnessLabel ? (
+                  <div>
+                    <dt className="text-muted-foreground">Brightness</dt>
+                    <dd>{entry.colorBrightnessLabel}</dd>
+                  </div>
+                ) : null}
+                {entry.colorSaturationLabel ? (
+                  <div>
+                    <dt className="text-muted-foreground">Saturation</dt>
+                    <dd>{entry.colorSaturationLabel}</dd>
+                  </div>
+                ) : null}
+                {colorTraits ? (
+                  <div>
+                    <dt className="text-muted-foreground">Preview</dt>
+                    <dd>{formatColorTraitShort(colorTraits)}</dd>
+                  </div>
+                ) : null}
+              </dl>
             </div>
-          ) : null}
-          {entry.bodySensation ? (
-            <div>
-              <dt className="text-muted-foreground">Sensation</dt>
-              <dd>{entry.bodySensation}</dd>
-            </div>
-          ) : null}
-          {entry.intensity != null ? (
-            <div>
-              <dt className="text-muted-foreground">Intensity</dt>
-              <dd>{entry.intensity}</dd>
-            </div>
-          ) : null}
-          {entry.emotionalTone ? (
-            <div>
-              <dt className="text-muted-foreground">Emotional tone</dt>
-              <dd>{entry.emotionalTone}</dd>
-            </div>
-          ) : null}
-          {entry.colorHex ? (
-            <div>
-              <dt className="text-muted-foreground">Color</dt>
-              <dd className="flex items-center gap-2">
-                <span
-                  className="inline-block h-5 w-5 rounded-full border"
-                  style={{ background: entry.colorHex }}
-                />
-                {entry.colorHex} · {entry.colorTemperature} · {entry.colorBrightnessLabel}
-              </dd>
-            </div>
-          ) : null}
-          {entry.note ? (
-            <div>
-              <dt className="text-muted-foreground">Note</dt>
-              <dd>{entry.note}</dd>
-            </div>
-          ) : null}
-          {entry.reflection ? (
-            <div>
-              <dt className="text-muted-foreground">Reflection</dt>
-              <dd>{entry.reflection}</dd>
-            </div>
-          ) : null}
-          {entry.entryMode === "REGULATION" ? (
-            <div>
-              <dt className="text-muted-foreground">Regulation</dt>
-              <dd>{entry.regulationType}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="text-muted-foreground">Privacy</dt>
-            <dd>{entry.privateLocked ? "Private" : "Private"}</dd>
+            <p className="mt-2 text-xs text-muted-foreground">Only you decide what this color means.</p>
           </div>
-        </dl>
+        ) : null}
+
+        {entry.reflection ? (
+          <div className={styles.entrySection}>
+            <p className={styles.sectionLabel}>Reflection</p>
+            <p className="text-sm">{entry.reflection}</p>
+          </div>
+        ) : null}
+
+        {entry.entryMode === "REGULATION" ? (
+          <div className={styles.entrySection}>
+            <p className={styles.sectionLabel}>Regulation session</p>
+            <dl className="grid gap-2 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Type</dt>
+                <dd>{entry.regulationType}</dd>
+              </div>
+              {entry.regulationDurationSec != null ? (
+                <div>
+                  <dt className="text-muted-foreground">Duration</dt>
+                  <dd>{entry.regulationDurationSec}s</dd>
+                </div>
+              ) : null}
+            </dl>
+          </div>
+        ) : null}
+
+        {entry.note ? (
+          <div className={styles.entrySection}>
+            <p className={styles.sectionLabel}>Note</p>
+            <p className="text-sm">{entry.note}</p>
+          </div>
+        ) : null}
+
+        <div className={styles.entrySection}>
+          <p className={styles.sectionLabel}>Privacy</p>
+          <p className="text-sm text-muted-foreground">
+            Private · saved {new Date(entry.createdAt).toLocaleString()}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Delete removes it from CIRCE review and pattern summaries.
+          </p>
+        </div>
       </CirceHudPanel>
+
       <div className="mt-6">
         <DeleteEntryButton entryId={entry.id} />
       </div>

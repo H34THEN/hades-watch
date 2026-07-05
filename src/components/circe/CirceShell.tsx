@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { PageShell } from "@/components/layout/PageShell";
-import styles from "@/components/circe/circe.module.css";
+import { CirceShellClient } from "@/components/circe/CirceShellClient";
+import { requireApprovedAuth } from "@/lib/auth/session";
+import { getOrCreateCirceSettings } from "@/lib/circe/queries";
 
 interface CirceShellProps {
   children: React.ReactNode;
@@ -8,21 +8,22 @@ interface CirceShellProps {
   backLabel?: string;
 }
 
-export function CirceShell({ children, backHref = "/arcane-tools/circe", backLabel = "CIRCE Home" }: CirceShellProps) {
+export async function CirceShell({
+  children,
+  backHref = "/arcane-tools/circe",
+  backLabel = "CIRCE Home",
+}: CirceShellProps) {
+  const user = await requireApprovedAuth();
+  const settings = await getOrCreateCirceSettings(user.id);
+
   return (
-    <PageShell variant="dashboard" scanlines>
-      <div className={styles.shell}>
-        <p className="mb-4 font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
-          <Link href="/arcane-tools" className="hover:text-primary">
-            Arcane Tools
-          </Link>
-          {" · "}
-          <Link href={backHref} className="hover:text-primary">
-            {backLabel}
-          </Link>
-        </p>
-        {children}
-      </div>
-    </PageShell>
+    <CirceShellClient
+      backHref={backHref}
+      backLabel={backLabel}
+      lowStimulationMode={settings.lowStimulationMode}
+      reducedMotion={settings.reducedMotion}
+    >
+      {children}
+    </CirceShellClient>
   );
 }

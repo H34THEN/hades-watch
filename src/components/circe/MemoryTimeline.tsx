@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import type { CirceEntry } from "@/generated/prisma/client";
+import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import styles from "@/components/circe/circe.module.css";
 
 export function MemoryEntryCard({ entry }: { entry: CirceEntry }) {
+  const tone = formatEmotionalToneLabel(entry);
   return (
     <Link href={`/arcane-tools/circe/review/${entry.id}`} className={styles.cardLink}>
       <article className={`${styles.panel} ${styles.actionCard} rounded-sm`}>
@@ -14,8 +16,7 @@ export function MemoryEntryCard({ entry }: { entry: CirceEntry }) {
         <p className="mt-2 text-sm">
           {entry.entryMode === "REGULATION"
             ? `Regulation · ${entry.regulationType ?? "session"}`
-            : [entry.bodyArea, entry.bodySensation, entry.emotionalTone].filter(Boolean).join(" · ") ||
-              "Body check-in"}
+            : [entry.bodyArea, entry.bodySensation, tone].filter(Boolean).join(" · ") || "Body check-in"}
         </p>
         {entry.intensity != null ? (
           <p className="mt-1 text-xs text-muted-foreground">Intensity {entry.intensity}</p>

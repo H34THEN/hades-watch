@@ -56,14 +56,22 @@ async function seedRegulationTools() {
 
 async function seedEmotionTaxonomy() {
   const rows = buildEmotionTaxonomySeed();
-  const existingCount = await prisma.circeEmotionTaxonomy.count();
-  if (existingCount >= rows.length) {
-    console.log(`Emotion taxonomy already seeded (${existingCount} rows)`);
-    return;
+  let upserted = 0;
+  for (const row of rows) {
+    await prisma.circeEmotionTaxonomy.upsert({
+      where: { l1_l2_l3: { l1: row.l1, l2: row.l2, l3: row.l3 } },
+      create: row,
+      update: {
+        l1Description: row.l1Description,
+        l2Description: row.l2Description,
+        l3Description: row.l3Description,
+        sortOrder: row.sortOrder,
+        active: true,
+      },
+    });
+    upserted++;
   }
-  await prisma.circeEmotionTaxonomy.deleteMany({});
-  await prisma.circeEmotionTaxonomy.createMany({ data: rows });
-  console.log(`Seeded ${rows.length} emotion taxonomy rows`);
+  console.log(`Upserted ${upserted} emotion taxonomy rows`);
 }
 
 async function main() {

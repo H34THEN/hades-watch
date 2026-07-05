@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CircePageHeader } from "@/components/circe/CircePageHeader";
-import { BodyMapBars } from "@/components/circe/PatternBodyMap";
+import { BodyMapClient } from "@/components/circe/BodyMapClient";
 import { CirceShell } from "@/components/circe/CirceShell";
 import styles from "@/components/circe/circe.module.css";
 import { requireApprovedAuth } from "@/lib/auth/session";
@@ -28,6 +28,7 @@ export default async function CirceBodyMapPage({
   const filter =
     raw && FILTERS.some((f) => f.id === raw) ? (raw as CirceBodyMapFilter) : "week";
   const rows = await getCirceBodyMapForUser(user.id, filter);
+  const scoreMax = maxScore(rows);
 
   return (
     <CirceShell>
@@ -44,7 +45,7 @@ export default async function CirceBodyMapPage({
         ))}
       </div>
       <CirceHudPanel title="body.signals">
-        <BodyMapBars rows={rows} maxScore={maxScore(rows)} />
+        <BodyMapClient rows={rows} maxScore={scoreMax} filter={filter} />
       </CirceHudPanel>
     </CirceShell>
   );

@@ -4,22 +4,17 @@ import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { CirceColorPreset } from "@/generated/prisma/client";
 import { createCirceCheckInEntry } from "@/lib/circe/actions";
-import {
-  CIRCE_BODY_AREAS,
-  CIRCE_BODY_SENSATIONS,
-  CIRCE_EMOTIONAL_TONES,
-} from "@/lib/circe/reference-data";
+import { CIRCE_BODY_AREAS, CIRCE_BODY_SENSATIONS } from "@/lib/circe/reference-data";
+import type { TaxonomyTreeNode } from "@/lib/circe/taxonomy";
+import { formatEmotionalToneLabel } from "@/lib/circe/taxonomy";
 import type { CirceCheckInDraft } from "@/lib/circe/types";
 import { CIRCE_DRAFT_STORAGE_KEY } from "@/lib/circe/types";
 import { CirceHudPanel } from "@/components/circe/CirceHudPanel";
 import { CirceStatusBanner } from "@/components/circe/CircePageHeader";
+import { EmotionTaxonomySelector } from "@/components/circe/EmotionTaxonomySelector";
 import { IntensitySlider } from "@/components/circe/IntensitySlider";
 import { MoodColorFieldPicker } from "@/components/circe/MoodColorFieldPicker";
-import {
-  BodyAreaSelector,
-  BodySensationSelector,
-  EmotionToneSelector,
-} from "@/components/circe/Selectors";
+import { BodyAreaSelector, BodySensationSelector } from "@/components/circe/Selectors";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/circe/circe.module.css";
 
@@ -40,15 +35,23 @@ function saveDraft(draft: CirceCheckInDraft) {
   try {
     localStorage.setItem(CIRCE_DRAFT_STORAGE_KEY, JSON.stringify(draft));
   } catch {
-    /* ignore quota errors */
+    /* ignore */
   }
 }
 
 interface CheckInFlowProps {
   colorPresets: CirceColorPreset[];
+  taxonomyTree: TaxonomyTreeNode[];
+  secondaryOptions: string[];
+  recentColors: string[];
 }
 
-export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
+export function CheckInFlow({
+  colorPresets,
+  taxonomyTree,
+  secondaryOptions,
+  recentColors,
+}: CheckInFlowProps) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("body");
   const [draft, setDraft] = useState<CirceCheckInDraft>(() =>
@@ -65,6 +68,7 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
   }, []);
 
   const stepIndex = STEPS.indexOf(step);
+  const toneSummary = formatEmotionalToneLabel(draft);
 
   function goNext() {
     const next = STEPS[stepIndex + 1];
@@ -92,7 +96,7 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
   }
 
   return (
-    <div>
+    <div className="pb-4">
       {status ? (
         <CirceStatusBanner message={status} variant={status === "Entry Saved" ? "ok" : "default"} />
       ) : null}
@@ -132,29 +136,23 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
           </>
         )}
         {step === "tone" && (
-          <>
-            <p className="mb-4 text-sm text-muted-foreground">
-              What emotional tone is nearby? You can choose Not Sure.
-            </p>
-            <EmotionToneSelector
-              options={CIRCE_EMOTIONAL_TONES}
-              value={draft.emotionalTone}
-              onChange={(emotionalTone) => updateDraft({ emotionalTone })}
-            />
-          </>
+          <EmotionTaxonomySelector
+            tree={taxonomyTree}
+            secondaryOptions={secondaryOptions}
+            value={draft}
+            onChange={updateDraft}
+          />
         )}
         {step === "color" && (
-          <>
-            <p className="mb-4 text-sm text-muted-foreground">
-              Choose a mood color. Only you decide what this color means.
-            </p>
-            <MoodColorFieldPicker
-              presets={colorPresets}
-              value={draft.colorHex}
-              traits={draft.colorTraits}
-              onChange={(colorHex, colorTraits) => updateDraft({ colorHex, colorTraits: colorTraits ?? undefined })}
-            />
-          </>
+          <MoodColorFieldPicker
+            presets={colorPresets}
+            recentColors={recentColors}
+            value={draft.colorHex}
+            traits={draft.colorTraits}
+            onChange={(colorHex, colorTraits) =>
+              updateDraft({ colorHex, colorTraits: colorTraits ?? undefined })
+            }
+          />
         )}
         {step === "note" && (
           <>
@@ -163,7 +161,7 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
               value={draft.note ?? ""}
               onChange={(e) => updateDraft({ note: e.target.value })}
               rows={4}
-              className="w-full border border-border bg-background/60 px-3 py-2 text-sm"
+              className="w-full border border-border bg-background/60 px-3 py-2.5 text-sm"
               placeholder="This is only an observation…"
             />
           </>
@@ -175,11 +173,17 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
               {draft.bodyArea ? <li>Body: {draft.bodyArea}</li> : null}
               {draft.bodySensation ? <li>Sensation: {draft.bodySensation}</li> : null}
               {draft.intensity != null ? <li>Intensity: {draft.intensity}</li> : null}
-              {draft.emotionalTone ? <li>Tone: {draft.emotionalTone}</li> : null}
+              {toneSummary ? <li>Tone: {toneSummary}</li> : null}
+              {draft.secondaryEmotionTags?.length ? (
+                <li>Secondary: {draft.secondaryEmotionTags.join(", ")}</li>
+              ) : null}
               {draft.colorHex ? (
                 <li className="flex items-center gap-2">
                   Color: {draft.colorHex}
-                  <span className="inline-block h-4 w-4 rounded-full border" style={{ background: draft.colorHex }} />
+                  <span
+                    className="inline-block h-4 w-4 rounded-full border"
+                    style={{ background: draft.colorHex }}
+                  />
                 </li>
               ) : null}
             </ul>
@@ -187,7 +191,7 @@ export function CheckInFlow({ colorPresets }: CheckInFlowProps) {
         )}
       </CirceHudPanel>
 
-      <div className={styles.stepNav}>
+      <div className={styles.stepNavSticky}>
         <CommandButton variant="secondary" onClick={goBack}>
           Back
         </CommandButton>

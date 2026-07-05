@@ -59,7 +59,12 @@ export function CirceSettingsForm({ settings }: { settings: CirceUserSettings })
       </label>
       <label className="flex items-center gap-3 text-sm">
         <input type="checkbox" checked={local.lowStimulationMode} onChange={() => saveToggle("lowStimulationMode")} />
-        Low-stimulation mode
+        <span>
+          Low-stimulation mode
+          <span className="block text-xs text-muted-foreground">
+            Softens the CIRCE interface for overload days.
+          </span>
+        </span>
       </label>
       <CommandButton variant="secondary" onClick={handleExport}>
         Export JSON

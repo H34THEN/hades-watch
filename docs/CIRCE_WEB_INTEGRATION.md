@@ -36,6 +36,15 @@ Check-in step sub-routes redirect to the main check-in flow.
 npm run db:seed:circe
 ```
 
+## Phase 2 (emotion + color deepening)
+
+- L1/L2/L3 taxonomy selector + secondary tags — [CIRCE_EMOTION_TAXONOMY.md](./CIRCE_EMOTION_TAXONOMY.md)
+- Hue/saturation/brightness color field + recent colors — [CIRCE_COLOR_SYSTEM.md](./CIRCE_COLOR_SYSTEM.md)
+- Review filters (date, body, L1, color family, intensity, mode)
+- Patterns range/category filters with review links
+- Body map expand + filtered review links
+- Low-stimulation mode — [CIRCE_LOW_STIMULATION_MODE.md](./CIRCE_LOW_STIMULATION_MODE.md)
+
 ## Deferred
 
 - Photo memory (private scaffold only)

@@ -11,6 +11,7 @@ import {
   localDateKey,
 } from "@/lib/circe/queries";
 import type { CirceCheckInDraft } from "@/lib/circe/types";
+import { buildEmotionalToneFromTaxonomy } from "@/lib/circe/taxonomy";
 import { prisma } from "@/lib/prisma";
 
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
@@ -30,6 +31,14 @@ export async function createCirceCheckInEntry(
 
   const traits = draft.colorHex ? deriveColorTraits(draft.colorHex) : null;
   const recent = await getRecentCirceEntries(auth.id, 10);
+  const emotionalTone =
+    draft.emotionalTone ??
+    buildEmotionalToneFromTaxonomy({
+      emotionL1: draft.emotionL1,
+      emotionL2: draft.emotionL2,
+      emotionL3: draft.emotionL3,
+    }) ??
+    null;
 
   const entry = await prisma.circeEntry.create({
     data: {
@@ -39,8 +48,11 @@ export async function createCirceCheckInEntry(
       bodyArea: draft.bodyArea ?? null,
       bodySensation: draft.bodySensation ?? null,
       intensity: draft.intensity ?? null,
-      emotionalTone: draft.emotionalTone ?? null,
-      secondaryEmotionTags: draft.secondaryEmotionTags ?? undefined,
+      emotionalTone,
+      emotionL1: draft.emotionL1 ?? null,
+      emotionL2: draft.emotionL2 ?? null,
+      emotionL3: draft.emotionL3 ?? null,
+      secondaryEmotionTags: draft.secondaryEmotionTags?.length ? draft.secondaryEmotionTags : undefined,
       colorHex: draft.colorHex ?? null,
       colorHue: traits?.hue ?? null,
       colorSaturation: traits?.saturation ?? null,
@@ -145,6 +157,7 @@ export async function updateCirceSettings(input: {
   });
 
   revalidatePath("/arcane-tools/circe/settings");
+  revalidatePath("/arcane-tools/circe", "layout");
   return { ok: true };
 }
 

@@ -8,6 +8,7 @@ type ReflectionContext = {
     | "bodySensation"
     | "intensity"
     | "emotionalTone"
+    | "emotionL1"
     | "colorHex"
     | "colorTemperature"
     | "colorBrightnessLabel"
@@ -41,6 +42,10 @@ export function generateReflection(ctx: ReflectionContext): string {
   const toneRepeats = countRecent(recentEntries, "emotionalTone", entry.emotionalTone);
   if (toneRepeats >= 2 && entry.emotionalTone && !["Skip", "Not Sure", "Unknown"].includes(entry.emotionalTone)) {
     return `${entry.emotionalTone} appeared in recent entries. No need to decide what it means yet.`;
+  }
+
+  if (entry.emotionL1 && entry.emotionL1 !== "Body-Led / Unknown") {
+    return `I saved this with you. ${entry.emotionL1} was nearby. Quiet records are allowed.`;
   }
 
   if (entry.bodyArea && entry.bodyArea !== "Skip" && entry.emotionalTone && entry.emotionalTone !== "Skip") {

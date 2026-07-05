@@ -231,6 +231,7 @@
 - **Volunteer Board / Help Exchange:** `/community/volunteer` — see `docs/VOLUNTEER_BOARD.md`
 - **Seed:** `db:seed:volunteer-board`
 - **CIRCE / Arcane Tools:** private mood & body telemetry at `/arcane-tools/circe` — see `docs/CIRCE_WEB_INTEGRATION.md`, `docs/ARCANE_TOOLS.md`
+- **CIRCE Phase 2:** L1/L2/L3 taxonomy, color field picker, review filters, patterns/body-map polish — see `docs/CIRCE_EMOTION_TAXONOMY.md`, `docs/CIRCE_COLOR_SYSTEM.md`
 - **Seed:** `db:seed:circe`
 
 ## Phase 12 — Text MMO Playable Loops
