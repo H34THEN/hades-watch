@@ -56,6 +56,7 @@
     "db:seed:forum-quests": "tsx prisma/scripts/seed-forum-quests.ts",
     "db:seed:guild-projects": "tsx prisma/scripts/seed-guild-projects.ts",
     "db:seed:volunteer-board": "tsx prisma/scripts/seed-volunteer-board.ts",
+    "db:seed:circe": "prisma generate && tsx prisma/scripts/seed-circe.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh"
   },
   "dependencies": {

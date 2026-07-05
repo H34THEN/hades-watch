@@ -1,7 +1,7 @@
 import type { RoleName, UserAccountStatus } from "@/generated/prisma/client";
 import { isAdmin, isModerator } from "@/lib/auth/roles";
 
-export type NavSectionId = "command" | "mmo" | "archive" | "social" | "account" | "public";
+export type NavSectionId = "command" | "mmo" | "archive" | "arcane" | "social" | "account" | "public";
 
 export type NavLinkAccess =
   | "public"
@@ -79,6 +79,15 @@ export const NAV_GROUPS: NavGroupConfig[] = [
     ],
   },
   {
+    id: "arcane",
+    label: "Arcane Tools",
+    terminalLabel: "ARCANE",
+    links: [
+      { href: "/arcane-tools", label: "Arcane Tools Hub", access: "approved" },
+      { href: "/arcane-tools/circe", label: "CIRCE", access: "approved", description: "Private emotional telemetry companion" },
+    ],
+  },
+  {
     id: "account",
     label: "Account",
     terminalLabel: "ACCOUNT",
@@ -90,6 +99,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
       { href: "/notifications", label: "Notifications", access: "approved" },
       { href: "/profile/badges", label: "Badge Case", access: "authenticated" },
       { href: "/profile/relic-zone", label: "Relic Zone", access: "approved" },
+      { href: "/arcane-tools/circe", label: "CIRCE", access: "approved", description: "Private emotional telemetry" },
       { href: "/profile/world", label: "Profile World", access: "authenticated" },
       { href: "/profile/edit", label: "Legacy Profile Edit", access: "approved" },
       { href: "/profile/avatar", label: "Avatar Builder", access: "approved" },
@@ -187,6 +197,9 @@ export function getActiveNavSection(pathname: string): NavSectionId | null {
   }
   if (pathname.startsWith("/archive")) {
     return "archive";
+  }
+  if (pathname.startsWith("/arcane-tools")) {
+    return "arcane";
   }
   if (pathname === "/profile" || pathname.startsWith("/profile/") || pathname.startsWith("/pending-approval")) {
     return "account";

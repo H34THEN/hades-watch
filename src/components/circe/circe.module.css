@@ -1,0 +1,166 @@
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--hw-width-dashboard, 72rem);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.panel {
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.92);
+  box-shadow: 0 0 0 1px hsl(320 100% 60% / 0.08), inset 0 1px 0 hsl(320 100% 60% / 0.06);
+}
+
+.panelMagenta {
+  border-color: hsl(320 80% 55% / 0.45);
+}
+
+.headerTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1.35rem, 3.5vw, 1.85rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.headerSubtitle {
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.55;
+  max-width: 42rem;
+}
+
+.statusBanner {
+  margin-bottom: 1rem;
+  padding: 0.65rem 1rem;
+  border: 2px solid hsl(320 80% 55% / 0.5);
+  background: hsl(320 45% 18% / 0.85);
+  color: hsl(320 30% 92%);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.statusOk {
+  border-color: hsl(142 70% 45% / 0.5);
+  background: hsl(142 35% 12% / 0.9);
+  color: hsl(142 60% 78%);
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+
+.cardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.actionCard {
+  padding: 1.15rem 1.25rem;
+  min-height: 5.5rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.actionCard:hover {
+  border-color: hsl(320 80% 55% / 0.55);
+  box-shadow: 0 0 24px hsl(320 100% 50% / 0.08);
+}
+
+.actionLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(320 70% 70%);
+}
+
+.actionTitle {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  padding: 0.55rem 0.85rem;
+  border: 2px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.6);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.chip:hover {
+  border-color: hsl(320 70% 55% / 0.45);
+}
+
+.chipSelected {
+  border-color: hsl(320 80% 55%);
+  background: hsl(320 40% 16% / 0.85);
+  box-shadow: 0 0 16px hsl(320 100% 50% / 0.12);
+}
+
+.colorOrb {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: 9999px;
+  border: 3px solid hsl(var(--border));
+  box-shadow: 0 0 32px hsl(var(--foreground) / 0.08);
+}
+
+.barTrack {
+  height: 0.65rem;
+  background: hsl(var(--muted) / 0.35);
+  border: 1px solid hsl(var(--border));
+}
+
+.barFill {
+  height: 100%;
+  background: linear-gradient(90deg, hsl(320 70% 45%), hsl(142 60% 42%));
+}
+
+.privacy {
+  padding: 1rem 1.1rem;
+  border: 1px dashed hsl(var(--border));
+  font-size: 0.8125rem;
+  color: hsl(var(--muted-foreground));
+  line-height: 1.55;
+}
+
+.stepNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  align-items: center;
+}
+
+.dimMode {
+  filter: brightness(0.72);
+}
+
+.pulseDot {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 9999px;
+  background: hsl(320 70% 55%);
+  box-shadow: 0 0 40px hsl(320 100% 50% / 0.35);
+}
+
+@media (max-width: 640px) {
+  .chip {
+    min-height: 2.75rem;
+  }
+}

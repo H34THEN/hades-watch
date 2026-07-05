@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { PageShell } from "@/components/layout/PageShell";
+import styles from "@/components/mmo/expanded-play.module.css";
+import circeStyles from "@/components/circe/circe.module.css";
+import { requireApprovedAuth } from "@/lib/auth/session";
+
+export const metadata = {
+  title: "Arcane Tools",
+  description: "Private utilities and companion systems for the Underwatch.",
+};
+
+const FUTURE_TOOLS = [
+  { title: "Signal Reader", note: "Coming later" },
+  { title: "k0R34DER", note: "Coming later" },
+  { title: "4R3S", note: "Coming later" },
+  { title: "Device Sync", note: "Coming later" },
+];
+
+export default async function ArcaneToolsPage() {
+  await requireApprovedAuth();
+
+  return (
+    <PageShell variant="dashboard" scanlines>
+      <div className={styles.inner}>
+        <header className="mb-8">
+          <h1 className={styles.heroTitle}>Arcane Tools</h1>
+          <p className={styles.heroSubtitle}>
+            Private utilities, signal instruments, and companion systems for the Underwatch.
+          </p>
+        </header>
+
+        <div className={styles.grid}>
+          <Link href="/arcane-tools/circe" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.panelMagenta} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Companion</p>
+              <h2 className={circeStyles.actionTitle}>CIRCE</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Private emotional telemetry, mood colors, body signals, pattern review, and regulation
+                tools.
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open CIRCE</p>
+            </article>
+          </Link>
+
+          {FUTURE_TOOLS.map((tool) => (
+            <div
+              key={tool.title}
+              className={`${circeStyles.panel} ${circeStyles.actionCard} rounded-sm opacity-50`}
+            >
+              <p className={circeStyles.actionLabel}>Future</p>
+              <h2 className={circeStyles.actionTitle}>{tool.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{tool.note}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </PageShell>
+  );
+}

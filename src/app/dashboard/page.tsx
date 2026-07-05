@@ -116,6 +116,11 @@ export default async function DashboardPage() {
             <CommandButton size="sm">Open Profile</CommandButton>
           </Link>
         </DashboardCard>
+        <DashboardCard title="CIRCE" description="Private body & mood telemetry" icon={<span>◐</span>}>
+          <Link href="/arcane-tools/circe">
+            <CommandButton size="sm">Open CIRCE</CommandButton>
+          </Link>
+        </DashboardCard>
         <DashboardCard title="Themes" description="Switch visual identity" icon={<span>◇</span>}>
           <Link href="/themes">
             <CommandButton size="sm">Theme Registry</CommandButton>

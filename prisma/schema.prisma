@@ -336,6 +336,8 @@ model User {
   adminRewardGrantsReceived    AdminRewardGrantAudit[] @relation("AdminRewardRecipient")
   rewardGrants                 RewardGrant[]
   onboardingProgress           OnboardingProgress[]
+  circeEntries                 CirceEntry[]
+  circeUserSettings            CirceUserSettings?
   forumProfile                 ForumProfile?
   forumSignatureAssets         ForumSignatureAsset[]
   forumUserPreference          ForumUserPreference?
@@ -3000,4 +3002,112 @@ model OnboardingProgress {
 
   @@unique([userId, stepSlug])
   @@index([userId])
+}
+
+enum CirceEntryMode {
+  BODY_CHECKIN
+  REGULATION
+  QUICK_NOTE
+}
+
+enum CirceEntrySource {
+  WEB
+  DEVICE
+  ANDROID
+}
+
+model CirceEntry {
+  id                    String           @id @default(cuid())
+  userId                String
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+  localDate             String?
+  entryMode             CirceEntryMode   @default(BODY_CHECKIN)
+  source                CirceEntrySource @default(WEB)
+  sourceDeviceId        String?
+  externalEntryId       String?
+  bodyArea              String?
+  bodySensation         String?
+  intensity             Int?
+  emotionalTone         String?
+  secondaryEmotionTags  Json?
+  colorHex              String?
+  colorHue              Float?
+  colorSaturation       Float?
+  colorValue            Float?
+  colorFamily           String?
+  colorTemperature      String?
+  colorBrightnessLabel  String?
+  colorSaturationLabel  String?
+  note                  String?          @db.Text
+  reflection            String?          @db.Text
+  regulationType        String?
+  regulationDurationSec Int?
+  regulationCompleted   Boolean?
+  regulationSteps       Int?
+  regulationRounds      Int?
+  regulationPaceMs      Int?
+  photoAttached         Boolean          @default(false)
+  photoId               String?
+  photoPath             String?
+  photoConsent          Boolean          @default(false)
+  photoTrainingOk       Boolean          @default(false)
+  privateLocked         Boolean          @default(true)
+  trainingOk            Boolean          @default(false)
+  deletedAt             DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, localDate])
+  @@index([userId, entryMode])
+}
+
+model CirceEmotionTaxonomy {
+  id               String  @id @default(cuid())
+  l1               String
+  l1Description    String? @db.Text
+  l2               String
+  l2Description    String? @db.Text
+  l3               String
+  l3Description    String? @db.Text
+  colorPlaceholder String?
+  sortOrder        Int     @default(0)
+  active           Boolean @default(true)
+
+  @@index([l1])
+  @@index([l2])
+  @@index([l3])
+}
+
+model CirceColorPreset {
+  id        String  @id @default(cuid())
+  label     String
+  hex       String
+  sortOrder Int     @default(0)
+  active    Boolean @default(true)
+}
+
+model CirceRegulationTool {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String
+  description String? @db.Text
+  steps       Json?
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+}
+
+model CirceUserSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  soundCuesEnabled   Boolean  @default(false)
+  reducedMotion      Boolean  @default(false)
+  lowStimulationMode Boolean  @default(false)
+  defaultPrivacy     String   @default("PRIVATE")
+  deviceSyncEnabled  Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

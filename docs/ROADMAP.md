@@ -230,6 +230,8 @@
 - **Seeds:** `db:seed:forum-quests`, `db:seed:guild-projects`
 - **Volunteer Board / Help Exchange:** `/community/volunteer` — see `docs/VOLUNTEER_BOARD.md`
 - **Seed:** `db:seed:volunteer-board`
+- **CIRCE / Arcane Tools:** private mood & body telemetry at `/arcane-tools/circe` — see `docs/CIRCE_WEB_INTEGRATION.md`, `docs/ARCANE_TOOLS.md`
+- **Seed:** `db:seed:circe`
 
 ## Phase 12 — Text MMO Playable Loops
 

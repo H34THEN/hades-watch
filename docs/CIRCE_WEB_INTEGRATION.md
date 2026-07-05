@@ -1,0 +1,46 @@
+# CIRCE Web Integration
+
+Source brief: [HADES_WATCH_CIRCE_WEB_INTEGRATION_BRIEF.md](./HADES_WATCH_CIRCE_WEB_INTEGRATION_BRIEF.md)
+
+## Routes
+
+| Route | Purpose |
+|-------|---------|
+| `/arcane-tools` | Hub |
+| `/arcane-tools/circe` | CIRCE home |
+| `/arcane-tools/circe/check-in` | Body-first check-in (multi-step) |
+| `/arcane-tools/circe/reflection/[entryId]` | Post-save reflection |
+| `/arcane-tools/circe/review` | Timeline with filters |
+| `/arcane-tools/circe/review/[entryId]` | Entry detail + delete |
+| `/arcane-tools/circe/patterns` | Gentle pattern observations |
+| `/arcane-tools/circe/body-map` | Ranked body area bars |
+| `/arcane-tools/circe/regulate` | Regulation library |
+| `/arcane-tools/circe/regulate/*` | Individual tools |
+| `/arcane-tools/circe/settings` | Preferences, export, delete all |
+| `/arcane-tools/circe/device` | Device sync placeholder |
+
+Check-in step sub-routes redirect to the main check-in flow.
+
+## Server layer
+
+- `src/lib/circe/queries.ts` — user-scoped reads
+- `src/lib/circe/actions.ts` — create entry, regulation session, delete, export, settings
+
+## Components
+
+`src/components/circe/*` — shell, selectors, color picker, breathing pacer, review, patterns, body map.
+
+## Seed
+
+```bash
+npm run db:seed:circe
+```
+
+## Deferred
+
+- Photo memory (private scaffold only)
+- Device/Android sync (placeholder)
+- AI reflection
+- Profile World / Field Log auto-publish (never by default)
+
+See also: [CIRCE_PRIVACY.md](./CIRCE_PRIVACY.md), [CIRCE_DATA_MODEL.md](./CIRCE_DATA_MODEL.md)
