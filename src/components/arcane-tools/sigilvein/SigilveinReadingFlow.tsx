@@ -5,10 +5,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinCastingSurface } from "@/components/arcane-tools/sigilvein/SigilveinCastingSurface";
+import { SigilveinCastVisualStep } from "@/components/arcane-tools/sigilvein/SigilveinCastVisualStep";
 import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-tools/sigilvein/SigilveinManualCastPicker";
 import { SigilveinPouchDraw } from "@/components/arcane-tools/sigilvein/SigilveinPouchDraw";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
-import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
 import { SigilveinSpreadPicker } from "@/components/arcane-tools/sigilvein/SigilveinSpreadPicker";
@@ -119,11 +119,10 @@ export function SigilveinReadingFlow({
   const [castReady, setCastReady] = useState(false);
   const [manualPicks, setManualPicks] = useState<ManualPick[]>([]);
   const [dailyLocked, setDailyLocked] = useState(false);
-  const [castVisualReady, setCastVisualReady] = useState(false);
   const [resultTick, setResultTick] = useState(0);
 
   const lowStim = cardAnimation === "off" || settings.plainLanguageMode;
-  const showScatterVisual = settings.scatterAnimation && !lowStim;
+  const useCastVisualStep = settings.scatterAnimation;
 
   const resultReading = useMemo(() => {
     if (step !== "result" && step !== "cast-visual") return null;
@@ -232,8 +231,7 @@ export function SigilveinReadingFlow({
     }
 
     setResultTick((n) => n + 1);
-    const nextStep = showScatterVisual ? "cast-visual" : "result";
-    if (nextStep === "cast-visual") setCastVisualReady(false);
+    const nextStep = useCastVisualStep ? "cast-visual" : "result";
     router.push(`/arcane-tools/sigilvein/read?spread=${spreadSlug}&step=${nextStep}`);
   }
 
@@ -274,36 +272,15 @@ export function SigilveinReadingFlow({
 
   if (step === "cast-visual" && resultReading && spreadSlug) {
     return (
-      <div className={cn(lowStim && styles.lowStim, "space-y-6")}>
-        <SigilveinScatterCast
-          spreadSlug={spreadSlug}
-          castRunes={resultReading.castRunes}
-          seed={resultReading.generatedAt}
-          backgroundSlug={settings.castingBackgroundSlug}
-          customBackgroundUrl={settings.customBackgroundUrl}
-          customBackgroundDataUrl={settings.customBackgroundDataUrl}
-          dimBackground={settings.dimBackground}
-          lowStim={lowStim}
-          scatterEnabled={settings.scatterAnimation}
-          forceGlyphFallback={settings.forceGlyphFallback}
-          onComplete={() => setCastVisualReady(true)}
-        />
-        <p className="text-xs text-muted-foreground text-center">
-          Decorative scatter rotation is not a reversed rune. Orientation is Clear or Shadow Signal only.
-        </p>
-        <div className={styles.stepNav}>
-          <CommandButton
-            onClick={() => goTo("result")}
-            disabled={!castVisualReady && showScatterVisual}
-          >
-            {castVisualReady ? "View Signal Return" : "Sorting…"}
-          </CommandButton>
-          <CommandButton variant="secondary" onClick={() => goTo("shuffle")}>
-            Back
-          </CommandButton>
-        </div>
-        <SigilveinSafetyNotice compact />
-      </div>
+      <SigilveinCastVisualStep
+        key={resultReading.generatedAt}
+        spreadSlug={spreadSlug}
+        reading={resultReading}
+        lowStim={lowStim}
+        themeSlug={themeSlug}
+        forceGlyphFallback={settings.forceGlyphFallback}
+        onBack={() => goTo("shuffle")}
+      />
     );
   }
 

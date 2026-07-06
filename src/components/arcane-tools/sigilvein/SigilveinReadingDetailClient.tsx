@@ -6,7 +6,7 @@ import { SigilveinExportPanel } from "@/components/arcane-tools/sigilvein/Sigilv
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
-import { loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
+import { loadSigilveinSettings, runeCastSizePx } from "@/lib/arcane-tools/sigilvein/settings";
 import { resolveSigilveinRuneTheme } from "@/lib/arcane-tools/sigilvein/themes";
 import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
@@ -89,11 +89,11 @@ export function SigilveinReadingDetailClient({
             customBackgroundDataUrl={settings.customBackgroundDataUrl}
             dimBackground={settings.dimBackground}
             lowStim
-            scatterEnabled={false}
             forceGlyphFallback={settings.forceGlyphFallback}
             showStatus={false}
             initialState="sorted"
             themeSlug={archivedTheme}
+            runeCastSizePx={runeCastSizePx(settings.runeCastSize)}
           />
         </section>
       ) : null}
@@ -109,11 +109,12 @@ export function SigilveinReadingDetailClient({
             customBackgroundDataUrl={settings.customBackgroundDataUrl}
             dimBackground={settings.dimBackground}
             lowStim={lowStim}
-            scatterEnabled={settings.replayScatterAnimation}
             forceGlyphFallback={settings.forceGlyphFallback}
             showStatus
-            initialState={lowStim ? "sorted" : undefined}
+            initialState={lowStim ? "sorted" : "idle"}
+            replayAutoOrganize={settings.replayScatterAnimation && !lowStim}
             themeSlug={archivedTheme}
+            runeCastSizePx={runeCastSizePx(settings.runeCastSize)}
           />
         </section>
       ) : null}

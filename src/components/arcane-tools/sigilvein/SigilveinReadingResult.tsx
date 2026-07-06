@@ -10,7 +10,7 @@ import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { countOrientations, normalizeCastRunes, orientationLabel, shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
 import { exportReadingMarkdown } from "@/lib/arcane-tools/sigilvein/export";
-import { castModeLabel, loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
+import { castModeLabel, loadSigilveinSettings, runeCastSizePx } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinDisplayMode, SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { SIGILVEIN_DISCLAIMER } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
@@ -97,7 +97,7 @@ export function SigilveinReadingResult({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `sigilvein-${reading.spreadSlug}-${Date.now()}.md`;
+    a.download = `sigilvein-${reading.spreadSlug}-${reading.generatedAt.replace(/[:.]/g, "-")}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -115,10 +115,11 @@ export function SigilveinReadingResult({
             customBackgroundDataUrl={customBackgroundDataUrl}
             dimBackground={dimBackground}
             lowStim={lowStim}
-            scatterEnabled={false}
             forceGlyphFallback={forceGlyphFallback}
             showStatus={false}
             initialState="sorted"
+            runeCastSizePx={runeCastSizePx(exportDefaults.runeCastSize)}
+            themeSlug={themeSlug}
           />
         </section>
       ) : null}

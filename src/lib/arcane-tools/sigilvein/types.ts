@@ -76,6 +76,8 @@ export type SigilveinReadingPayload = {
   generatedAt: string;
 };
 
+export type SigilveinRuneCastSize = "small" | "medium" | "large" | "max";
+
 export type SigilveinUserSettings = {
   defaultSpreadSlug: string;
   defaultCastMode: SigilveinCastMode;
@@ -93,6 +95,7 @@ export type SigilveinUserSettings = {
   dimBackground: boolean;
   scatterAnimation: boolean;
   forceGlyphFallback: boolean;
+  runeCastSize: SigilveinRuneCastSize;
   defaultDailySpreadSlug: "single-glyph" | "underworld-thread";
   defaultLedgerView: "list" | "grid" | "compact";
   showDailyGlyphOnDashboard: boolean;
@@ -125,7 +128,7 @@ export type SigilveinCastingBackground = {
   id: string;
   slug: string;
   name: string;
-  type: "built-in" | "user-upload" | "solid";
+  type: "built-in" | "user-upload" | "solid" | "asset";
   imageUrl?: string;
   color?: string;
   overlayClass?: string;
@@ -147,6 +150,6 @@ export const SIGILVEIN_MOTTO =
 export const SIGILVEIN_DISCLAIMER =
   "SIGILVEIN is a symbolic reflection tool for journaling, creativity, and entertainment. It does not provide guaranteed predictions, diagnosis, or professional advice. Your agency remains central.";
 
-export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v4";
+export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v5";
 
 export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes";

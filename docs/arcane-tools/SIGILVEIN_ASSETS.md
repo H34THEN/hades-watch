@@ -108,7 +108,7 @@ npm run assets:sigilvein -- --strict
 
 ## Casting surface backgrounds
 
-Built-in CSS backgrounds (no image files):
+### Built-in CSS backgrounds (no image files)
 
 - `black-glass-terminal` (default)
 - `bone-stone-table`
@@ -119,14 +119,46 @@ Built-in CSS backgrounds (no image files):
 - `dead-index-archive-cloth`
 - `solid-low-stim`
 
-Custom options (localStorage MVP):
+### Image asset backgrounds
+
+**Source (authoring):**
+
+```txt
+src/components/sigilvein_runes/backgrounds/
+```
+
+**Public runtime path:**
+
+```txt
+public/assets/arcane-tools/sigilvein/backgrounds/
+```
+
+Accepted types: `.png`, `.jpg`, `.jpeg`, `.webp`. Ignores `.md`, `.txt`, `.gitkeep`, hidden files.
+
+Filenames are normalized on copy (lowercase, spaces/underscores → hyphens).
+
+**Manifest:** `src/lib/arcane-tools/sigilvein/background-assets.generated.ts` (auto-generated)
+
+**Helpers:** `src/lib/arcane-tools/sigilvein/background-assets.ts`, `backgrounds.ts`
+
+`npm run assets:sigilvein` copies backgrounds and regenerates the manifest. Output includes:
+
+```txt
+SIGILVEIN background assets
+Found X background file(s).
+Copied X background(s) to public/assets/arcane-tools/sigilvein/backgrounds.
+```
+
+### Custom options (localStorage)
 
 - Safe image URL
 - Local file upload (PNG/JPEG/WebP, max 2 MB) stored as data URL in browser only
 
-Settings: `/arcane-tools/sigilvein/settings`
+Settings: `/arcane-tools/sigilvein/settings` and Daily Glyph **Glyph Settings** panel.
 
-Components: `SigilveinCastingSurface`, `SigilveinBackgroundPicker`, `SigilveinScatterCast`
+Components: `SigilveinCastingSurface`, `SigilveinBackgroundPicker`, `SigilveinCastVisualSettingsRow`, `SigilveinScatterCast`
+
+See `docs/arcane-tools/SIGILVEIN_CASTING_SURFACE.md` for manual Organize flow and responsive sizing.
 
 ### Upload safety
 
@@ -138,6 +170,6 @@ Components: `SigilveinCastingSurface`, `SigilveinBackgroundPicker`, `SigilveinSc
 
 ### Scatter cast
 
-Runes scatter on the casting surface, then sort into spread layout. Decorative scatter rotation is not “reversed” orientation — Clear/Shadow Signal remains badge + meaning only.
+Runes scatter on the casting surface and **stay scattered** until the user presses **Organize**. Decorative scatter rotation is not “reversed” orientation — Clear/Shadow Signal remains badge + meaning only.
 
-Reduced motion / scatter off: sorted layout only.
+Reduced motion: static scatter; manual Organize still required unless scatter cast is disabled in settings (skips visual step).

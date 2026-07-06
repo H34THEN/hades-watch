@@ -3,7 +3,8 @@
 .castingSurface {
   position: relative;
   width: 100%;
-  min-height: min(420px, 70vw);
+  min-height: clamp(280px, 48vh, 560px);
+  max-height: min(62vh, 620px);
   border: 2px solid hsl(var(--border));
   border-radius: 2px;
   overflow: hidden;
@@ -13,8 +14,41 @@
 .castingSurfaceInner {
   position: relative;
   width: 100%;
+  height: 100%;
   min-height: inherit;
-  aspect-ratio: 4 / 3;
+  max-height: inherit;
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 768px) {
+  .castingSurface {
+    min-height: 260px;
+    max-height: 52vh;
+  }
+
+  .castingSurfaceInner {
+    aspect-ratio: 4 / 3;
+  }
+}
+
+@media (max-width: 480px) {
+  .castingSurface {
+    min-height: 240px;
+    max-height: 48vh;
+  }
+
+  .castingSurfaceInner {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+.castControlBar {
+  background: hsl(var(--background) / 0.92);
+  backdrop-filter: blur(6px);
+  border: 1px solid hsl(var(--border));
+  border-radius: 2px;
+  padding: 0.75rem;
+  margin-bottom: 0.25rem;
 }
 
 .surfaceBg {
@@ -154,9 +188,11 @@
 }
 
 .backgroundSwatchPreview {
+  position: relative;
   min-height: 2.5rem;
   border: 1px solid hsl(var(--border) / 0.5);
   margin-bottom: 0.35rem;
+  overflow: hidden;
 }
 
 .scatterStatus {

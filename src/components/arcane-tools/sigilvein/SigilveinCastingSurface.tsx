@@ -20,7 +20,7 @@ export function SigilveinCastingSurface({
   children?: React.ReactNode;
 }) {
   const bg = resolveCastingBackground(backgroundSlug, customBackgroundUrl, customBackgroundDataUrl);
-  const isImageBg = bg.type === "user-upload" && bg.imageUrl;
+  const isImageBg = (bg.type === "user-upload" || bg.type === "asset") && bg.imageUrl;
 
   return (
     <div className={cn(sigilStyles.castingSurface, className)} aria-label="Casting surface">

@@ -1,4 +1,4 @@
-import type { SigilveinUserSettings, SigilveinCastMode, SigilveinShadowMode, SigilveinDisplayMode } from "@/lib/arcane-tools/sigilvein/types";
+import type { SigilveinUserSettings, SigilveinCastMode, SigilveinShadowMode, SigilveinDisplayMode, SigilveinRuneCastSize } from "@/lib/arcane-tools/sigilvein/types";
 import { SIGILVEIN_SETTINGS_KEY } from "@/lib/arcane-tools/sigilvein/types";
 
 export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
@@ -18,6 +18,7 @@ export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
   dimBackground: true,
   scatterAnimation: true,
   forceGlyphFallback: false,
+  runeCastSize: "medium",
   defaultDailySpreadSlug: "single-glyph",
   defaultLedgerView: "list",
   showDailyGlyphOnDashboard: true,
@@ -29,7 +30,7 @@ export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
   exportIncludeImageReferences: false,
 };
 
-const LEGACY_KEYS = ["sigilvein-settings-v3", "sigilvein-settings-v2", "sigilvein-settings-v1"];
+const LEGACY_KEYS = ["sigilvein-settings-v4", "sigilvein-settings-v3", "sigilvein-settings-v2", "sigilvein-settings-v1"];
 
 export function loadSigilveinSettings(): SigilveinUserSettings {
   if (typeof window === "undefined") return DEFAULT_SIGILVEIN_SETTINGS;
@@ -80,4 +81,30 @@ export function shadowModeLabel(mode: SigilveinShadowMode): string {
     "deep-shadow": "Deep Shadow",
   };
   return map[mode];
+}
+
+const RUNE_CAST_SIZE_PX: Record<SigilveinRuneCastSize, number> = {
+  small: 72,
+  medium: 96,
+  large: 120,
+  max: 144,
+};
+
+export function runeCastSizePx(size: SigilveinRuneCastSize): number {
+  return RUNE_CAST_SIZE_PX[size];
+}
+
+export function runeCastSizeLabel(size: SigilveinRuneCastSize): string {
+  const labels: Record<SigilveinRuneCastSize, string> = {
+    small: "Small",
+    medium: "Medium",
+    large: "Large",
+    max: "Max",
+  };
+  return labels[size];
+}
+
+/** Nearest PNG asset tier for cast surface display sizes */
+export function runeCastAssetTier(px: number): 96 | 144 {
+  return px >= 120 ? 144 : 96;
 }

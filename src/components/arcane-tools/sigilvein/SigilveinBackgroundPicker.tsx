@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
-import {
-  SIGILVEIN_BUILTIN_BACKGROUNDS,
-} from "@/lib/arcane-tools/sigilvein/backgrounds";
+import { SIGILVEIN_BUILTIN_BACKGROUNDS } from "@/lib/arcane-tools/sigilvein/backgrounds";
+import { getSigilveinBackgroundAssets } from "@/lib/arcane-tools/sigilvein/background-assets";
 import type { SigilveinUserSettings } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +27,7 @@ export function SigilveinBackgroundPicker({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const assetBackgrounds = getSigilveinBackgroundAssets();
 
   function handleFile(file: File | null) {
     if (!file) return;
@@ -56,27 +57,68 @@ export function SigilveinBackgroundPicker({
         Backgrounds are stored locally in this browser. Do not use sensitive images in shared URLs.
       </p>
 
-      <div className={sigilStyles.backgroundPickerGrid}>
-        {SIGILVEIN_BUILTIN_BACKGROUNDS.map((bg) => (
-          <button
-            key={bg.slug}
-            type="button"
-            className={cn(
-              sigilStyles.backgroundSwatch,
-              settings.castingBackgroundSlug === bg.slug && sigilStyles.backgroundSwatchSelected,
-            )}
-            onClick={() =>
-              onChange({
-                castingBackgroundSlug: bg.slug,
-                customBackgroundDataUrl: "",
-              })
-            }
-          >
-            <div className={cn(sigilStyles.backgroundSwatchPreview, bg.overlayClass)} />
-            <span className="text-xs">{bg.name}</span>
-          </button>
-        ))}
+      <div>
+        <p className={styles.sectionLabel}>Built-in</p>
+        <div className={sigilStyles.backgroundPickerGrid}>
+          {SIGILVEIN_BUILTIN_BACKGROUNDS.map((bg) => (
+            <button
+              key={bg.slug}
+              type="button"
+              className={cn(
+                sigilStyles.backgroundSwatch,
+                settings.castingBackgroundSlug === bg.slug && sigilStyles.backgroundSwatchSelected,
+              )}
+              onClick={() =>
+                onChange({
+                  castingBackgroundSlug: bg.slug,
+                  customBackgroundDataUrl: "",
+                })
+              }
+            >
+              <div className={cn(sigilStyles.backgroundSwatchPreview, bg.overlayClass)} />
+              <span className="text-xs">{bg.name}</span>
+              <span className="text-[10px] text-muted-foreground">Built-in</span>
+            </button>
+          ))}
+        </div>
       </div>
+
+      {assetBackgrounds.length ? (
+        <div>
+          <p className={styles.sectionLabel}>Image assets</p>
+          <div className={sigilStyles.backgroundPickerGrid}>
+            {assetBackgrounds.map((bg) => (
+              <button
+                key={bg.slug}
+                type="button"
+                className={cn(
+                  sigilStyles.backgroundSwatch,
+                  settings.castingBackgroundSlug === bg.slug && sigilStyles.backgroundSwatchSelected,
+                )}
+                onClick={() =>
+                  onChange({
+                    castingBackgroundSlug: bg.slug,
+                    customBackgroundDataUrl: "",
+                  })
+                }
+              >
+                <div className={sigilStyles.backgroundSwatchPreview}>
+                  <Image
+                    src={bg.publicPath}
+                    alt=""
+                    fill
+                    className="object-cover"
+                    sizes="80px"
+                    unoptimized
+                  />
+                </div>
+                <span className="text-xs">{bg.displayName}</span>
+                <span className="text-[10px] text-muted-foreground">Asset</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       <label className="block text-sm">
         Custom background URL (optional)
@@ -93,9 +135,6 @@ export function SigilveinBackgroundPicker({
           className={cn(styles.input, "mt-1 w-full")}
         />
       </label>
-      <p className="text-xs text-muted-foreground">
-        Custom background upload will connect here. For now, use built-in backgrounds or a safe image URL.
-      </p>
 
       <div>
         <input

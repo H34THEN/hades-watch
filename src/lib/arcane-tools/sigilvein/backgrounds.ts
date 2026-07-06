@@ -1,4 +1,5 @@
 import type { SigilveinCastingBackground } from "@/lib/arcane-tools/sigilvein/types";
+import { resolveSigilveinBackgroundAsset } from "@/lib/arcane-tools/sigilvein/background-assets";
 
 export const SIGILVEIN_BUILTIN_BACKGROUNDS: SigilveinCastingBackground[] = [
   {
@@ -90,8 +91,20 @@ export function resolveCastingBackground(
       overlayClass: "sigilvein-bg-custom",
     };
   }
+  const assetBg = resolveSigilveinBackgroundAsset(backgroundSlug);
+  if (assetBg) return assetBg;
   return (
     SIGILVEIN_BACKGROUND_BY_SLUG[backgroundSlug] ??
     SIGILVEIN_BUILTIN_BACKGROUNDS.find((b) => b.isDefault)!
   );
+}
+
+/** Resolve slug or custom URL to a casting background descriptor */
+export function resolveSigilveinBackground(
+  slugOrUrl?: string,
+  customUrl?: string,
+  customDataUrl?: string,
+): SigilveinCastingBackground | null {
+  if (!slugOrUrl) return null;
+  return resolveCastingBackground(slugOrUrl, customUrl, customDataUrl);
 }

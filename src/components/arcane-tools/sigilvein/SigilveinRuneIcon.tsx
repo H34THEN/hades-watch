@@ -20,6 +20,8 @@ export type SigilveinRuneIconProps = {
   glyph: string;
   runeName: string;
   size?: 48 | 96 | 144 | 256 | 512;
+  /** Render at this pixel size while loading nearest asset tier from `size` */
+  displaySizePx?: number;
   orientation?: SigilveinRuneOrientation;
   variant?: SigilveinRuneIconVariant;
   themeSlug?: string;
@@ -36,6 +38,7 @@ export function SigilveinRuneIcon({
   glyph,
   runeName,
   size,
+  displaySizePx,
   orientation,
   variant,
   themeSlug: themeSlugProp,
@@ -48,10 +51,11 @@ export function SigilveinRuneIcon({
 }: SigilveinRuneIconProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const ctxThemeSlug = useSigilveinThemeSlug(themeSlugProp);
-  const px = sizeToPixels(size ?? variantToSize(variant));
+  const assetPx = sizeToPixels(size ?? variantToSize(variant));
+  const renderPx = displaySizePx ?? assetPx;
   const { path: src, resolvedTheme } = resolveSigilveinRuneImagePath(
     runeSlug,
-    px as 48 | 96 | 144 | 256 | 512,
+    assetPx as 48 | 96 | 144 | 256 | 512,
     ctxThemeSlug,
   );
   const alt = getSigilveinRuneAlt(runeSlug, resolvedTheme) || `Rune ${runeName}, SIGILVEIN glyph icon`;
@@ -72,10 +76,10 @@ export function SigilveinRuneIcon({
     <Image
       src={src}
       alt={alt}
-      width={px}
-      height={px}
+      width={renderPx}
+      height={renderPx}
       className={cn(sigilStyles.runeImg, "w-full h-full")}
-      style={{ width: px, height: px, maxWidth: px, maxHeight: px }}
+      style={{ width: renderPx, height: renderPx, maxWidth: renderPx, maxHeight: renderPx }}
       onError={() => setImageFailed(true)}
       unoptimized
       priority={priority}
@@ -84,7 +88,7 @@ export function SigilveinRuneIcon({
   ) : (
     <span
       className="font-serif leading-none select-none"
-      style={{ fontSize: Math.round(px * 0.55) }}
+      style={{ fontSize: Math.round(renderPx * 0.55) }}
       aria-hidden={!!ariaOrientation}
       data-theme={resolvedTheme}
     >
@@ -95,12 +99,12 @@ export function SigilveinRuneIcon({
   return (
     <span
       className={frameClass}
-      style={{ width: showLabel ? undefined : px, minWidth: px }}
+      style={{ width: showLabel ? undefined : renderPx, minWidth: renderPx }}
       role={useImage ? undefined : "img"}
       aria-label={ariaOrientation ? `Rune ${runeName}, ${ariaOrientation}` : `Rune ${runeName}`}
       data-theme={resolvedTheme}
     >
-      <span className="inline-flex items-center justify-center" style={{ width: px, height: px }}>
+      <span className="inline-flex items-center justify-center" style={{ width: renderPx, height: renderPx }}>
         {iconInner}
       </span>
       {showLabel ? (

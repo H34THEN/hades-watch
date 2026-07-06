@@ -13,7 +13,7 @@ SIGILVEIN is a Hades Watch Arcane Tool for Elder Futhark-inspired rune casting: 
 | `/arcane-tools/sigilvein/daily` | Daily Glyph (seeded daily cast) |
 | `/arcane-tools/sigilvein/ledger` | Private saved readings (Signal Ledger v2) |
 | `/arcane-tools/sigilvein/reading/[readingId]` | Saved reading detail + replay modes |
-| `/arcane-tools/sigilvein/settings` | Local preferences (v3) |
+| `/arcane-tools/sigilvein/settings` | Local preferences (v5) |
 
 Aliases: `/arcane-tools/glyphvein`, `/arcane-tools/runes`, `/arcane-tools/glyphs` → SIGILVEIN home.  
 `/arcane-tools/sigilvein/today` → `/daily`. `/arcane-tools/sigilvein/history` → `/ledger`.
@@ -23,9 +23,11 @@ Aliases: `/arcane-tools/glyphvein`, `/arcane-tools/runes`, `/arcane-tools/glyphs
 1. Choose casting pattern (spread)
 2. Question / intention (optional)
 3. Cast options (mode, shadow, display, animation)
-4. Open the vein (cast)
-5. Signal return (results)
-6. Save / notes / export
+4. Open the vein (cast on shuffle step)
+5. **Cast visual** (when scatter enabled) — scatter, sit with field, Organize, read signal
+6. Signal return (results, save, export)
+
+See `docs/arcane-tools/SIGILVEIN_CASTING_SURFACE.md` for control bar, manual Organize, rune size, and responsive surface.
 
 ## Cast modes
 
@@ -50,10 +52,10 @@ Motto: *The glyph is not the command. The signal is not the cage. The vein retur
 ## Phase 2 (assets + scatter)
 
 - EVA-theme 512×512 PNG runes at `/assets/arcane-tools/sigilvein/runes/eva-theme/`
-- `npm run assets:sigilvein` — copy/validate from source folder
-- Scatter cast visual → sort into spread pattern → text reading output
-- Built-in + custom casting surface backgrounds (localStorage)
-- See `docs/arcane-tools/SIGILVEIN_ASSETS.md`
+- `npm run assets:sigilvein` — copy/validate rune themes + background images
+- Scatter cast visual with **manual Organize** → spread layout → text reading output
+- Built-in + asset directory + custom casting surface backgrounds (localStorage)
+- See `docs/arcane-tools/SIGILVEIN_ASSETS.md`, `SIGILVEIN_CASTING_SURFACE.md`, `SIGILVEIN_SETTINGS.md`
 
 ## Phase 3 (daily glyph + ledger deepening)
 
@@ -62,7 +64,7 @@ Motto: *The glyph is not the command. The signal is not the cage. The vein retur
 - Saved reading replay: Readable Result, Visual Spread, Replay Scatter (visual only)
 - Markdown export v2 + copy/download with option flags
 - Optional CIRCE Journal Echo (explicit, one-way)
-- Settings v4 (`sigilvein-settings-v4`) with rune image theme selection
+- Settings v5 (`sigilvein-settings-v5`) with rune cast size, background assets, daily glyph settings panel
 - See `docs/arcane-tools/SIGILVEIN_THEMES.md`, `SIGILVEIN_REWARDS.md`
 - Arcane Tools dashboard Today&apos;s Glyph preview card
 - See `docs/arcane-tools/SIGILVEIN_DAILY_GLYPH.md`, `SIGILVEIN_SIGNAL_LEDGER.md`, `SIGILVEIN_EXPORTS.md`, `SIGILVEIN_CIRCE_ECHO.md`
