@@ -1,6 +1,7 @@
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { orientationLabel } from "@/lib/arcane-tools/sigilvein/casting";
 import { getSigilveinRuneImagePath } from "@/lib/arcane-tools/sigilvein/assets";
+import { buildPositionGlyphTranslation, buildPositionVeinQuestion } from "@/lib/arcane-tools/sigilvein/position-interpretation";
 import { generateReadingSummary } from "@/lib/arcane-tools/sigilvein/summary";
 import { SIGILVEIN_DEFAULT_THEME_SLUG } from "@/lib/arcane-tools/sigilvein/themes";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
@@ -52,6 +53,14 @@ export function exportReadingMarkdown(
     const meaning = cast.orientation === "shadow" ? rune.shadowMeaning : rune.uprightMeaning;
     const keywords =
       cast.orientation === "shadow" ? rune.shadowKeywords : rune.uprightKeywords;
+    const glyphTranslation = buildPositionGlyphTranslation({
+      spreadSlug: reading.spreadSlug,
+      runeSlug: cast.runeSlug,
+      orientation: cast.orientation ?? "upright",
+      positionLabel: cast.positionLabel,
+      positionMeaning: cast.positionMeaning,
+    });
+    const veinQuestion = buildPositionVeinQuestion(cast);
 
     lines.push(`### ${i + 1}. ${cast.positionLabel}`);
     lines.push("");
@@ -67,11 +76,13 @@ export function exportReadingMarkdown(
     lines.push("");
     lines.push(`**Position Meaning:** ${cast.positionMeaning}`);
     lines.push("");
-    lines.push(`**Glyph Translation:** ${meaning}`);
+    lines.push(`**Core Rune Meaning:** ${meaning}`);
+    lines.push("");
+    lines.push(`**Glyph Translation:** ${glyphTranslation}`);
     lines.push("");
     lines.push(`**Hades Watch Signal:** ${rune.hadesWatchSignal}`);
     lines.push("");
-    lines.push(`**Vein Question:** ${rune.reflectionPrompt}`);
+    lines.push(`**Vein Question:** ${veinQuestion}`);
     lines.push("");
     if (options.includeCulturalNotes && rune.culturalNote) {
       lines.push(`**Cultural / Safety Note:** ${rune.culturalNote}`);

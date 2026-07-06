@@ -4,11 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
+import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { countOrientations, normalizeCastRunes, orientationLabel, shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
+import { buildPositionGlyphTranslation, buildPositionVeinQuestion } from "@/lib/arcane-tools/sigilvein/position-interpretation";
 import { exportReadingMarkdown } from "@/lib/arcane-tools/sigilvein/export";
 import { castModeLabel, loadSigilveinSettings, runeCastSizePx } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinDisplayMode, SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
@@ -33,6 +35,7 @@ export function SigilveinReadingResult({
   dimBackground = true,
   forceGlyphFallback = false,
   themeSlug,
+  compactSafety = false,
 }: {
   reading: SigilveinReadingPayload;
   journalNotes?: string | null;
@@ -51,6 +54,7 @@ export function SigilveinReadingResult({
   dimBackground?: boolean;
   forceGlyphFallback?: boolean;
   themeSlug?: string;
+  compactSafety?: boolean;
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
@@ -150,6 +154,15 @@ export function SigilveinReadingResult({
           const keywords = isShadow ? rune.shadowKeywords : rune.uprightKeywords;
           const key = `${cast.positionId}-${cast.runeSlug}`;
           const isOpen = expanded.has(key);
+          const glyphTranslation = buildPositionGlyphTranslation({
+            spreadSlug: reading.spreadSlug,
+            runeSlug: cast.runeSlug,
+            orientation: cast.orientation ?? "upright",
+            positionLabel: cast.positionLabel,
+            positionMeaning: cast.positionMeaning,
+            plainLanguage,
+          });
+          const veinQuestion = buildPositionVeinQuestion(cast);
 
           return (
             <article key={key} className={styles.readingCard}>
@@ -187,13 +200,17 @@ export function SigilveinReadingResult({
                     ))}
                   </div>
                   <p className="mt-3 text-sm">{plainLanguage ? simplifyText(meaning) : meaning}</p>
+                  <div className="mt-3 rounded-sm border border-border/60 bg-card/30 p-3">
+                    <p className={styles.sectionLabel}>Glyph Translation</p>
+                    <p className="mt-2 text-sm">{glyphTranslation}</p>
+                  </div>
                   <p className="mt-3 text-sm">
                     <span className={styles.sectionLabel}>Hades Watch Signal</span>
                     <br />
                     {rune.hadesWatchSignal}
                   </p>
                   <p className="mt-3 text-sm italic text-muted-foreground">
-                    Vein Question: {rune.reflectionPrompt}
+                    Vein Question: {veinQuestion}
                   </p>
                   {showCulturalNotes && rune.culturalNote ? (
                     <button
@@ -228,9 +245,15 @@ export function SigilveinReadingResult({
         </div>
       ) : null}
 
-      <SigilveinSafetyNotice compact={displayMode !== "plain"} />
+      {compactSafety ? (
+        <SigilveinSafetyDropdown className="mb-3" />
+      ) : (
+        <SigilveinSafetyNotice compact={displayMode !== "plain"} />
+      )}
 
-      <p className="mt-4 text-xs text-muted-foreground">{SIGILVEIN_DISCLAIMER}</p>
+      {!compactSafety ? (
+        <p className="mt-4 text-xs text-muted-foreground">{SIGILVEIN_DISCLAIMER}</p>
+      ) : null}
 
       <div className={styles.stepNav}>
         {onSave && isAuthenticated ? (

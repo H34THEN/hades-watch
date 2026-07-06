@@ -6,15 +6,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinCastingSurface } from "@/components/arcane-tools/sigilvein/SigilveinCastingSurface";
 import { SigilveinCastOptionsCollapsible } from "@/components/arcane-tools/sigilvein/SigilveinCastOptionsCollapsible";
+import { SigilveinCompactSpreadStrip } from "@/components/arcane-tools/sigilvein/SigilveinCompactSpreadStrip";
 import { SigilveinCirceJournalSavePanel } from "@/components/arcane-tools/sigilvein/SigilveinCirceJournalSavePanel";
 import { SigilveinCastVisualStep } from "@/components/arcane-tools/sigilvein/SigilveinCastVisualStep";
 import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-tools/sigilvein/SigilveinManualCastPicker";
 import { SigilveinPouchDraw } from "@/components/arcane-tools/sigilvein/SigilveinPouchDraw";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
-import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
+import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
 import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import styles from "@/components/arcane-tools/oracle.module.css";
+import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
 import { saveSigilveinReading } from "@/lib/actions/sigilvein";
 import { shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
 import {
@@ -26,7 +28,7 @@ import {
   SIGILVEIN_PENDING_READING_KEY,
   SIGILVEIN_PENDING_SCATTER_KEY,
 } from "@/lib/arcane-tools/sigilvein/reading";
-import { loadSigilveinSettings, castModeLabel, displayModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
+import { loadSigilveinSettings, castModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
 import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
 import type {
   SigilveinCastMode,
@@ -370,42 +372,51 @@ export function SigilveinReadingFlow({
             </CommandButton>
           </div>
 
-          <div className="mt-6">
-            <SigilveinSafetyNotice compact />
+          <div className="mt-4">
+            <SigilveinSafetyDropdown />
           </div>
         </section>
       ) : null}
 
       {step === "shuffle" ? (
-        <section className={`${styles.panel} rounded-sm space-y-4`}>
-          <div className={styles.stepNav}>
-            {castMode === "manual" ? (
-              <CommandButton
-                onClick={handleCast}
-                disabled={manualPicks.some((p) => !p.runeSlug)}
-              >
-                Cast Glyphs
-              </CommandButton>
-            ) : !pouchActive ? (
-              <CommandButton onClick={handleCast}>Cast Glyphs</CommandButton>
-            ) : castReady ? null : (
-              <CommandButton disabled>Casting…</CommandButton>
-            )}
-            <CommandButton variant="secondary" onClick={() => goTo("question")}>
-              Back
-            </CommandButton>
+        <section className={cn(sigilStyles.castViewport, `${styles.panel} rounded-sm`)}>
+          <div className={sigilStyles.castCompactTopRow}>
+            <SigilveinSafetyDropdown />
+            <SigilveinCompactSpreadStrip
+              spread={spread}
+              meta={`${castModeLabel(castMode)} · ${shadowModeLabel(shadowMode)}`}
+            />
           </div>
 
-          <h2 className={styles.sectionLabel}>Open the Vein</h2>
-          <p className="text-sm text-muted-foreground">
-            {spread.runeCount} glyph{spread.runeCount === 1 ? "" : "s"} · {spread.title} ·{" "}
-            {castModeLabel(castMode)} · {shadowModeLabel(shadowMode)} · {displayModeLabel(displayMode)}
-          </p>
+          <div className={sigilStyles.castControlRow}>
+            <div className={sigilStyles.castButtonGroup}>
+              {castMode === "manual" ? (
+                <CommandButton
+                  size="sm"
+                  onClick={handleCast}
+                  disabled={manualPicks.some((p) => !p.runeSlug)}
+                >
+                  Cast Glyphs
+                </CommandButton>
+              ) : !pouchActive ? (
+                <CommandButton size="sm" onClick={handleCast}>
+                  Cast Glyphs
+                </CommandButton>
+              ) : castReady ? null : (
+                <CommandButton size="sm" disabled>
+                  Casting…
+                </CommandButton>
+              )}
+              <CommandButton size="sm" variant="secondary" onClick={() => goTo("question")}>
+                Back
+              </CommandButton>
+            </div>
+          </div>
 
           {castMode === "manual" ? (
             <SigilveinManualCastPicker key={spread.slug} spread={spread} onChange={setManualPicks} />
           ) : (
-            <>
+            <div className={sigilStyles.castSurfaceWrap}>
               <SigilveinCastingSurface
                 backgroundSlug={settings.castingBackgroundSlug}
                 customBackgroundUrl={settings.customBackgroundUrl}
@@ -421,23 +432,22 @@ export function SigilveinReadingFlow({
                   executeCast(getDailyUserKey(userId), localDateKey());
                 }}
               />
-            </>
+            </div>
           )}
-
-          <SigilveinSafetyNotice compact />
         </section>
       ) : null}
 
       {step === "result" && !resultReading ? (
         <section className={`${styles.panel} rounded-sm`}>
-          <p className="text-sm text-muted-foreground">No reading in session. Cast glyphs to continue.</p>
+          <SigilveinSafetyDropdown />
+          <p className="mt-3 text-sm text-muted-foreground">No reading in session. Cast glyphs to continue.</p>
           <div className={styles.stepNav}>
             <CommandButton onClick={() => goTo("shuffle")}>Return to Cast</CommandButton>
             <Link href="/arcane-tools/sigilvein">
               <CommandButton variant="secondary">New Cast</CommandButton>
             </Link>
           </div>
-          <SigilveinSafetyNotice compact />
+          <SigilveinSafetyDropdown />
         </section>
       ) : null}
     </div>

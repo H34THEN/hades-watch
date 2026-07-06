@@ -1,16 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { SIGILVEIN_PENDING_SCATTER_KEY } from "@/lib/arcane-tools/sigilvein/reading";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SigilveinCastControlBar } from "@/components/arcane-tools/sigilvein/SigilveinCastControlBar";
 import { SigilveinCastVisualSettingsRow } from "@/components/arcane-tools/sigilvein/SigilveinCastVisualSettingsRow";
+import { SigilveinCompactSpreadStrip } from "@/components/arcane-tools/sigilvein/SigilveinCompactSpreadStrip";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
-import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
+import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
-import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
 import styles from "@/components/arcane-tools/oracle.module.css";
+import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
+import { SIGILVEIN_PENDING_SCATTER_KEY } from "@/lib/arcane-tools/sigilvein/reading";
 import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
 import {
   loadSigilveinSettings,
@@ -66,6 +67,19 @@ export function SigilveinCastVisualStep({
   const canOrganize = visualState === "scattered";
   const canContinue = visualState === "sorted";
 
+  const statusHint = useMemo(() => {
+    if (visualState === "scattered") {
+      return "Stones scattered — press Organize when ready. Scatter placement is visual only.";
+    }
+    if (visualState === "casting" || visualState === "sorting") {
+      return "Cast in motion…";
+    }
+    if (visualState === "sorted") {
+      return "Pattern organized — read position meanings below or continue to save.";
+    }
+    return null;
+  }, [visualState]);
+
   const handleCast = useCallback(() => {
     if (!canCast) return;
     if (animateScatter) {
@@ -101,53 +115,60 @@ export function SigilveinCastVisualStep({
   if (!spread) return null;
 
   return (
-    <div className={cn(lowStim && styles.lowStim, "space-y-4")}>
-      <SigilveinSelectedSpreadBanner spread={spread} />
-
+    <div className={cn(lowStim && styles.lowStim, sigilStyles.castViewport)}>
       <SigilveinCastControlBar
         visualState={visualState}
         canCast={canCast}
         canOrganize={canOrganize}
         canContinue={canContinue}
+        statusHint={statusHint}
         onBack={onBack}
         onCast={handleCast}
         onOrganize={handleOrganize}
         onContinue={handleContinue}
+        leadingSlot={
+          <>
+            <SigilveinSafetyDropdown />
+            <SigilveinCompactSpreadStrip spread={spread} />
+          </>
+        }
+        settingsSlot={
+          <SigilveinCastVisualSettingsRow
+            compact
+            settings={liveSettings}
+            onChange={handleSettingsPatch}
+          />
+        }
       />
 
-      <SigilveinCastVisualSettingsRow settings={liveSettings} onChange={handleSettingsPatch} />
-
-      <SigilveinScatterCast
-        spreadSlug={spreadSlug}
-        castRunes={reading.castRunes}
-        seed={reading.generatedAt}
-        visualState={visualState}
-        backgroundSlug={liveSettings.castingBackgroundSlug}
-        customBackgroundUrl={liveSettings.customBackgroundUrl}
-        customBackgroundDataUrl={liveSettings.customBackgroundDataUrl}
-        dimBackground={liveSettings.dimBackground}
-        lowStim={lowStim}
-        forceGlyphFallback={forceGlyphFallback}
-        themeSlug={themeSlug}
-        runeCastSizePx={runePx}
-        interactive
-      />
-
-      {visualState === "scattered" ? (
-        <div className="space-y-1 text-xs text-muted-foreground">
-          <p>The stones are scattered. You may sit with the field before organizing the cast.</p>
-          <p>Scatter placement is visual only. Press Organize when you are ready to read the selected pattern.</p>
-        </div>
-      ) : null}
+      <div className={sigilStyles.castSurfaceWrap}>
+        <SigilveinScatterCast
+          spreadSlug={spreadSlug}
+          castRunes={reading.castRunes}
+          seed={reading.generatedAt}
+          visualState={visualState}
+          backgroundSlug={liveSettings.castingBackgroundSlug}
+          customBackgroundUrl={liveSettings.customBackgroundUrl}
+          customBackgroundDataUrl={liveSettings.customBackgroundDataUrl}
+          dimBackground={liveSettings.dimBackground}
+          lowStim={lowStim}
+          forceGlyphFallback={forceGlyphFallback}
+          themeSlug={themeSlug}
+          runeCastSizePx={runePx}
+          interactive
+          showStatus={false}
+        />
+      </div>
 
       {visualState === "sorted" ? (
-        <section className="space-y-4 border-t border-border pt-4">
+        <section className="mt-3 space-y-3 border-t border-border pt-3 overflow-y-auto max-h-[42dvh]">
           <SigilveinReadingResult
             reading={reading}
             displayMode={reading.displayMode}
             lowStim={lowStim}
             forceGlyphFallback={forceGlyphFallback}
             themeSlug={themeSlug}
+            compactSafety
           />
           <p className="text-sm">
             <Link href={`/arcane-tools/sigilvein/read?spread=${spreadSlug}&step=result`} className="text-primary hover:underline">
@@ -156,12 +177,6 @@ export function SigilveinCastVisualStep({
           </p>
         </section>
       ) : null}
-
-      <p className="text-center text-xs text-muted-foreground">
-        Decorative scatter rotation is not a reversed rune. Orientation is Clear or Shadow Signal only.
-      </p>
-
-      <SigilveinSafetyNotice compact />
     </div>
   );
 }

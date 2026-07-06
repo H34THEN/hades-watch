@@ -1,6 +1,7 @@
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
 import { countOrientations } from "@/lib/arcane-tools/sigilvein/casting";
+import { buildPositionHighlightLine } from "@/lib/arcane-tools/sigilvein/position-interpretation";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 
 export function generateReadingSummary(reading: SigilveinReadingPayload): string {
@@ -27,10 +28,26 @@ export function generateReadingSummary(reading: SigilveinReadingPayload): string
           .join(", ")
       : null;
 
+  const positionHighlights = reading.castRunes
+    .slice(0, 4)
+    .map((cast) =>
+      buildPositionHighlightLine({
+        spreadSlug: reading.spreadSlug,
+        runeSlug: cast.runeSlug,
+        orientation: cast.orientation ?? "upright",
+        positionLabel: cast.positionLabel,
+        positionMeaning: cast.positionMeaning,
+      }),
+    )
+    .filter(Boolean);
+
   const parts = [
     `This cast gathers around ${themeList}.`,
     aettSummary ? `Aett emphasis may include ${aettSummary}.` : null,
     spread?.purpose ? `Spread purpose: ${spread.purpose}` : null,
+    positionHighlights.length
+      ? `Position lenses: ${positionHighlights.join(" ")}`
+      : null,
     shadow > 0
       ? `${shadow} Shadow Signal${shadow === 1 ? "" : "s"} suggest the reading may point toward blockage or hidden process rather than failure — not a curse, only a quieter layer beneath the clear signal.`
       : null,
