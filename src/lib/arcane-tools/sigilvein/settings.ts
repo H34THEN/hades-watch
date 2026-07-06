@@ -29,7 +29,7 @@ export const DEFAULT_SIGILVEIN_SETTINGS: SigilveinUserSettings = {
   exportIncludeImageReferences: false,
 };
 
-const LEGACY_KEYS = ["sigilvein-settings-v2", "sigilvein-settings-v1"];
+const LEGACY_KEYS = ["sigilvein-settings-v3", "sigilvein-settings-v2", "sigilvein-settings-v1"];
 
 export function loadSigilveinSettings(): SigilveinUserSettings {
   if (typeof window === "undefined") return DEFAULT_SIGILVEIN_SETTINGS;

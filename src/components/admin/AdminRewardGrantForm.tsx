@@ -16,6 +16,7 @@ const GRANT_TYPES = [
   "reputation",
   "lore_unlock",
   "recognition",
+  "rune_theme",
 ] as const;
 
 interface UserOption {
@@ -102,6 +103,13 @@ export function AdminRewardGrantForm({ users, defaultRecipientId }: AdminRewardG
           />
         </div>
       </div>
+
+      {grantType === "rune_theme" && (
+        <p className="text-xs text-muted-foreground">
+          Use unlock key e.g. <code className="font-mono">sigilvein.theme.k0r3-v31ns</code>. Seeds via{" "}
+          <code className="font-mono">npm run db:seed:rewards</code>.
+        </p>
+      )}
 
       {grantType === "reputation" && (
         <div className="grid gap-4 sm:grid-cols-2">

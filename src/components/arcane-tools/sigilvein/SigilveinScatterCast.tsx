@@ -33,6 +33,7 @@ export function SigilveinScatterCast({
   onComplete,
   showStatus = true,
   initialState,
+  themeSlug,
 }: {
   spreadSlug: string;
   castRunes: SigilveinCastRune[];
@@ -47,6 +48,7 @@ export function SigilveinScatterCast({
   onComplete?: () => void;
   showStatus?: boolean;
   initialState?: SigilveinCastVisualState;
+  themeSlug?: string;
 }) {
   const skipScatter = lowStim || !scatterEnabled;
   const sortedPlacements = useMemo(
@@ -146,6 +148,7 @@ export function SigilveinScatterCast({
                 variant="spread"
                 orientation={cast?.orientation}
                 forceFallback={forceGlyphFallback}
+                themeSlug={themeSlug}
                 lowStim={lowStim}
                 priority
               />

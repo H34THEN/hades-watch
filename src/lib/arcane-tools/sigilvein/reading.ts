@@ -17,6 +17,7 @@ export function buildSigilveinReadingPayload(input: {
   castMode: SigilveinCastMode;
   shadowMode: SigilveinShadowMode;
   displayMode: SigilveinDisplayMode;
+  themeSlug?: string;
   castRunes: SigilveinCastRune[];
 }): SigilveinReadingPayload {
   const spread = SIGILVEIN_SPREAD_BY_SLUG[input.spreadSlug];
@@ -29,6 +30,7 @@ export function buildSigilveinReadingPayload(input: {
     castMode: input.castMode,
     shadowMode: input.shadowMode,
     displayMode: input.displayMode,
+    themeSlug: input.themeSlug,
     question: input.question?.trim() || undefined,
     intention: input.intention?.trim() || undefined,
     castRunes,

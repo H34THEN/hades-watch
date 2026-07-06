@@ -7,6 +7,8 @@ import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/Sigi
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
+import { resolveSigilveinRuneTheme } from "@/lib/arcane-tools/sigilvein/themes";
+import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +26,13 @@ export function SigilveinReadingDetailClient({
   tags: string[];
 }) {
   const settings = loadSigilveinSettings();
+  const { unlockedKeys } = useSigilveinTheme();
   const [mode, setMode] = useState<ReplayMode>("readable");
+
+  const archivedTheme = resolveSigilveinRuneTheme(
+    reading.themeSlug ?? settings.runeImageTheme,
+    unlockedKeys,
+  );
 
   const scatterSeed = readingId;
   const lowStim = !settings.replayScatterAnimation;
@@ -66,6 +74,7 @@ export function SigilveinReadingDetailClient({
           lowStim={settings.cardAnimation === "off"}
           isAuthenticated
           forceGlyphFallback={settings.forceGlyphFallback}
+          themeSlug={archivedTheme}
         />
       ) : null}
 
@@ -84,6 +93,7 @@ export function SigilveinReadingDetailClient({
             forceGlyphFallback={settings.forceGlyphFallback}
             showStatus={false}
             initialState="sorted"
+            themeSlug={archivedTheme}
           />
         </section>
       ) : null}
@@ -103,6 +113,7 @@ export function SigilveinReadingDetailClient({
             forceGlyphFallback={settings.forceGlyphFallback}
             showStatus
             initialState={lowStim ? "sorted" : undefined}
+            themeSlug={archivedTheme}
           />
         </section>
       ) : null}

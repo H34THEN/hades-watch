@@ -15,6 +15,7 @@ import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { localDateKey, getDailyUserKey } from "@/lib/arcane-tools/sigilvein/reading";
+import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import { cn } from "@/lib/utils";
 
 export function SigilveinDailyGlyphPanel({
@@ -30,6 +31,7 @@ export function SigilveinDailyGlyphPanel({
 }) {
   const router = useRouter();
   const settings = loadSigilveinSettings();
+  const { themeSlug } = useSigilveinTheme();
   const [spreadSlug, setSpreadSlug] = useState<DailyGlyphSpreadSlug>(
     initialSpread ?? settings.defaultDailySpreadSlug,
   );
@@ -62,7 +64,7 @@ export function SigilveinDailyGlyphPanel({
     }
     setSaving(true);
     setStatus(null);
-    const result = await saveSigilveinReading(reading, note, ["daily"]);
+    const result = await saveSigilveinReading({ ...reading, themeSlug }, note, ["daily"]);
     setSaving(false);
     if (!result.ok) {
       setStatus(result.error);

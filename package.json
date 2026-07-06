@@ -41,6 +41,7 @@
     "assets:registry": "tsx scripts/generate-avatar-imported-registry.ts",
     "assets:sync": "npm run assets:migrate && npm run assets:registry",
     "assets:sigilvein": "tsx scripts/prepare-sigilvein-assets.ts",
+    "db:seed:rewards": "tsx prisma/scripts/seed-unlockable-rewards.ts",
     "db:seed:chat": "prisma generate && tsx prisma/scripts/seed-chat-rooms.ts",
     "db:seed:net-neighbors": "tsx prisma/scripts/seed-net-neighbors.ts",
     "db:cleanup:chat": "tsx prisma/scripts/cleanup-chat-messages.ts",

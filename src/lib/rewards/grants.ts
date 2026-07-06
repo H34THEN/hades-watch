@@ -5,6 +5,7 @@ import type {
 import { recordReputationEvent } from "@/lib/community/reputation";
 import { grantLootBySlug, grantLoreUnlockBySlug } from "@/lib/mmo/text-mmo-rewards";
 import type { GrantReason } from "@/lib/rewards/grant-constants";
+import { grantRewardToUser, revokeRewardFromUser } from "@/lib/rewards/unlocks";
 import { prisma } from "@/lib/prisma";
 
 export type { GrantReason } from "@/lib/rewards/grant-constants";
@@ -121,6 +122,20 @@ export async function adminGrantReward(input: AdminGrantInput): Promise<{ ok: tr
       if (!lootOk) return { ok: false, error: "Cosmetic/recognition reward not found as loot slug." };
       break;
     }
+    case "rune_theme": {
+      const result = await grantRewardToUser({
+        userId: recipientId,
+        unlockType: "rune_theme",
+        unlockKey: grantSlug,
+        sourceType: input.sourceType ?? "admin_grant",
+        sourceId: input.sourceSlug ?? grantSlug,
+        grantedById: actorId,
+        reason: input.reason,
+        metadata: input.adminNote ? { adminNote: input.adminNote } : undefined,
+      });
+      if (!result.ok) return result;
+      break;
+    }
     default:
       return { ok: false, error: "Unsupported grant type." };
   }
@@ -176,6 +191,11 @@ export async function adminRevokeReward(input: AdminGrantInput): Promise<{ ok: t
       });
       break;
     }
+    case "rune_theme": {
+      const result = await revokeRewardFromUser(recipientId, "rune_theme", grantSlug);
+      if (!result.ok) return result;
+      break;
+    }
     default:
       return { ok: false, error: "Revoke not supported for this grant type." };
   }
@@ -185,7 +205,7 @@ export async function adminRevokeReward(input: AdminGrantInput): Promise<{ ok: t
 }
 
 export async function getUserRewardSummary(userId: string) {
-  const [badges, loot, avatarUnlocks, titles, lore, reputation, audits] = await Promise.all([
+  const [badges, loot, avatarUnlocks, titles, lore, reputation, audits, unlocks] = await Promise.all([
     prisma.userBadge.findMany({
       where: { userId },
       include: { badge: { select: { slug: true, name: true } } },
@@ -219,7 +239,11 @@ export async function getUserRewardSummary(userId: string) {
         actor: { select: { name: true, email: true } },
       },
     }),
+    prisma.userUnlock.findMany({
+      where: { userId, revokedAt: null },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
-  return { badges, loot, avatarUnlocks, titles, lore, reputation, audits };
+  return { badges, loot, avatarUnlocks, titles, lore, reputation, audits, userUnlocks: unlocks };
 }

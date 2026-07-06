@@ -43,6 +43,7 @@ export async function saveSigilveinReading(
       castMode: reading.castMode,
       shadowMode: reading.shadowMode,
       displayMode: reading.displayMode,
+      themeSlug: reading.themeSlug ?? null,
       question: reading.question ?? null,
       intention: reading.intention ?? null,
       castRunes,

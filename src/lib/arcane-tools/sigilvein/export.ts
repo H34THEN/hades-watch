@@ -1,7 +1,8 @@
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
 import { orientationLabel } from "@/lib/arcane-tools/sigilvein/casting";
+import { getSigilveinRuneImagePath } from "@/lib/arcane-tools/sigilvein/assets";
 import { generateReadingSummary } from "@/lib/arcane-tools/sigilvein/summary";
-import { SIGILVEIN_ASSET_BASE } from "@/lib/arcane-tools/sigilvein/types";
+import { SIGILVEIN_DEFAULT_THEME_SLUG } from "@/lib/arcane-tools/sigilvein/themes";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { SIGILVEIN_DISCLAIMER, SIGILVEIN_MOTTO } from "@/lib/arcane-tools/sigilvein/types";
 
@@ -59,7 +60,9 @@ export function exportReadingMarkdown(
     lines.push(`**Orientation:** ${orientationLabel(cast.orientation)}`);
     lines.push(`**Keywords:** ${keywords.join(", ")}`);
     if (options.includeImageReferences) {
-      lines.push(`**Asset:** ${SIGILVEIN_ASSET_BASE}/${rune.slug}.png`);
+      const theme = reading.themeSlug ?? SIGILVEIN_DEFAULT_THEME_SLUG;
+      const assetPath = getSigilveinRuneImagePath(rune.slug, undefined, theme);
+      lines.push(`**Asset:** ${assetPath ?? `${theme}/${rune.slug}.png`}`);
     }
     lines.push("");
     lines.push(`**Position Meaning:** ${cast.positionMeaning}`);

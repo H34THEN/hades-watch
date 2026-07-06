@@ -14,7 +14,7 @@ Owner and Admin only. Server-side permission checks on all grant actions.
 
 ## Grant types
 
-badge, loot, avatar_unlock, title, profile_cosmetic, reputation, lore_unlock, recognition (via loot slug)
+badge, loot, avatar_unlock, title, profile_cosmetic, reputation, lore_unlock, recognition, **rune_theme** (SIGILVEIN unlockable themes)
 
 ## Required fields
 

@@ -19,6 +19,7 @@ Private, user-scoped saved casts.
 | `summary` | Text? | template-generated |
 | `journalNotes` | Text? | user notes |
 | `tags` | Json? | user tags (string array) |
+| `themeSlug` | String? | rune image theme used at cast time |
 | `isPrivate` | Boolean | default true |
 | `deletedAt` | DateTime? | soft delete |
 
@@ -38,7 +39,14 @@ Private, user-scoped saved casts.
 
 ## Settings
 
-Stored in `localStorage` under `sigilvein-settings-v3` (migrates from v2/v1). No DB model.
+Stored in `localStorage` under `sigilvein-settings-v4` (migrates from v3/v2/v1). No DB model.
+
+## Unlock models (Phase 4)
+
+- `UnlockableReward` — catalog (`unlockType`, `unlockKey`, `displayName`, `metadata`, `active`)
+- `UserUnlock` — per-user grants (`userId`, `unlockType`, `unlockKey`, `sourceType`, `grantedById`, `reason`, `revokedAt`)
+
+See `docs/arcane-tools/SIGILVEIN_REWARDS.md`.
 
 ## Pending session reading
 

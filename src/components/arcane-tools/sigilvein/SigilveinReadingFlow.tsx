@@ -12,6 +12,7 @@ import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/Sigilv
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
 import { SigilveinSpreadPicker } from "@/components/arcane-tools/sigilvein/SigilveinSpreadPicker";
+import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { saveSigilveinReading } from "@/lib/actions/sigilvein";
 import { shadowModeLabel } from "@/lib/arcane-tools/sigilvein/casting";
@@ -99,6 +100,7 @@ export function SigilveinReadingFlow({
   const searchParams = useSearchParams();
   const router = useRouter();
   const settings = loadSigilveinSettings();
+  const { themeSlug } = useSigilveinTheme();
 
   const spreadSlug = searchParams.get("spread");
   const stepParam = searchParams.get("step");
@@ -214,6 +216,7 @@ export function SigilveinReadingFlow({
       castMode,
       shadowMode,
       displayMode,
+      themeSlug,
       castRunes,
     });
 

@@ -1,120 +1,210 @@
 #!/usr/bin/env tsx
 /**
- * Copies EVA-theme rune PNGs from source to public/assets and validates all 24 slugs.
+ * Copies SIGILVEIN rune PNGs from source theme folders to public/assets.
  * Usage: npm run assets:sigilvein
  */
 import fs from "node:fs";
 import path from "node:path";
+import {
+  basenameToRuneSlug,
+  normalizeRuneBasename,
+  REQUIRED_RUNE_SLUGS,
+  stripThemePrefix,
+} from "../src/lib/arcane-tools/sigilvein/rune-slug-normalize";
 
 const ROOT = process.cwd();
-const SOURCE_DIR = path.join(ROOT, "src/components/sigilvein_runes/eva_theme_runes");
-const TARGET_DIR = path.join(ROOT, "public/assets/arcane-tools/sigilvein/runes/eva-theme");
 
-const REQUIRED_SLUGS = [
-  "fehu", "uruz", "thurisaz", "ansuz", "raidho", "kenaz", "gebo", "wunjo",
-  "hagalaz", "nauthiz", "isa", "jera", "eihwaz", "perthro", "algiz", "sowilo",
-  "tiwaz", "berkano", "ehwaz", "mannaz", "laguz", "ingwaz", "dagaz", "othala",
-] as const;
-
-/** Map normalized basename (no ext) → canonical rune slug */
-const BASENAME_TO_SLUG: Record<string, string> = {
-  fehu: "fehu",
-  uruz: "uruz",
-  thurisaz: "thurisaz",
-  ansuz: "ansuz",
-  raidho: "raidho",
-  kenaz: "kenaz",
-  kaunaz: "kenaz",
-  gebo: "gebo",
-  gero: "gebo",
-  wunjo: "wunjo",
-  wunju: "wunjo",
-  hagalaz: "hagalaz",
-  nauthiz: "nauthiz",
-  naudiz: "nauthiz",
-  isa: "isa",
-  jera: "jera",
-  jara: "jera",
-  eihwaz: "eihwaz",
-  perthro: "perthro",
-  perthu: "perthro",
-  pertho: "perthro",
-  algiz: "algiz",
-  algez: "algiz",
-  sowilo: "sowilo",
-  sowulo: "sowilo",
-  tiwaz: "tiwaz",
-  teiwaz: "tiwaz",
-  berkano: "berkano",
-  berkana: "berkano",
-  ehwaz: "ehwaz",
-  enwaz: "ehwaz",
-  mannaz: "mannaz",
-  laguz: "laguz",
-  ingwaz: "ingwaz",
-  dagaz: "dagaz",
-  othala: "othala",
-  odal: "othala",
+type ThemeAssetConfig = {
+  slug: string;
+  sourceDir: string;
+  targetDir: string;
+  filenamePrefix: string | null;
+  placeholder?: boolean;
+  strict?: boolean;
 };
 
-function normalizeBasename(filename: string): string {
-  return path.basename(filename, path.extname(filename)).toLowerCase();
-}
+const SIGILVEIN_ASSET_THEMES: ThemeAssetConfig[] = [
+  {
+    slug: "eva-theme",
+    sourceDir: "src/components/sigilvein_runes/eva_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/eva-theme",
+    filenamePrefix: null,
+    strict: true,
+  },
+  {
+    slug: "k0r3-v31ns",
+    sourceDir: "src/components/sigilvein_runes/pomegranate_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/k0r3-v31ns",
+    filenamePrefix: "pomegranate",
+    strict: true,
+  },
+  {
+    slug: "black-clinic",
+    sourceDir: "src/components/sigilvein_runes/black_clinic_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/black-clinic",
+    filenamePrefix: "blackclinic",
+    placeholder: true,
+  },
+  {
+    slug: "oracular-circuit",
+    sourceDir: "src/components/sigilvein_runes/oracular_circuit_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/oracular-circuit",
+    filenamePrefix: "oracular",
+    placeholder: true,
+  },
+  {
+    slug: "daedalus-foundry",
+    sourceDir: "src/components/sigilvein_runes/daedalus_foundry_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/daedalus-foundry",
+    filenamePrefix: "daedalus",
+    placeholder: true,
+  },
+  {
+    slug: "styx-rat",
+    sourceDir: "src/components/sigilvein_runes/styx_rat_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/styx-rat",
+    filenamePrefix: "styxrat",
+    placeholder: true,
+  },
+  {
+    slug: "dead-index",
+    sourceDir: "src/components/sigilvein_runes/dead_index_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/dead-index",
+    filenamePrefix: "deadindex",
+    placeholder: true,
+  },
+  {
+    slug: "underwatch",
+    sourceDir: "src/components/sigilvein_runes/underwatch_theme_runes",
+    targetDir: "public/assets/arcane-tools/sigilvein/runes/underwatch",
+    filenamePrefix: "underwatch",
+    placeholder: true,
+  },
+];
 
-function main() {
-  const strict = process.argv.includes("--strict");
+type ThemeReport = {
+  slug: string;
+  copied: number;
+  normalized: { source: string; slug: string }[];
+  missing: string[];
+  unmapped: string[];
+  placeholder: boolean;
+};
 
-  console.log("SIGILVEIN asset check");
-  console.log(`Found source directory: ${SOURCE_DIR}`);
+function processTheme(config: ThemeAssetConfig): ThemeReport {
+  const sourcePath = path.join(ROOT, config.sourceDir);
+  const targetPath = path.join(ROOT, config.targetDir);
+  const report: ThemeReport = {
+    slug: config.slug,
+    copied: 0,
+    normalized: [],
+    missing: [],
+    unmapped: [],
+    placeholder: Boolean(config.placeholder),
+  };
 
-  if (!fs.existsSync(SOURCE_DIR)) {
-    console.error(`Source directory missing: ${SOURCE_DIR}`);
-    process.exit(strict ? 1 : 0);
+  fs.mkdirSync(targetPath, { recursive: true });
+
+  if (!fs.existsSync(sourcePath)) {
+    if (config.placeholder) return report;
+    console.error(`Source directory missing: ${sourcePath}`);
+    report.missing = [...REQUIRED_RUNE_SLUGS];
+    return report;
   }
 
-  fs.mkdirSync(TARGET_DIR, { recursive: true });
-
-  const files = fs.readdirSync(SOURCE_DIR).filter((f) => /\.(png|jpg|jpeg|webp)$/i.test(f));
-  const mapped: { source: string; slug: string; dest: string }[] = [];
-  const unmapped: string[] = [];
+  const files = fs.readdirSync(sourcePath).filter((f) => /\.(png|jpg|jpeg|webp)$/i.test(f));
   const slugSources = new Map<string, string>();
 
   for (const file of files) {
-    const base = normalizeBasename(file);
-    const slug = BASENAME_TO_SLUG[base];
+    let base = normalizeRuneBasename(file);
+    if (config.filenamePrefix) {
+      base = stripThemePrefix(base, config.filenamePrefix);
+    }
+    const slug = basenameToRuneSlug(base);
     if (!slug) {
-      unmapped.push(file);
+      report.unmapped.push(file);
       continue;
     }
-    const dest = path.join(TARGET_DIR, `${slug}.png`);
-    const src = path.join(SOURCE_DIR, file);
-    fs.copyFileSync(src, dest);
-    mapped.push({ source: file, slug, dest: `public/assets/arcane-tools/sigilvein/runes/eva-theme/${slug}.png` });
+    const dest = path.join(targetPath, `${slug}.png`);
+    fs.copyFileSync(path.join(sourcePath, file), dest);
+    report.copied++;
+    if (base !== slug) {
+      report.normalized.push({ source: file, slug });
+    }
     slugSources.set(slug, file);
   }
 
-  console.log(`\nMapped ${mapped.length} source file(s):`);
-  for (const m of mapped.sort((a, b) => a.slug.localeCompare(b.slug))) {
-    console.log(`  ${m.source} → ${m.dest}`);
+  if (config.strict) {
+    report.missing = REQUIRED_RUNE_SLUGS.filter((s) => !slugSources.has(s));
   }
 
-  const missing = REQUIRED_SLUGS.filter((s) => !slugSources.has(s));
-  if (missing.length) {
-    console.log("\nMissing rune assets:");
-    for (const s of missing) console.log(`  - ${s}`);
+  return report;
+}
+
+function main() {
+  const strictMode = process.argv.includes("--strict");
+  console.log("SIGILVEIN asset check\n");
+
+  const reports: ThemeReport[] = [];
+  let strictFailures = 0;
+
+  for (const config of SIGILVEIN_ASSET_THEMES) {
+    const report = processTheme(config);
+    reports.push(report);
+
+    console.log(`Theme: ${config.slug}`);
+    console.log(`  Source: ${config.sourceDir}`);
+    console.log(`  Destination: ${config.targetDir}`);
+    if (config.filenamePrefix) {
+      console.log(`  Source prefix: ${config.filenamePrefix}`);
+    }
+
+    if (report.copied === 0 && config.placeholder) {
+      console.log("  Placeholder — no assets yet");
+      console.log("");
+      continue;
+    }
+
+    console.log(`  Copied/verified ${report.copied} asset(s)`);
+
+    if (report.normalized.length) {
+      console.log("  Alternate names normalized:");
+      for (const n of report.normalized) {
+        console.log(`    ${n.source} → ${n.slug}.png`);
+      }
+    }
+
+    if (report.missing.length) {
+      console.log("  Missing runes:");
+      for (const s of report.missing) console.log(`    - ${s}`);
+      if (config.strict) strictFailures++;
+    } else if (config.strict) {
+      console.log("  All required rune assets present.");
+    }
+
+    if (report.unmapped.length) {
+      console.log("  Extra / unmapped files:");
+      for (const f of report.unmapped) console.log(`    - ${f}`);
+      if (config.strict) strictFailures++;
+    }
+
+    console.log("");
+  }
+
+  const placeholders = reports.filter((r) => r.placeholder && r.copied === 0);
+  if (placeholders.length) {
+    console.log("Placeholder themes:");
+    for (const p of placeholders) {
+      console.log(`- ${p.slug}: no assets yet`);
+    }
+    console.log("");
+  }
+
+  if (strictFailures === 0) {
+    console.log("All active rune themes ready.");
   } else {
-    console.log("\nAll required rune assets present.");
-  }
-
-  if (unmapped.length) {
-    console.log("\nExtra / unmapped files:");
-    for (const f of unmapped) console.log(`  - ${f}`);
-  }
-
-  console.log(`\nCopied to: public/assets/arcane-tools/sigilvein/runes/eva-theme/`);
-
-  if (strict && missing.length) {
-    process.exit(1);
+    console.error(`${strictFailures} active theme(s) failed validation.`);
+    if (strictMode) process.exit(1);
   }
 }
 

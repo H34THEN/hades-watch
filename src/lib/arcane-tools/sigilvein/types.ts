@@ -68,6 +68,7 @@ export type SigilveinReadingPayload = {
   castMode: SigilveinCastMode;
   shadowMode: SigilveinShadowMode;
   displayMode: SigilveinDisplayMode;
+  themeSlug?: string;
   question?: string;
   intention?: string;
   castRunes: SigilveinCastRune[];
@@ -85,7 +86,7 @@ export type SigilveinUserSettings = {
   plainLanguageMode: boolean;
   cardAnimation: "off" | "subtle" | "standard";
   safetyReminders: "always" | "compact";
-  runeImageTheme: "eva-theme";
+  runeImageTheme: string;
   castingBackgroundSlug: string;
   customBackgroundUrl?: string;
   customBackgroundDataUrl?: string;
@@ -110,6 +111,7 @@ export type SigilveinLedgerReading = {
   castMode: string;
   shadowMode: string;
   displayMode: string;
+  themeSlug: string | null;
   question: string | null;
   intention: string | null;
   castRunes: SigilveinCastRune[];
@@ -145,6 +147,6 @@ export const SIGILVEIN_MOTTO =
 export const SIGILVEIN_DISCLAIMER =
   "SIGILVEIN is a symbolic reflection tool for journaling, creativity, and entertainment. It does not provide guaranteed predictions, diagnosis, or professional advice. Your agency remains central.";
 
-export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v3";
+export const SIGILVEIN_SETTINGS_KEY = "sigilvein-settings-v4";
 
-export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes/eva-theme";
+export const SIGILVEIN_ASSET_BASE = "/assets/arcane-tools/sigilvein/runes";

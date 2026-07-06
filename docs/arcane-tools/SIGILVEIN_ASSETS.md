@@ -1,6 +1,51 @@
 # SIGILVEIN Assets
 
-## Rune images (EVA Theme)
+## Multi-theme rune images
+
+SIGILVEIN supports multiple rune image themes. See `docs/arcane-tools/SIGILVEIN_THEMES.md`.
+
+### Filename convention
+
+```txt
+[nameoftheme]_[runename].png
+```
+
+Examples:
+
+- EVA (no prefix): `fehu.PNG`, `kaunaz.PNG` → `kenaz.png`
+- k0r3_v31ns: `pomegranate_fehu.png`, `pomegranate_othala.png`
+
+### Theme runtime paths
+
+| Theme slug | Public path |
+|------------|-------------|
+| `eva-theme` | `public/assets/arcane-tools/sigilvein/runes/eva-theme/[slug].png` |
+| `k0r3-v31ns` | `public/assets/arcane-tools/sigilvein/runes/k0r3-v31ns/[slug].png` |
+| `black-clinic` | `…/black-clinic/` (placeholder) |
+| `oracular-circuit` | `…/oracular-circuit/` (placeholder) |
+| `daedalus-foundry` | `…/daedalus-foundry/` (placeholder) |
+| `styx-rat` | `…/styx-rat/` (placeholder) |
+| `dead-index` | `…/dead-index/` (placeholder) |
+| `underwatch` | `…/underwatch/` (placeholder) |
+
+### Source folders
+
+```txt
+src/components/sigilvein_runes/eva_theme_runes/
+src/components/sigilvein_runes/pomegranate_theme_runes/
+src/components/sigilvein_runes/black_clinic_theme_runes/      # placeholder
+src/components/sigilvein_runes/oracular_circuit_theme_runes/
+src/components/sigilvein_runes/daedalus_foundry_theme_runes/
+src/components/sigilvein_runes/styx_rat_theme_runes/
+src/components/sigilvein_runes/dead_index_theme_runes/
+src/components/sigilvein_runes/underwatch_theme_runes/
+```
+
+Future prefixes: `blackclinic_`, `oracular_`, `daedalus_`, `styxrat_`, `deadindex_`, `underwatch_`
+
+---
+
+## Rune images (EVA Theme — default)
 
 ### Source (authoring)
 
@@ -38,7 +83,7 @@ URL:
 npm run assets:sigilvein
 ```
 
-Copies normalized PNGs from source to `public/…/eva-theme/` and reports missing/extra files.
+Copies normalized PNGs for **active** themes (`eva-theme`, `k0r3-v31ns`). Placeholder themes report status but do not fail the build.
 
 Strict mode (fail on missing):
 
@@ -48,8 +93,10 @@ npm run assets:sigilvein -- --strict
 
 ### Code
 
+- Registry: `src/lib/arcane-tools/sigilvein/themes.ts`
 - Manifest: `src/lib/arcane-tools/sigilvein/assets.ts`
-- Component: `SigilveinRuneIcon` — PNG + fallback, Shadow Signal via border (not rotation)
+- Slug normalize: `src/lib/arcane-tools/sigilvein/rune-slug-normalize.ts`
+- Component: `SigilveinRuneIcon` — theme-aware PNG + EVA/glyph fallback
 
 ### Replace images later
 

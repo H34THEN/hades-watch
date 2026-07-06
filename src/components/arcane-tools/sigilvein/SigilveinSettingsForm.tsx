@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { SigilveinBackgroundPicker } from "@/components/arcane-tools/sigilvein/SigilveinBackgroundPicker";
+import { SigilveinThemePicker } from "@/components/arcane-tools/sigilvein/SigilveinThemePicker";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_SPREADS } from "@/lib/arcane-tools/sigilvein/spreads";
 import {
@@ -120,11 +121,7 @@ export function SigilveinSettingsForm() {
       </Field>
 
       <Field label="Rune image theme">
-        <p className="text-sm text-muted-foreground">EVA Theme — transparent 512×512 PNG assets</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          Rune images use transparent 512×512 PNG assets and are resized throughout the interface.
-          Missing rune images fall back to Unicode glyph cards.
-        </p>
+        <SigilveinThemePicker />
       </Field>
 
       <Field label="Casting surface background">

@@ -340,6 +340,8 @@ model User {
   circeUserSettings            CirceUserSettings?
   oracleReadings               OracleReading[]
   sigilveinReadings            SigilveinReading[]
+  userUnlocks                  UserUnlock[]
+  userUnlocksGranted           UserUnlock[]            @relation("UnlockGranter")
   glitchLexiconSubmissions     GlitchLexiconSubmission[] @relation("GlitchLexiconSubmitter")
   glitchLexiconReviews         GlitchLexiconSubmission[] @relation("GlitchLexiconReviewer")
   auxiliaryPanzerCharacters      AuxiliaryPanzerCharacter[]
@@ -2451,6 +2453,7 @@ enum RewardMappingRewardType {
   signal_player_unlock
   guild_banner
   forum_flair
+  rune_theme
 }
 
 enum AdminGrantType {
@@ -2462,6 +2465,7 @@ enum AdminGrantType {
   reputation
   lore_unlock
   recognition
+  rune_theme
 }
 
 enum CommunityBuilderPromptCategory {
@@ -3178,6 +3182,7 @@ model SigilveinReading {
   castMode     String    @default("random")
   shadowMode   String    @default("standard")
   displayMode  String    @default("terminal")
+  themeSlug    String?
   question     String?   @db.Text
   intention    String?   @db.Text
   castRunes    Json
@@ -3194,6 +3199,44 @@ model SigilveinReading {
   @@index([userId])
   @@index([userId, createdAt])
   @@index([spreadSlug])
+}
+
+model UserUnlock {
+  id          String    @id @default(cuid())
+  userId      String
+  unlockType  String
+  unlockKey   String
+  sourceType  String?
+  sourceId    String?
+  grantedById String?
+  reason      String?   @db.Text
+  metadata    Json?
+  createdAt   DateTime  @default(now())
+  revokedAt   DateTime?
+
+  user      User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy User? @relation("UnlockGranter", fields: [grantedById], references: [id], onDelete: SetNull)
+
+  @@unique([userId, unlockType, unlockKey])
+  @@index([userId])
+  @@index([unlockType, unlockKey])
+  @@index([grantedById])
+}
+
+model UnlockableReward {
+  id          String   @id @default(cuid())
+  unlockType  String
+  unlockKey   String   @unique
+  displayName String
+  description String?  @db.Text
+  category    String?
+  metadata    Json?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([unlockType])
+  @@index([category])
 }
 
 model GlitchLexiconTerm {

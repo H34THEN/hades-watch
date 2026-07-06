@@ -4,7 +4,9 @@ import styles from "@/components/mmo/expanded-play.module.css";
 import circeStyles from "@/components/circe/circe.module.css";
 import oracleStyles from "@/components/arcane-tools/oracle.module.css";
 import { SigilveinDailyPreviewCard } from "@/components/arcane-tools/sigilvein/SigilveinDailyPreviewCard";
+import { SigilveinThemeProvider } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import { requireApprovedAuth } from "@/lib/auth/session";
+import { getUserSigilveinThemeUnlockKeys } from "@/lib/rewards/unlocks";
 
 export const metadata = {
   title: "Arcane Tools",
@@ -20,9 +22,11 @@ const FUTURE_TOOLS = [
 
 export default async function ArcaneToolsPage() {
   const user = await requireApprovedAuth();
+  const unlockedKeys = await getUserSigilveinThemeUnlockKeys(user.id);
 
   return (
     <PageShell variant="dashboard" scanlines>
+      <SigilveinThemeProvider unlockedKeys={unlockedKeys}>
       <div className={styles.inner}>
         <header className="mb-8">
           <h1 className={styles.heroTitle}>Arcane Tools</h1>
@@ -98,6 +102,7 @@ export default async function ArcaneToolsPage() {
           </Link>
         </p>
       </div>
+      </SigilveinThemeProvider>
     </PageShell>
   );
 }

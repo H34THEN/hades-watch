@@ -32,6 +32,7 @@ export function SigilveinReadingResult({
   customBackgroundDataUrl,
   dimBackground = true,
   forceGlyphFallback = false,
+  themeSlug,
 }: {
   reading: SigilveinReadingPayload;
   journalNotes?: string | null;
@@ -49,6 +50,7 @@ export function SigilveinReadingResult({
   customBackgroundDataUrl?: string;
   dimBackground?: boolean;
   forceGlyphFallback?: boolean;
+  themeSlug?: string;
 }) {
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
@@ -161,6 +163,7 @@ export function SigilveinReadingResult({
                   orientation={cast.orientation}
                   showFallbackFrame
                   forceFallback={forceGlyphFallback}
+                  themeSlug={themeSlug}
                   lowStim={lowStim}
                 />
                 <div>

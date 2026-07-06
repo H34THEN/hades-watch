@@ -62,6 +62,7 @@ Motto: *The glyph is not the command. The signal is not the cage. The vein retur
 - Saved reading replay: Readable Result, Visual Spread, Replay Scatter (visual only)
 - Markdown export v2 + copy/download with option flags
 - Optional CIRCE Journal Echo (explicit, one-way)
-- Settings v3 (`sigilvein-settings-v3`) with migration from v2/v1
+- Settings v4 (`sigilvein-settings-v4`) with rune image theme selection
+- See `docs/arcane-tools/SIGILVEIN_THEMES.md`, `SIGILVEIN_REWARDS.md`
 - Arcane Tools dashboard Today&apos;s Glyph preview card
 - See `docs/arcane-tools/SIGILVEIN_DAILY_GLYPH.md`, `SIGILVEIN_SIGNAL_LEDGER.md`, `SIGILVEIN_EXPORTS.md`, `SIGILVEIN_CIRCE_ECHO.md`

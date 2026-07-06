@@ -4,11 +4,12 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   getSigilveinRuneAlt,
-  getSigilveinRuneImagePath,
+  resolveSigilveinRuneImagePath,
   sizeToPixels,
   variantToSize,
   type SigilveinRuneIconVariant,
 } from "@/lib/arcane-tools/sigilvein/assets";
+import { useSigilveinThemeSlug } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import type { SigilveinRuneOrientation } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 import styles from "@/components/arcane-tools/oracle.module.css";
@@ -21,6 +22,7 @@ export type SigilveinRuneIconProps = {
   size?: 48 | 96 | 144 | 256 | 512;
   orientation?: SigilveinRuneOrientation;
   variant?: SigilveinRuneIconVariant;
+  themeSlug?: string;
   showLabel?: boolean;
   showFallbackFrame?: boolean;
   forceFallback?: boolean;
@@ -36,6 +38,7 @@ export function SigilveinRuneIcon({
   size,
   orientation,
   variant,
+  themeSlug: themeSlugProp,
   showLabel = false,
   showFallbackFrame = true,
   forceFallback = false,
@@ -44,9 +47,14 @@ export function SigilveinRuneIcon({
   priority = false,
 }: SigilveinRuneIconProps) {
   const [imageFailed, setImageFailed] = useState(false);
+  const ctxThemeSlug = useSigilveinThemeSlug(themeSlugProp);
   const px = sizeToPixels(size ?? variantToSize(variant));
-  const alt = getSigilveinRuneAlt(runeSlug) || `Rune ${runeName}, SIGILVEIN glyph icon`;
-  const src = getSigilveinRuneImagePath(runeSlug, px as 48 | 96 | 144 | 256 | 512);
+  const { path: src, resolvedTheme } = resolveSigilveinRuneImagePath(
+    runeSlug,
+    px as 48 | 96 | 144 | 256 | 512,
+    ctxThemeSlug,
+  );
+  const alt = getSigilveinRuneAlt(runeSlug, resolvedTheme) || `Rune ${runeName}, SIGILVEIN glyph icon`;
   const useImage = !forceFallback && !imageFailed && src;
 
   const ariaOrientation =
@@ -71,12 +79,14 @@ export function SigilveinRuneIcon({
       onError={() => setImageFailed(true)}
       unoptimized
       priority={priority}
+      data-theme={resolvedTheme}
     />
   ) : (
     <span
       className="font-serif leading-none select-none"
       style={{ fontSize: Math.round(px * 0.55) }}
       aria-hidden={!!ariaOrientation}
+      data-theme={resolvedTheme}
     >
       {glyph}
     </span>
@@ -88,6 +98,7 @@ export function SigilveinRuneIcon({
       style={{ width: showLabel ? undefined : px, minWidth: px }}
       role={useImage ? undefined : "img"}
       aria-label={ariaOrientation ? `Rune ${runeName}, ${ariaOrientation}` : `Rune ${runeName}`}
+      data-theme={resolvedTheme}
     >
       <span className="inline-flex items-center justify-center" style={{ width: px, height: px }}>
         {iconInner}

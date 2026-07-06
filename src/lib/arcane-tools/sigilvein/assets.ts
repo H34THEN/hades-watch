@@ -1,15 +1,19 @@
 import { SIGILVEIN_RUNES } from "@/lib/arcane-tools/sigilvein/runes";
+import { REQUIRED_RUNE_SLUGS } from "@/lib/arcane-tools/sigilvein/rune-slug-normalize";
+import {
+  SIGILVEIN_DEFAULT_THEME_SLUG,
+  SIGILVEIN_THEME_BY_SLUG,
+  type SigilveinRuneTheme,
+} from "@/lib/arcane-tools/sigilvein/themes";
 
 export type SigilveinRuneIconSize = 48 | 96 | 144 | 256 | 512;
-
-export type SigilveinRuneAssetTheme = "eva-theme";
 
 export type SigilveinRuneAsset = {
   slug: string;
   runeName: string;
   glyph: string;
   alt: string;
-  theme: SigilveinRuneAssetTheme;
+  theme: string;
   sourceSize: 512;
   publicPath: string;
   sizes: {
@@ -22,30 +26,35 @@ export type SigilveinRuneAsset = {
   hasCustomImage: boolean;
 };
 
-export const SIGILVEIN_RUNE_THEME: SigilveinRuneAssetTheme = "eva-theme";
+export { REQUIRED_RUNE_SLUGS, REQUIRED_RUNE_SLUGS as RUNE_SLUGS };
 
+/** @deprecated use theme-aware getSigilveinRuneImagePath */
 export const SIGILVEIN_RUNE_PUBLIC_BASE = "/assets/arcane-tools/sigilvein/runes/eva-theme";
 
-export const REQUIRED_RUNE_SLUGS = [
-  "fehu", "uruz", "thurisaz", "ansuz", "raidho", "kenaz", "gebo", "wunjo",
-  "hagalaz", "nauthiz", "isa", "jera", "eihwaz", "perthro", "algiz", "sowilo",
-  "tiwaz", "berkano", "ehwaz", "mannaz", "laguz", "ingwaz", "dagaz", "othala",
-] as const;
+/** @deprecated use SIGILVEIN_DEFAULT_THEME_SLUG */
+export const SIGILVEIN_RUNE_THEME = SIGILVEIN_DEFAULT_THEME_SLUG;
 
-function publicPathForSlug(slug: string): string {
-  return `${SIGILVEIN_RUNE_PUBLIC_BASE}/${slug}.png`;
+/** @deprecated theme-aware paths via getSigilveinRuneImagePath */
+export const SIGILVEIN_ASSET_BASE = SIGILVEIN_RUNE_PUBLIC_BASE;
+
+function publicPathForThemeSlug(themeSlug: string, runeSlug: string): string {
+  const theme = SIGILVEIN_THEME_BY_SLUG[themeSlug];
+  const base = theme?.publicDir ?? SIGILVEIN_THEME_BY_SLUG[SIGILVEIN_DEFAULT_THEME_SLUG].publicDir;
+  return `${base}/${runeSlug}.png`;
 }
 
-function buildAssetFromRune(slug: string): SigilveinRuneAsset | null {
+function buildAssetFromRune(slug: string, themeSlug: string): SigilveinRuneAsset | null {
   const rune = SIGILVEIN_RUNES.find((r) => r.slug === slug);
   if (!rune) return null;
-  const publicPath = publicPathForSlug(slug);
+  const theme = SIGILVEIN_THEME_BY_SLUG[themeSlug];
+  const publicPath = publicPathForThemeSlug(themeSlug, slug);
+  const displayName = theme?.displayName ?? themeSlug;
   return {
     slug,
     runeName: rune.runeName,
     glyph: rune.unicodeGlyph,
-    alt: rune.alt || `Rune ${rune.runeName}, SIGILVEIN glyph icon`,
-    theme: SIGILVEIN_RUNE_THEME,
+    alt: `Rune ${rune.runeName}, ${displayName} SIGILVEIN glyph icon`,
+    theme: themeSlug,
     sourceSize: 512,
     publicPath,
     sizes: {
@@ -59,19 +68,22 @@ function buildAssetFromRune(slug: string): SigilveinRuneAsset | null {
   };
 }
 
-export const SIGILVEIN_RUNE_ASSETS: Record<string, SigilveinRuneAsset> = Object.fromEntries(
-  REQUIRED_RUNE_SLUGS.map((slug) => {
-    const asset = buildAssetFromRune(slug)!;
-    return [slug, asset];
-  }),
-);
-
-export function getSigilveinRuneAsset(slug: string): SigilveinRuneAsset | null {
-  return SIGILVEIN_RUNE_ASSETS[slug] ?? null;
+export function getSigilveinThemeAssets(themeSlug: string): SigilveinRuneAsset[] {
+  return REQUIRED_RUNE_SLUGS.map((slug) => buildAssetFromRune(slug, themeSlug)).filter(
+    (a): a is SigilveinRuneAsset => a !== null,
+  );
 }
 
-export function getSigilveinRuneImagePath(slug: string, size?: SigilveinRuneIconSize): string | null {
-  const asset = getSigilveinRuneAsset(slug);
+export function getSigilveinRuneAsset(slug: string, themeSlug?: string): SigilveinRuneAsset | null {
+  return buildAssetFromRune(slug, themeSlug ?? SIGILVEIN_DEFAULT_THEME_SLUG);
+}
+
+export function getSigilveinRuneImagePath(
+  slug: string,
+  size?: SigilveinRuneIconSize,
+  themeSlug?: string,
+): string | null {
+  const asset = getSigilveinRuneAsset(slug, themeSlug);
   if (!asset) return null;
   if (!size) return asset.publicPath;
   const map: Record<SigilveinRuneIconSize, string> = {
@@ -84,12 +96,31 @@ export function getSigilveinRuneImagePath(slug: string, size?: SigilveinRuneIcon
   return map[size];
 }
 
-export function getSigilveinRuneAlt(slug: string): string {
-  return getSigilveinRuneAsset(slug)?.alt ?? `Rune ${slug}, SIGILVEIN glyph icon`;
+/** Resolve image path with EVA fallback chain for missing theme assets at runtime */
+export function resolveSigilveinRuneImagePath(
+  slug: string,
+  size?: SigilveinRuneIconSize,
+  preferredTheme?: string,
+): { path: string | null; resolvedTheme: string; usedFallback: boolean } {
+  const primary = preferredTheme ?? SIGILVEIN_DEFAULT_THEME_SLUG;
+  const primaryPath = getSigilveinRuneImagePath(slug, size, primary);
+  if (primary === SIGILVEIN_DEFAULT_THEME_SLUG || primaryPath) {
+    return { path: primaryPath, resolvedTheme: primary, usedFallback: false };
+  }
+  const fallbackPath = getSigilveinRuneImagePath(slug, size, SIGILVEIN_DEFAULT_THEME_SLUG);
+  return {
+    path: fallbackPath,
+    resolvedTheme: SIGILVEIN_DEFAULT_THEME_SLUG,
+    usedFallback: true,
+  };
 }
 
-export function hasSigilveinRuneImage(slug: string): boolean {
-  return Boolean(getSigilveinRuneAsset(slug)?.hasCustomImage);
+export function getSigilveinRuneAlt(slug: string, themeSlug?: string): string {
+  return getSigilveinRuneAsset(slug, themeSlug)?.alt ?? `Rune ${slug}, SIGILVEIN glyph icon`;
+}
+
+export function hasSigilveinRuneImage(slug: string, themeSlug?: string): boolean {
+  return Boolean(getSigilveinRuneAsset(slug, themeSlug)?.hasCustomImage);
 }
 
 export function sizeToPixels(size: SigilveinRuneIconSize): number {
@@ -115,9 +146,9 @@ export function variantToSize(variant?: SigilveinRuneIconVariant): SigilveinRune
   }
 }
 
-/** @deprecated use getSigilveinRuneImagePath */
+/** @deprecated use getSigilveinRuneImagePath with theme */
 export function runeAssetPath(slug: string): string {
   return getSigilveinRuneImagePath(slug) ?? `${SIGILVEIN_RUNE_PUBLIC_BASE}/${slug}.png`;
 }
 
-export { REQUIRED_RUNE_SLUGS as RUNE_SLUGS };
+export type { SigilveinRuneTheme };
