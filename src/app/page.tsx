@@ -1,67 +1,47 @@
-import Link from "next/link";
-import { RoleBadge } from "@/components/badges/RoleBadge";
-import { StatusBadge } from "@/components/badges/StatusBadge";
-import { CommandButton } from "@/components/terminal/CommandButton";
-import { GlitchText } from "@/components/terminal/GlitchText";
-import { LoreBlock } from "@/components/terminal/LoreBlock";
-import { SystemAlert } from "@/components/terminal/SystemAlert";
-import { TerminalPanel } from "@/components/terminal/TerminalPanel";
+import { PageShell } from "@/components/layout/PageShell";
+import { HomepageSessionSync } from "@/components/homepage/HomepageSessionSync";
+import { LoggedInHomepage } from "@/components/homepage/LoggedInHomepage";
+import { LoggedOutHomepage } from "@/components/homepage/LoggedOutHomepage";
+import { PendingMemberHomepage } from "@/components/homepage/PendingMemberHomepage";
+import { getHomepageData } from "@/lib/homepage/queries";
+import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+
+export const metadata = {
+  title: "Hades Watch",
+  description:
+    "What the surface buries, the underworld remembers. Invite-only myth-tech web MMO and Underwatch command hub.",
+};
+
+export default async function HomePage() {
+  const user = await getSessionUser();
+
+  if (!user) {
+    return (
+      <PageShell variant="wide">
+        <HomepageSessionSync serverHasUser={false} />
+        <LoggedOutHomepage />
+      </PageShell>
+    );
+  }
+
+  if (!isApprovedUser(user)) {
+    return (
+      <PageShell variant="dashboard" scanlines>
+        <HomepageSessionSync serverHasUser />
+        <PendingMemberHomepage user={user} />
+      </PageShell>
+    );
+  }
+
+  const data = await getHomepageData(user);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-16">
-      <section className="mb-16 text-center">
-        <div className="mb-4 flex items-center justify-center gap-3">
-          <StatusBadge status="online" />
-          <RoleBadge role="Guest" />
-        </div>
-        <GlitchText
-          as="h1"
-          className="mb-4 text-4xl font-bold tracking-widest uppercase md:text-6xl"
-        >
-          Hades Watch
-        </GlitchText>
-        <p className="mx-auto max-w-2xl font-mono text-sm leading-relaxed text-muted-foreground md:text-base">
-          A forbidden terminal on a hidden network. Field command system,
-          gothic archive, and cyberpunk community platform — invite-only
-          access.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Link href="/invite">
-            <CommandButton>Enter Invite Code</CommandButton>
-          </Link>
-          <Link href="/login">
-            <CommandButton prefix="$" variant="outline">
-              Login
-            </CommandButton>
-          </Link>
-        </div>
-      </section>
-
-      <section className="mb-16 grid gap-6 md:grid-cols-2">
-        <TerminalPanel title="system.status" status="online">
-          <pre className="text-xs leading-relaxed text-primary/80">
-            {`> NODE: hades-watch-primary
-> UPTIME: ████████░░ 82%
-> CHANNELS: 8 themes active
-> ACCESS: invite-only
-> THREAT LEVEL: elevated`}
-          </pre>
-        </TerminalPanel>
-        <TerminalPanel title="network.brief" status="warning">
-          <LoreBlock title="Archive Fragment" epoch="Cycle 0">
-            The watchers do not sleep. They log. Every unauthorized ping
-            echoes through the underworld ops layer before dissolving into
-            null signal.
-          </LoreBlock>
-        </TerminalPanel>
-      </section>
-
-      <SystemAlert
-        title="Foundation Online"
-        message="This is scaffolding. Auth, invites, and admin tools are planned for Phase 2."
-        variant="info"
-      />
-    </div>
+    <PageShell variant="dashboard" scanlines>
+      <HomepageSessionSync serverHasUser />
+      <LoggedInHomepage user={user} data={data} />
+    </PageShell>
   );
 }

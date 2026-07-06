@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinCastingSurface } from "@/components/arcane-tools/sigilvein/SigilveinCastingSurface";
+import { SigilveinCastOptionsCollapsible } from "@/components/arcane-tools/sigilvein/SigilveinCastOptionsCollapsible";
+import { SigilveinCirceJournalSavePanel } from "@/components/arcane-tools/sigilvein/SigilveinCirceJournalSavePanel";
 import { SigilveinCastVisualStep } from "@/components/arcane-tools/sigilvein/SigilveinCastVisualStep";
 import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-tools/sigilvein/SigilveinManualCastPicker";
 import { SigilveinPouchDraw } from "@/components/arcane-tools/sigilvein/SigilveinPouchDraw";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
-import { SigilveinSpreadPicker } from "@/components/arcane-tools/sigilvein/SigilveinSpreadPicker";
 import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { saveSigilveinReading } from "@/lib/actions/sigilvein";
@@ -24,7 +25,7 @@ import {
   performCast,
 } from "@/lib/arcane-tools/sigilvein/reading";
 import { loadSigilveinSettings, castModeLabel, displayModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
-import { SIGILVEIN_SPREADS, SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
+import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
 import type {
   SigilveinCastMode,
   SigilveinDisplayMode,
@@ -33,39 +34,13 @@ import type {
 } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
 
-type FlowStep = "spread" | "question" | "options" | "shuffle" | "cast-visual" | "result";
-
-const CAST_OPTIONS: { id: SigilveinCastMode; label: string; hint: string }[] = [
-  { id: "random", label: "Random Cast", hint: "Draw from the SIGILVEIN pouch without duplicates." },
-  { id: "manual", label: "Manual Cast", hint: "Choose each glyph and orientation for physical casts." },
-  { id: "daily_seeded", label: "Daily Seeded Cast", hint: "Same spread + date yields the same cast (design feature, not fate)." },
-];
-
-const SHADOW_OPTIONS: { id: SigilveinShadowMode; label: string }[] = [
-  { id: "off", label: "Off" },
-  { id: "gentle", label: "Gentle" },
-  { id: "standard", label: "Standard" },
-  { id: "deep-shadow", label: "Deep Shadow" },
-];
-
-const DISPLAY_OPTIONS: { id: SigilveinDisplayMode; label: string }[] = [
-  { id: "terminal", label: "Terminal" },
-  { id: "shrine", label: "Shrine" },
-  { id: "dossier", label: "Dossier" },
-  { id: "plain", label: "Plain Language" },
-];
-
-const ANIMATION_OPTIONS = [
-  { id: "off", label: "Off" },
-  { id: "subtle", label: "Subtle" },
-  { id: "standard", label: "Standard" },
-] as const;
+type FlowStep = "spread" | "question" | "shuffle" | "cast-visual" | "result";
 
 const PENDING_READING_KEY = "sigilvein-pending-reading-v1";
 
 function stepFromParams(spreadSlug: string | null, stepParam: string | null): FlowStep {
   if (!spreadSlug || !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return "spread";
-  if (stepParam === "options") return "options";
+  if (stepParam === "options") return "question";
   if (stepParam === "shuffle") return "shuffle";
   if (stepParam === "cast-visual") return "cast-visual";
   if (stepParam === "result") return "result";
@@ -136,6 +111,12 @@ export function SigilveinReadingFlow({
     }
   }, [spreadSlug, router]);
 
+  useEffect(() => {
+    if (step === "spread") {
+      router.replace("/arcane-tools/sigilvein");
+    }
+  }, [step, router]);
+
   function goTo(nextStep: FlowStep, slug?: string) {
     const slugParam = slug ?? spreadSlug;
     if (nextStep !== "shuffle") {
@@ -145,7 +126,7 @@ export function SigilveinReadingFlow({
     if (nextStep !== "result" && nextStep !== "cast-visual") clearPendingReading();
 
     if (!slugParam || nextStep === "spread") {
-      router.push("/arcane-tools/sigilvein/read");
+      router.push("/arcane-tools/sigilvein");
       return;
     }
     if (nextStep === "question") {
@@ -265,10 +246,11 @@ export function SigilveinReadingFlow({
     }
   }
 
-  const shadowHelp =
-    "A shadow glyph is not a curse. It may reflect blockage, hidden process, inversion, delay, misuse, imbalance, or a quieter lesson beneath the clear signal.";
-
-  if (spreadSlug && !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return null;
+  if (step === "spread") {
+    return (
+      <p className="text-sm text-muted-foreground">Returning to SIGILVEIN hub…</p>
+    );
+  }
 
   if (step === "cast-visual" && resultReading && spreadSlug) {
     return (
@@ -311,6 +293,9 @@ export function SigilveinReadingFlow({
             />
           </label>
         )}
+        {isAuthenticated && settings.enableCirceJournalEcho ? (
+          <SigilveinCirceJournalSavePanel reading={resultReading} journalNotes={journalNotes} />
+        ) : null}
         <SigilveinReadingResult
           reading={resultReading}
           journalNotes={journalNotes}
@@ -333,22 +318,7 @@ export function SigilveinReadingFlow({
     );
   }
 
-  if (step === "spread") {
-    return (
-      <div className={cn(lowStim && styles.lowStim)}>
-        <SigilveinSafetyNotice compact />
-        <header className="mt-6">
-          <h2 className={styles.headerTitle}>Choose Casting Pattern</h2>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Select the shape of the glyph field. The glyphs do not decide for you.
-          </p>
-        </header>
-        <section className="mt-6">
-          <SigilveinSpreadPicker spreads={SIGILVEIN_SPREADS} linkMode />
-        </section>
-      </div>
-    );
-  }
+  if (spreadSlug && !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return null;
 
   if (!spread) return null;
 
@@ -372,103 +342,51 @@ export function SigilveinReadingFlow({
           <p className="mt-2 text-xs text-muted-foreground">
             A blank question is allowed. The vein can open without forcing language.
           </p>
-          <div className={styles.stepNav}>
-            <CommandButton onClick={() => goTo("options")}>Continue</CommandButton>
-            <CommandButton variant="secondary" onClick={() => goTo("options")}>
-              Skip
-            </CommandButton>
+
+          <SigilveinCastOptionsCollapsible
+            castMode={castMode}
+            shadowMode={shadowMode}
+            displayMode={displayMode}
+            cardAnimation={cardAnimation}
+            onCastModeChange={setCastMode}
+            onShadowModeChange={setShadowMode}
+            onDisplayModeChange={setDisplayMode}
+            onCardAnimationChange={setCardAnimation}
+          />
+
+          <div className={cn(styles.stepNav, "mt-6")}>
+            <CommandButton onClick={() => goTo("shuffle")}>Open the Vein</CommandButton>
             <CommandButton variant="secondary" onClick={() => goTo("spread")}>
               Change Casting Pattern
             </CommandButton>
           </div>
-        </section>
-      ) : null}
 
-      {step === "options" ? (
-        <section className={`${styles.panel} rounded-sm space-y-6`}>
-          <div>
-            <h2 className={styles.sectionLabel}>Cast Options</h2>
-          </div>
-
-          <div>
-            <p className={styles.sectionLabel}>Cast mode</p>
-            <div className={styles.chipGrid}>
-              {CAST_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={cn(styles.chip, castMode === opt.id && styles.chipSelected)}
-                  onClick={() => setCastMode(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {CAST_OPTIONS.find((o) => o.id === castMode)?.hint}
-            </p>
-          </div>
-
-          <div>
-            <p className={styles.sectionLabel}>Shadow signals</p>
-            <div className={styles.chipGrid}>
-              {SHADOW_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={cn(styles.chip, shadowMode === opt.id && styles.chipSelected)}
-                  onClick={() => setShadowMode(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">{shadowHelp}</p>
-          </div>
-
-          <div>
-            <p className={styles.sectionLabel}>Display mode</p>
-            <div className={styles.chipGrid}>
-              {DISPLAY_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={cn(styles.chip, displayMode === opt.id && styles.chipSelected)}
-                  onClick={() => setDisplayMode(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className={styles.sectionLabel}>Animation</p>
-            <div className={styles.chipGrid}>
-              {ANIMATION_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  type="button"
-                  className={cn(styles.chip, cardAnimation === opt.id && styles.chipSelected)}
-                  onClick={() => setCardAnimation(opt.id)}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className={styles.stepNav}>
-            <CommandButton onClick={() => goTo("shuffle")}>Open the Vein</CommandButton>
-            <CommandButton variant="secondary" onClick={() => goTo("question")}>
-              Back
-            </CommandButton>
+          <div className="mt-6">
+            <SigilveinSafetyNotice compact />
           </div>
         </section>
       ) : null}
 
       {step === "shuffle" ? (
         <section className={`${styles.panel} rounded-sm space-y-4`}>
+          <div className={styles.stepNav}>
+            {castMode === "manual" ? (
+              <CommandButton
+                onClick={handleCast}
+                disabled={manualPicks.some((p) => !p.runeSlug)}
+              >
+                Cast Glyphs
+              </CommandButton>
+            ) : !pouchActive ? (
+              <CommandButton onClick={handleCast}>Cast Glyphs</CommandButton>
+            ) : castReady ? null : (
+              <CommandButton disabled>Casting…</CommandButton>
+            )}
+            <CommandButton variant="secondary" onClick={() => goTo("question")}>
+              Back
+            </CommandButton>
+          </div>
+
           <h2 className={styles.sectionLabel}>Open the Vein</h2>
           <p className="text-sm text-muted-foreground">
             {spread.runeCount} glyph{spread.runeCount === 1 ? "" : "s"} · {spread.title} ·{" "}
@@ -484,7 +402,7 @@ export function SigilveinReadingFlow({
                 customBackgroundUrl={settings.customBackgroundUrl}
                 customBackgroundDataUrl={settings.customBackgroundDataUrl}
                 dimBackground={settings.dimBackground}
-                className="mt-4 opacity-90"
+                className="opacity-90"
               />
               <SigilveinPouchDraw
                 active={pouchActive}
@@ -497,23 +415,7 @@ export function SigilveinReadingFlow({
             </>
           )}
 
-          <div className={styles.stepNav}>
-            {castMode === "manual" ? (
-              <CommandButton
-                onClick={handleCast}
-                disabled={manualPicks.some((p) => !p.runeSlug)}
-              >
-                Cast Glyphs
-              </CommandButton>
-            ) : !pouchActive ? (
-              <CommandButton onClick={handleCast}>Cast Glyphs</CommandButton>
-            ) : castReady ? null : (
-              <CommandButton disabled>Casting…</CommandButton>
-            )}
-            <CommandButton variant="secondary" onClick={() => goTo("options")}>
-              Back
-            </CommandButton>
-          </div>
+          <SigilveinSafetyNotice compact />
         </section>
       ) : null}
 
@@ -522,14 +424,13 @@ export function SigilveinReadingFlow({
           <p className="text-sm text-muted-foreground">No reading in session. Cast glyphs to continue.</p>
           <div className={styles.stepNav}>
             <CommandButton onClick={() => goTo("shuffle")}>Return to Cast</CommandButton>
-            <Link href="/arcane-tools/sigilvein/read">
+            <Link href="/arcane-tools/sigilvein">
               <CommandButton variant="secondary">New Cast</CommandButton>
             </Link>
           </div>
+          <SigilveinSafetyNotice compact />
         </section>
       ) : null}
-
-      <SigilveinSafetyNotice compact />
     </div>
   );
 }

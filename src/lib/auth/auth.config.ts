@@ -52,7 +52,7 @@ export const authConfig: NextAuthConfig = {
         (auth?.user as { accountStatus?: UserAccountStatus })?.accountStatus ?? "Approved";
 
       if (isLoggedIn && accountStatus === "Pending") {
-        const allowedWhilePending = ["/pending-approval", "/profile", "/login", "/logout"];
+        const allowedWhilePending = ["/", "/pending-approval", "/profile", "/login", "/logout", "/archive", "/about", "/support"];
         if (!allowedWhilePending.some((r) => path === r || path.startsWith(`${r}/`))) {
           return Response.redirect(new URL("/pending-approval", request.nextUrl));
         }

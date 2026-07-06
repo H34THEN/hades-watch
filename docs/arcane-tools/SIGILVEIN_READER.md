@@ -20,12 +20,11 @@ Aliases: `/arcane-tools/glyphvein`, `/arcane-tools/runes`, `/arcane-tools/glyphs
 
 ## Cast flow
 
-1. Choose casting pattern (spread)
-2. Question / intention (optional)
-3. Cast options (mode, shadow, display, animation)
-4. Open the vein (cast on shuffle step)
-5. **Cast visual** (when scatter enabled) — scatter, sit with field, Organize, read signal
-6. Signal return (results, save, export)
+1. Choose casting pattern on `/arcane-tools/sigilvein` (SIGILVEIN hub)
+2. Question + cast settings (collapsible) at `/arcane-tools/sigilvein/read?spread=…`
+3. Open the vein / cast at `…&step=shuffle` (controls at top, casting pane below, safety copy at bottom)
+4. Cast visual (when scatter enabled) — scatter, Organize, read signal
+5. Signal return (results, save, optional CIRCE journal link, export)
 
 See `docs/arcane-tools/SIGILVEIN_CASTING_SURFACE.md` for control bar, manual Organize, rune size, and responsive surface.
 

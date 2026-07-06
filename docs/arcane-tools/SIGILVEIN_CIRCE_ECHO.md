@@ -8,11 +8,10 @@ Optional, private, **one-way** handoff from a saved SIGILVEIN reading to CIRCE.
 - No automatic analysis of rune readings as emotions
 - No CIRCE entry without explicit user click + confirmation
 
-## Button
+## Button locations
 
-On saved reading detail (when `enableCirceJournalEcho` in settings):
-
-**Echo to CIRCE Journal**
+- **Saved reading detail** — `SigilveinCirceEchoButton` (Echo to CIRCE Journal)
+- **Cast result step** — optional collapsible `SigilveinCirceJournalSavePanel` with mood color/tag fields
 
 Copy: *This creates a private note only. It does not analyze, diagnose, or decide what the reading means.*
 
@@ -43,4 +42,5 @@ Note:
 
 - `src/lib/arcane-tools/sigilvein/circe-echo.ts`
 - `src/components/arcane-tools/sigilvein/SigilveinCirceEchoButton.tsx`
+- `src/components/arcane-tools/sigilvein/SigilveinCirceJournalSavePanel.tsx`
 - `src/components/circe/QuickNoteForm.tsx` — draft loader
