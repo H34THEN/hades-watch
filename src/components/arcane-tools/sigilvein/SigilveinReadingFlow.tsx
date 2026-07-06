@@ -23,6 +23,8 @@ import {
   getDailyUserKey,
   localDateKey,
   performCast,
+  SIGILVEIN_PENDING_READING_KEY,
+  SIGILVEIN_PENDING_SCATTER_KEY,
 } from "@/lib/arcane-tools/sigilvein/reading";
 import { loadSigilveinSettings, castModeLabel, displayModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
 import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
@@ -36,7 +38,7 @@ import { cn } from "@/lib/utils";
 
 type FlowStep = "spread" | "question" | "shuffle" | "cast-visual" | "result";
 
-const PENDING_READING_KEY = "sigilvein-pending-reading-v1";
+const PENDING_READING_KEY = SIGILVEIN_PENDING_READING_KEY;
 
 function stepFromParams(spreadSlug: string | null, stepParam: string | null): FlowStep {
   if (!spreadSlug || !SIGILVEIN_SPREAD_BY_SLUG[spreadSlug]) return "spread";
@@ -213,6 +215,13 @@ export function SigilveinReadingFlow({
 
     setResultTick((n) => n + 1);
     const nextStep = useCastVisualStep ? "cast-visual" : "result";
+    if (nextStep === "cast-visual") {
+      try {
+        sessionStorage.setItem(SIGILVEIN_PENDING_SCATTER_KEY, "1");
+      } catch {
+        /* ignore */
+      }
+    }
     router.push(`/arcane-tools/sigilvein/read?spread=${spreadSlug}&step=${nextStep}`);
   }
 

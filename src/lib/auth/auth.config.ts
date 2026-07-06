@@ -2,7 +2,7 @@ import type { NextAuthConfig } from "next-auth";
 import type { RoleName, UserAccountStatus } from "@/generated/prisma/client";
 
 /**
- * Edge-compatible auth config (middleware).
+ * Edge-compatible auth config (proxy / session boundary).
  * Providers are added in index.ts for Node.js runtime only.
  */
 export const authConfig: NextAuthConfig = {

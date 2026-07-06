@@ -1,3 +1,4 @@
+import type { RoleName } from "@/generated/prisma/client";
 import { getPublishedTransmissions } from "@/lib/actions/announcements";
 import { getUpcomingEvents } from "@/lib/actions/events";
 import { getModerationStats } from "@/lib/actions/moderation";
@@ -19,6 +20,7 @@ export type CommunitySignal = {
 };
 
 export type HomepageData = {
+  roles: RoleName[];
   context: Awaited<ReturnType<typeof getMmoHubContext>>;
   callsign: string;
   displayTitle: string;
@@ -111,6 +113,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
   ].slice(0, 6);
 
   return {
+    roles: user.roles,
     context,
     callsign,
     displayTitle,

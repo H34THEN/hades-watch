@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { SIGILVEIN_PENDING_SCATTER_KEY } from "@/lib/arcane-tools/sigilvein/reading";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SigilveinCastControlBar } from "@/components/arcane-tools/sigilvein/SigilveinCastControlBar";
@@ -37,10 +38,29 @@ export function SigilveinCastVisualStep({
   const router = useRouter();
   const spread = SIGILVEIN_SPREAD_BY_SLUG[spreadSlug];
   const [liveSettings, setLiveSettings] = useState<SigilveinUserSettings>(() => loadSigilveinSettings());
-  const [visualState, setVisualState] = useState<SigilveinCastVisualState>("idle");
+  const [visualState, setVisualState] = useState<SigilveinCastVisualState>(() => {
+    if (typeof window === "undefined") return "idle";
+    try {
+      if (sessionStorage.getItem(SIGILVEIN_PENDING_SCATTER_KEY)) {
+        sessionStorage.removeItem(SIGILVEIN_PENDING_SCATTER_KEY);
+        const settings = loadSigilveinSettings();
+        const animate = settings.scatterAnimation && !lowStim;
+        return animate ? "casting" : "scattered";
+      }
+    } catch {
+      /* ignore */
+    }
+    return "idle";
+  });
 
   const runePx = runeCastSizePx(liveSettings.runeCastSize);
   const animateScatter = liveSettings.scatterAnimation && !lowStim;
+
+  useEffect(() => {
+    if (visualState !== "casting") return;
+    const timer = window.setTimeout(() => setVisualState("scattered"), 200);
+    return () => window.clearTimeout(timer);
+  }, [visualState]);
 
   const canCast = visualState === "idle" || visualState === "scattered" || visualState === "sorted";
   const canOrganize = visualState === "scattered";

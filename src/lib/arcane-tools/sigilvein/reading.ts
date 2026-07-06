@@ -10,6 +10,9 @@ import type {
   SigilveinShadowMode,
 } from "@/lib/arcane-tools/sigilvein/types";
 
+export const SIGILVEIN_PENDING_READING_KEY = "sigilvein-pending-reading-v1";
+export const SIGILVEIN_PENDING_SCATTER_KEY = "sigilvein-pending-scatter-v1";
+
 export function buildSigilveinReadingPayload(input: {
   spreadSlug: string;
   question?: string;
