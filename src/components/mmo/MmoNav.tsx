@@ -9,6 +9,7 @@ const links = [
   { href: "/mmo/character", label: "Character" },
   { href: "/mmo/factions", label: "Factions" },
   { href: "/mmo/missions", label: "Missions" },
+  { href: "/mmo/dice", label: "Dice" },
   { href: "/ciphers", label: "Ciphers" },
 ];
 

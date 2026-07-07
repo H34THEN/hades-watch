@@ -117,6 +117,22 @@ const modules: HubModuleDefinition[] = [
     ctaLabel: "View Dossiers",
   },
   {
+    slug: "dice-against-the-fates",
+    title: "Dice Against the Fates",
+    eyebrow: "Underwatch",
+    description:
+      "Roll against the thread at the Main Thread Table. Fictional Edicts only — Fates, Cerberus, Daily Thread, and Practice.",
+    emptyState: "The Thread Table is quiet.",
+    route: "/mmo/dice",
+    routeExists: true,
+    status: "live",
+    accessLevel: "logged-in",
+    factionAssociations: ["Oracular Circuit", "Chthonic Uprising"],
+    badgeHooks: ["dice-first-throw", "dice-learned-the-bones"],
+    loreHooks: ["thread-table-online"],
+    ctaLabel: "Open Thread Table",
+  },
+  {
     slug: "text-mmo-rooms",
     title: "Text MMO Rooms",
     eyebrow: "Underwatch",
@@ -604,6 +620,7 @@ export const HUB_SECTIONS: HubSectionDefinition[] = [
     subtitle:
       "Enter rooms. Follow signals. Complete Dead Drops. Leave safe Field Logs. Recover loot, badges, reputation, and lore.",
     moduleSlugs: [
+      "dice-against-the-fates",
       "text-mmo-rooms",
       "mmo-dead-drops",
       "mmo-field-log",

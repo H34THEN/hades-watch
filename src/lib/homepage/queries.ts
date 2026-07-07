@@ -7,6 +7,8 @@ import { isAdmin, isModerator, isOwner } from "@/lib/auth/roles";
 import { isApprovedUser, type SessionUser } from "@/lib/auth/session";
 import { getDailyArcaneSignal } from "@/lib/homepage/daily-signal";
 import { buildNextActions } from "@/lib/homepage/next-actions";
+import { getDiceWalletSummary } from "@/lib/actions/dice-games";
+import type { DiceWalletSummary } from "@/lib/mmo/dice/types";
 import { getMmoHubContext } from "@/lib/mmo/hub-queries";
 import { prisma } from "@/lib/prisma";
 import { getRecentApprovedNetNeighbors } from "@/lib/queries/net-neighbors";
@@ -36,6 +38,7 @@ export type HomepageData = {
   isModerator: boolean;
   isAdmin: boolean;
   isOwner: boolean;
+  diceWallet: DiceWalletSummary;
 };
 
 function localDateKey(): string {
@@ -59,6 +62,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
     netNeighbors,
     modStats,
     pendingUserCount,
+    diceWallet,
   ] = await Promise.all([
     getMmoHubContext(user),
     getUserActiveMissions(user.id),
@@ -88,6 +92,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
     showAdmin
       ? prisma.user.count({ where: { accountStatus: "Pending", disabled: false, banned: false } })
       : Promise.resolve(null),
+    getDiceWalletSummary(user.id),
   ]);
 
   const callsign =
@@ -138,6 +143,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
     communitySignals,
     modStats,
     pendingUserCount,
+    diceWallet,
     isModerator: showMod,
     isAdmin: showAdmin,
     isOwner: showOwner,

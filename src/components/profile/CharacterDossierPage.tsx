@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EdictBalance } from "@/components/economy/EdictBalance";
 import { AvatarHudFrame } from "@/components/avatar/AvatarHudFrame";
 import { ProfilePageShell } from "@/components/profile/ProfilePageShell";
 import { TerminalPanel } from "@/components/terminal/TerminalPanel";
@@ -22,6 +23,14 @@ interface CharacterDossierPageProps {
     titles: number;
     loot: number;
   };
+  diceWallet?: {
+    silverEdicts: number;
+    goldEdicts: number;
+    remainingSilverEdicts: number;
+    fatesRemaining: number;
+    cerberusRemaining: number;
+    diceSessions: number;
+  };
 }
 
 export function CharacterDossierPage({
@@ -30,6 +39,7 @@ export function CharacterDossierPage({
   character,
   isApproved,
   rewardStats,
+  diceWallet,
 }: CharacterDossierPageProps) {
   if (!character || !dossier) {
     return (
@@ -194,6 +204,36 @@ export function CharacterDossierPage({
               )}
             </dl>
           </TerminalPanel>
+
+          {diceWallet ? (
+            <TerminalPanel title="thread.table.edicts">
+              <EdictBalance totalSilver={diceWallet.silverEdicts} />
+              <dl className={`${styles.dossierMeta} mt-4`}>
+                <div>
+                  <dt>Fates plays left today</dt>
+                  <dd>{diceWallet.fatesRemaining}</dd>
+                </div>
+                <div>
+                  <dt>Cerberus plays left today</dt>
+                  <dd>{diceWallet.cerberusRemaining}</dd>
+                </div>
+                <div>
+                  <dt>Ledger entries</dt>
+                  <dd>{diceWallet.diceSessions}</dd>
+                </div>
+              </dl>
+              <div className={`${styles.dossierActions} mt-4`}>
+                <Link href="/mmo/dice">
+                  <CommandButton size="sm">Open Thread Table</CommandButton>
+                </Link>
+                <Link href="/mmo/dice/ledger">
+                  <CommandButton size="sm" variant="outline">
+                    View Ledger
+                  </CommandButton>
+                </Link>
+              </div>
+            </TerminalPanel>
+          ) : null}
         </div>
 
         <aside>

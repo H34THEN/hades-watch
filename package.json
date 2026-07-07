@@ -55,6 +55,7 @@
     "db:seed:weekly-faction-calls": "tsx prisma/scripts/seed-weekly-faction-calls.ts",
     "db:seed:public-works": "tsx prisma/scripts/seed-public-works.ts",
     "db:seed:onboarding-rewards": "tsx prisma/scripts/seed-onboarding-rewards.ts",
+    "db:seed:dice": "tsx prisma/scripts/seed-dice-against-the-fates.ts",
     "db:seed:forum-quests": "tsx prisma/scripts/seed-forum-quests.ts",
     "db:seed:guild-projects": "tsx prisma/scripts/seed-guild-projects.ts",
     "db:seed:volunteer-board": "tsx prisma/scripts/seed-volunteer-board.ts",

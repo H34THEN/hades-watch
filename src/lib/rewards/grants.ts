@@ -3,6 +3,8 @@ import type {
   ReputationCategory,
 } from "@/generated/prisma/client";
 import { recordReputationEvent } from "@/lib/community/reputation";
+import { adminApplyEdictDelta } from "@/lib/economy/wallet";
+import { parseEdictGrantAmount } from "@/lib/economy/edicts";
 import { grantLootBySlug, grantLoreUnlockBySlug } from "@/lib/mmo/text-mmo-rewards";
 import type { GrantReason } from "@/lib/rewards/grant-constants";
 import { grantRewardToUser, revokeRewardFromUser } from "@/lib/rewards/unlocks";
@@ -136,6 +138,21 @@ export async function adminGrantReward(input: AdminGrantInput): Promise<{ ok: tr
       if (!result.ok) return result;
       break;
     }
+    case "edicts": {
+      const deltaSilver = parseEdictGrantAmount(grantSlug);
+      if (deltaSilver === null || deltaSilver === 0) {
+        return { ok: false, error: "Enter Silver Edicts (e.g. 500), Gold (e.g. 10g), or silver suffix (500s)." };
+      }
+      const result = await adminApplyEdictDelta({
+        userId: recipientId,
+        deltaSilver,
+        grantedById: actorId,
+        reason: input.reason,
+        adminNote: input.adminNote,
+      });
+      if (!result.ok) return result;
+      break;
+    }
     default:
       return { ok: false, error: "Unsupported grant type." };
   }
@@ -193,6 +210,21 @@ export async function adminRevokeReward(input: AdminGrantInput): Promise<{ ok: t
     }
     case "rune_theme": {
       const result = await revokeRewardFromUser(recipientId, "rune_theme", grantSlug);
+      if (!result.ok) return result;
+      break;
+    }
+    case "edicts": {
+      const deltaSilver = parseEdictGrantAmount(grantSlug);
+      if (deltaSilver === null || deltaSilver === 0) {
+        return { ok: false, error: "Enter Silver Edicts amount to revoke (e.g. 500 or 10g)." };
+      }
+      const result = await adminApplyEdictDelta({
+        userId: recipientId,
+        deltaSilver: -Math.abs(deltaSilver),
+        grantedById: input.actorId,
+        reason: input.reason,
+        adminNote: input.adminNote,
+      });
       if (!result.ok) return result;
       break;
     }

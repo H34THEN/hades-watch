@@ -19,7 +19,8 @@ export type HomepageModuleId =
   | "marksEarned"
   | "signalFeed"
   | "latestTransmission"
-  | "keepWatch";
+  | "keepWatch"
+  | "diceTable";
 
 export type HomepageModuleDef = {
   id: HomepageModuleId;
@@ -126,6 +127,11 @@ export const HOMEPAGE_MODULES: HomepageModuleDef[] = [
     label: "Keep the watch burning",
     description: "Volunteer, community builder, and support pathways.",
   },
+  {
+    id: "diceTable",
+    label: "Today at the Thread Table",
+    description: "Daily Thread status, Edict balance, and dice game shortcuts.",
+  },
 ];
 
 export type HomepageLayoutContext = {
@@ -182,6 +188,7 @@ function defaultEnabledForRole(highestRole: RoleName): Set<HomepageModuleId> {
 
   const operative: HomepageModuleId[] = [
     ...recruit,
+    "diceTable",
     "communityActivity",
     "latestTransmission",
   ];

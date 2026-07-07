@@ -17,6 +17,7 @@ const GRANT_TYPES = [
   "lore_unlock",
   "recognition",
   "rune_theme",
+  "edicts",
 ] as const;
 
 interface UserOption {
@@ -94,15 +95,24 @@ export function AdminRewardGrantForm({ users, defaultRecipientId }: AdminRewardG
           </select>
         </div>
         <div>
-          <label className="mb-1 block font-mono text-xs uppercase text-muted-foreground">Reward slug</label>
+          <label className="mb-1 block font-mono text-xs uppercase text-muted-foreground">
+            {grantType === "edicts" ? "Edict amount" : "Reward slug"}
+          </label>
           <input
             name="grantSlug"
             required
-            placeholder="e.g. first-descent"
+            placeholder={grantType === "edicts" ? "e.g. 500, 10g, or 250s" : "e.g. first-descent"}
             className="w-full border border-border bg-background px-3 py-2 font-mono text-sm"
           />
         </div>
       </div>
+
+      {grantType === "edicts" && (
+        <p className="text-xs text-muted-foreground">
+          Fictional in-world currency only. Use Silver Edicts (500), Gold Edicts (10g), or 100s format.
+          Edicts have no cash value.
+        </p>
+      )}
 
       {grantType === "rune_theme" && (
         <p className="text-xs text-muted-foreground">

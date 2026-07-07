@@ -351,6 +351,9 @@ model User {
   notificationsReceived        UserNotification[]      @relation("NotificationRecipient")
   notificationsSent            UserNotification[]      @relation("NotificationActor")
   forumCommentsQuoted          ForumComment[]          @relation("ForumQuoteAuthor")
+  userWallet                   UserWallet?
+  diceGameSessions             DiceGameSession[]
+  diceDailyLimits              DiceDailyLimit[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -2439,6 +2442,7 @@ enum RewardSourceType {
   community_builder
   play_prompt
   onboarding
+  dice_game
 }
 
 enum RewardMappingRewardType {
@@ -2466,6 +2470,7 @@ enum AdminGrantType {
   lore_unlock
   recognition
   rune_theme
+  edicts
 }
 
 enum CommunityBuilderPromptCategory {
@@ -3395,4 +3400,65 @@ model AuxiliaryPanzerCharacter {
   @@index([speciesId])
   @@index([userId, createdAt])
   @@index([userId, buildStatus])
+}
+
+// --- Dice Against the Fates (see docs/mmo/DICE_AGAINST_THE_FATES.md) ---
+
+model UserWallet {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  silverEdicts Int      @default(10000)
+  fateThreads  Int      @default(0)
+  gateTokens   Int      @default(0)
+  riverObols   Int      @default(0)
+  omenMarks    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model DiceGameSession {
+  id                String   @id @default(cuid())
+  userId            String
+  mode              String
+  opponent          String
+  stakeSilver       Int      @default(0)
+  playerRollsJson   Json
+  opponentRollsJson Json?
+  result            String
+  resultLabel       String
+  resultSummary     String?  @db.Text
+  edictDeltaSilver  Int      @default(0)
+  rewardsJson       Json?
+  badgeProgressJson Json?
+  idempotencyKey    String?
+  createdAt         DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId])
+  @@index([mode])
+  @@index([createdAt])
+}
+
+model DiceDailyLimit {
+  id               String   @id @default(cuid())
+  userId           String
+  localDate        String
+  mode             String
+  rewardedPlays    Int      @default(0)
+  edictsWonSilver  Int      @default(0)
+  edictsLostSilver Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, localDate, mode])
+  @@index([userId])
+  @@index([localDate])
 }

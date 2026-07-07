@@ -262,6 +262,16 @@
 - **Docs:** [MMO_SEED_DATA_AND_REWARD_SYSTEM.md](MMO_SEED_DATA_AND_REWARD_SYSTEM.md), [MMO_REWARDS_IMPLEMENTATION_NOTES.md](MMO_REWARDS_IMPLEMENTATION_NOTES.md)
 - **Seed:** `db:seed:mmo-rewards`
 
+## Phase 14 — Dice Against the Fates (MVP)
+
+- **Routes:** `/mmo/dice/*` — Fates, Cerberus, Practice, Daily Thread, ledger, rewards, rules
+- **Economy:** Edicts (`UserWallet.silverEdicts`), 100 Silver = 1 Gold display
+- **Server-authoritative rolls** with daily limits and economy caps
+- **Integrations:** MMO hub, homepage Thread Table module, profile dossier, admin Edict grants
+- **Deferred:** Charon's Crossing, High Omen Table
+- **Seed:** `db:seed:dice`
+- **Docs:** [mmo/DICE_AGAINST_THE_FATES.md](mmo/DICE_AGAINST_THE_FATES.md), [mmo/DICE_GAME_IMPLEMENTATION.md](mmo/DICE_GAME_IMPLEMENTATION.md)
+
 ## Future Lore
 
 Planned archive entries and mission chains from the origin dossier:

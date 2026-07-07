@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DashboardCard } from "@/components/cards/DashboardCard";
+import { DiceThreadTableModule } from "@/components/homepage/DiceThreadTableModule";
 import styles from "@/components/homepage/homepage.module.css";
 import { MmoHubStatusStrip } from "@/components/mmo/MmoHubStatusStrip";
 import { OnboardingHubCard } from "@/components/mmo/OnboardingHubCard";
@@ -201,6 +202,12 @@ export function HomepageDashboard({
       />
 
       {show("mmoStatus") ? <MmoHubStatusStrip context={context} /> : null}
+
+      {show("diceTable") ? (
+        <section className={`${styles.section} mb-8`}>
+          <DiceThreadTableModule wallet={data.diceWallet} />
+        </section>
+      ) : null}
 
       {show("onboarding") && !onboardingProgress.pathComplete ? (
         <div className="my-8">

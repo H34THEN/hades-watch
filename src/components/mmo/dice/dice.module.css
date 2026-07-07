@@ -1,0 +1,515 @@
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: none;
+  padding: clamp(1.5rem, 3vw, 3rem) clamp(1rem, 3vw, 2rem);
+}
+
+.shell::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  opacity: 0.35;
+  z-index: 0;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--hw-width-dashboard);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, var(--primary) 30%);
+}
+
+.navLink {
+  border-radius: 0.25rem;
+  padding: 0.35rem 0.65rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted-foreground);
+  transition: color 0.15s, background 0.15s;
+}
+
+.navLink:hover {
+  color: var(--primary);
+}
+
+.navLinkActive {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
+}
+
+.safetyDetails {
+  margin-bottom: 1rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, var(--border));
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--card) 90%, transparent);
+}
+
+.safetySummary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.safetySummary::-webkit-details-marker {
+  display: none;
+}
+
+.safetyBody {
+  padding: 0 0.75rem 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.safetyBody p + p {
+  margin-top: 0.5rem;
+}
+
+.header {
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+.title {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary);
+  text-shadow: 0 0 20px var(--hw-glow, rgba(220, 38, 38, 0.2));
+}
+
+.subtitle {
+  margin-top: 0.5rem;
+  max-width: 42rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+
+.walletStrip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border-radius: 0.375rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+}
+
+.limitsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.hubGrid {
+  display: grid;
+  gap: clamp(0.75rem, 1.5vw, 1.1rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.modeCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.modeCardLink:hover {
+  border-color: color-mix(in srgb, var(--primary) 50%, transparent);
+  box-shadow: 0 0 16px var(--hw-glow, rgba(220, 38, 38, 0.12));
+  transform: translateY(-1px);
+}
+
+.modeCardLocked {
+  opacity: 0.78;
+}
+
+.modeCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.9rem 0.9rem 0.45rem;
+}
+
+.modeEyebrow {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.modeTitle {
+  margin-top: 0.2rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.modeBody {
+  flex: 1;
+  padding: 0 0.9rem 0.65rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.modeFooter {
+  padding: 0.65rem 0.9rem 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.modeCta {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.statusChip {
+  flex-shrink: 0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.statusLive {
+  border-color: color-mix(in srgb, hsl(142 76% 36%) 40%, transparent);
+  color: hsl(142 76% 45%);
+}
+
+.statusComingSoon {
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+  color: var(--primary);
+}
+
+.opponentCard {
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--card) 82%, transparent);
+}
+
+.opponentName {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.opponentLore {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--muted-foreground);
+}
+
+.stakeSelector {
+  margin: 1rem 0;
+}
+
+.stakeLabel {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.stakePresets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.stakeButton {
+  min-width: 4.5rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, var(--primary) 20%);
+  border-radius: 0.25rem;
+  background: transparent;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.stakeButton:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--primary) 45%, transparent);
+  color: var(--primary);
+}
+
+.stakeButtonSelected {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  color: var(--primary);
+}
+
+.stakeButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stakeHint {
+  margin-top: 0.45rem;
+  font-size: 0.7rem;
+  color: var(--muted-foreground);
+}
+
+.resultPanel {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+}
+
+.resultLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.resultSummary {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+
+.rollRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.85rem;
+}
+
+.rollGroup {
+  min-width: 8rem;
+}
+
+.rollGroupLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.diceValues {
+  margin-top: 0.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+}
+
+.diceSum {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+.edictDelta {
+  margin-top: 0.85rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+.edictGain {
+  color: hsl(142 76% 45%);
+}
+
+.edictLoss {
+  color: var(--destructive);
+}
+
+.edictNeutral {
+  color: var(--muted-foreground);
+}
+
+.rewardTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+}
+
+.rewardTag {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, var(--primary) 30%);
+  border-radius: 0.2rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.headResults {
+  margin-top: 0.85rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.headRow {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  border-radius: 0.25rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  color: var(--foreground);
+}
+
+.headPass {
+  border-color: color-mix(in srgb, hsl(142 76% 36%) 35%, transparent);
+}
+
+.headBargain {
+  border-color: color-mix(in srgb, hsl(45 93% 47%) 35%, transparent);
+}
+
+.headDenied {
+  border-color: color-mix(in srgb, var(--destructive) 35%, transparent);
+}
+
+.ledgerTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+}
+
+.ledgerTable th,
+.ledgerTable td {
+  padding: 0.55rem 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  text-align: left;
+  vertical-align: top;
+}
+
+.ledgerTable th {
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+.rulesSection {
+  margin-bottom: 1.5rem;
+}
+
+.rulesSectionTitle {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.rulesList {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.8rem;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+}
+
+.rulesList li + li {
+  margin-top: 0.35rem;
+}
+
+.playArea {
+  display: grid;
+  gap: 1rem;
+}
+
+.rollReveal {
+  transition: opacity 0.25s ease;
+}
+
+.lowStim .rollReveal,
+.lowStim .modeCardLink:hover,
+.lowStim .stakeButton:hover:not(:disabled) {
+  transition: none;
+  transform: none;
+  box-shadow: none;
+}
+
+.lowStim .modeCardLink:hover {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rollReveal,
+  .modeCard,
+  .modeCardLink,
+  .stakeButton {
+    transition: none;
+  }
+
+  .modeCardLink:hover {
+    transform: none;
+  }
+}
