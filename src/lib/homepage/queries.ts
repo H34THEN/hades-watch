@@ -8,6 +8,7 @@ import { isApprovedUser, type SessionUser } from "@/lib/auth/session";
 import { getDailyArcaneSignal } from "@/lib/homepage/daily-signal";
 import { buildNextActions } from "@/lib/homepage/next-actions";
 import { getDiceWalletSummary } from "@/lib/actions/dice-games";
+import { getAsclepianAtlasDashboardStats } from "@/lib/arcane-tools/asclepian-atlas/queries";
 import type { DiceWalletSummary } from "@/lib/mmo/dice/types";
 import { getMmoHubContext } from "@/lib/mmo/hub-queries";
 import { prisma } from "@/lib/prisma";
@@ -39,6 +40,7 @@ export type HomepageData = {
   isAdmin: boolean;
   isOwner: boolean;
   diceWallet: DiceWalletSummary;
+  asclepianAtlasStats: Awaited<ReturnType<typeof getAsclepianAtlasDashboardStats>>;
 };
 
 function localDateKey(): string {
@@ -63,6 +65,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
     modStats,
     pendingUserCount,
     diceWallet,
+    asclepianAtlasStats,
   ] = await Promise.all([
     getMmoHubContext(user),
     getUserActiveMissions(user.id),
@@ -93,6 +96,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
       ? prisma.user.count({ where: { accountStatus: "Pending", disabled: false, banned: false } })
       : Promise.resolve(null),
     getDiceWalletSummary(user.id),
+    getAsclepianAtlasDashboardStats(user.id),
   ]);
 
   const callsign =
@@ -144,6 +148,7 @@ export async function getHomepageData(user: SessionUser): Promise<HomepageData> 
     modStats,
     pendingUserCount,
     diceWallet,
+    asclepianAtlasStats,
     isModerator: showMod,
     isAdmin: showAdmin,
     isOwner: showOwner,

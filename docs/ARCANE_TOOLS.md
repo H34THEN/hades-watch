@@ -13,8 +13,11 @@ Private utilities and companion systems for approved operatives.
 - **GL1TCH LEXICON** — `/arcane-tools/gl1tch-lexicon` — algospeak, leetspeak, and online speech drift glossary with timeline and reviewed submissions
 - **AUXILIARY PANZER** — `/arcane-tools/auxiliary-panzer` — tabletop character forge: build, randomize, save, and export private fantasy dossiers
 - **SIGILVEIN** — `/arcane-tools/sigilvein` — Elder Futhark rune scanner, glyph archive, Daily Glyph, Signal Ledger, private signal casting (reflective tool, not prophecy)
+- **ASCLEPIAN ATLAS** — `/arcane-tools/asclepian-atlas` — private full-body check-ins, sensation mapping, body signal journal (**not diagnosis**; standalone from CIRCE)
 
-## Language / Signal tools
+## Body tracking
+
+- ASCLEPIAN ATLAS — see `docs/arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md`, `docs/arcane-tools/ASCLEPIAN_ATLAS_IMPLEMENTATION.md`, `docs/arcane-tools/ASCLEPIAN_ATLAS_SAFETY.md`
 
 - GL1TCH LEXICON — see `docs/arcane-tools/GL1TCH_LEXICON.md`
 

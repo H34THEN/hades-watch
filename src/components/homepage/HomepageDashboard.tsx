@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DashboardCard } from "@/components/cards/DashboardCard";
+import { AsclepianAtlasHomeModule } from "@/components/homepage/AsclepianAtlasHomeModule";
 import { DiceThreadTableModule } from "@/components/homepage/DiceThreadTableModule";
 import styles from "@/components/homepage/homepage.module.css";
 import { MmoHubStatusStrip } from "@/components/mmo/MmoHubStatusStrip";
@@ -206,6 +207,16 @@ export function HomepageDashboard({
       {show("diceTable") ? (
         <section className={`${styles.section} mb-8`}>
           <DiceThreadTableModule wallet={data.diceWallet} />
+        </section>
+      ) : null}
+
+      {show("asclepianAtlas") ? (
+        <section className={`${styles.section} mb-8`}>
+          <AsclepianAtlasHomeModule
+            latestEntryDate={data.asclepianAtlasStats.latestEntryDate}
+            weekMarkerCount={data.asclepianAtlasStats.weekMarkerCount}
+            markedForReviewCount={data.asclepianAtlasStats.markedForReviewCount}
+          />
         </section>
       ) : null}
 

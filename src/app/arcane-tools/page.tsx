@@ -84,6 +84,20 @@ export default async function ArcaneToolsPage() {
 
           <SigilveinDailyPreviewCard userId={user.id} />
 
+          <Link href="/arcane-tools/asclepian-atlas" className={styles.cardLink}>
+            <article className={`${circeStyles.panel} ${circeStyles.panelMagenta} ${circeStyles.actionCard} rounded-sm`}>
+              <p className={circeStyles.actionLabel}>Body Tracking · Private</p>
+              <h2 className={circeStyles.actionTitle}>ASCLEPIAN ATLAS</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Full-body check-ins, sensation mapping, and private physical signal tracking. Not diagnosis.
+              </p>
+              <p className="mt-2 font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Private · Body Map · Not Diagnosis
+              </p>
+              <p className="mt-4 font-mono text-xs tracking-widest text-primary uppercase">Open the Atlas</p>
+            </article>
+          </Link>
+
           {FUTURE_TOOLS.map((tool) => (
             <div
               key={tool.title}

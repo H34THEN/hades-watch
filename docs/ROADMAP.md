@@ -272,6 +272,14 @@
 - **Seed:** `db:seed:dice`
 - **Docs:** [mmo/DICE_AGAINST_THE_FATES.md](mmo/DICE_AGAINST_THE_FATES.md), [mmo/DICE_GAME_IMPLEMENTATION.md](mmo/DICE_GAME_IMPLEMENTATION.md)
 
+## Phase 15 — Asclepian Atlas (MVP)
+
+- **Routes:** `/arcane-tools/asclepian-atlas/*` — check-in, history, patterns, settings
+- **Private body map** with front/back/left/right SVG placeholders + region fallback
+- **Standalone from CIRCE** — opt-in echo scaffold only
+- **Migration:** `20260711140000_asclepian_atlas`
+- **Docs:** [arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md](arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md)
+
 ## Future Lore
 
 Planned archive entries and mission chains from the origin dossier:

@@ -1,0 +1,282 @@
+.shell {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.inner {
+  padding-bottom: 3rem;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.navLink {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.65rem;
+  border-radius: 2px;
+  color: var(--muted-foreground);
+  transition: color 0.15s, background 0.15s;
+}
+
+.navLink:hover,
+.navLinkActive {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+}
+
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.title {
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1.25rem, 3vw, 1.75rem);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--foreground);
+}
+
+.subtitle {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  max-width: 42rem;
+}
+
+.badgeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid color-mix(in srgb, hsl(145 35% 45%) 40%, var(--border));
+  color: hsl(145 35% 55%);
+  background: color-mix(in srgb, hsl(145 35% 45%) 6%, transparent);
+}
+
+.panel {
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  backdrop-filter: blur(6px);
+  border-radius: 2px;
+  padding: 1rem 1.25rem;
+}
+
+.panelGreen {
+  border-color: color-mix(in srgb, hsl(145 35% 45%) 35%, var(--border));
+}
+
+.safetyNotice {
+  font-size: 0.8rem;
+  color: var(--muted-foreground);
+  border-left: 2px solid hsl(145 35% 45%);
+  padding: 0.75rem 1rem;
+  background: color-mix(in srgb, hsl(145 35% 45%) 5%, transparent);
+  margin-bottom: 1.25rem;
+}
+
+.safetyCompact {
+  font-size: 0.75rem;
+  padding: 0.5rem 0.75rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+}
+
+.cardLink {
+  display: block;
+  text-decoration: none;
+  transition: opacity 0.15s;
+}
+
+.cardLink:hover {
+  opacity: 0.92;
+}
+
+.actionCard {
+  min-height: 8rem;
+}
+
+.actionLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: hsl(145 35% 55%);
+}
+
+.actionTitle {
+  font-family: var(--font-mono, monospace);
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 0.35rem;
+}
+
+.stat {
+  font-family: var(--font-mono, monospace);
+}
+
+.statValue {
+  font-size: 1.5rem;
+  color: var(--primary);
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.chip {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.chipSelected {
+  border-color: hsl(145 35% 45%);
+  color: hsl(145 40% 60%);
+  background: color-mix(in srgb, hsl(145 35% 45%) 10%, transparent);
+}
+
+.bodyMapWrap {
+  position: relative;
+  width: 100%;
+  max-width: 280px;
+  margin: 0 auto;
+  aspect-ratio: 1 / 2;
+  border: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
+  background: color-mix(in srgb, var(--background) 90%, black);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.bodyMapWrapHighContrast {
+  border-color: var(--foreground);
+  background: var(--background);
+}
+
+.bodyMapSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.markerDot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 2px solid var(--background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  font-weight: 700;
+  z-index: 2;
+}
+
+.markerCircle { border-radius: 50%; }
+.markerDiamond { transform: translate(-50%, -50%) rotate(45deg); border-radius: 2px; }
+.markerSquare { border-radius: 2px; }
+.markerTriangle { clip-path: polygon(50% 0%, 0% 100%, 100% 100%); border: none; }
+.markerHex { clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%); border: none; }
+
+.colorPomegranate { background: hsl(0 55% 45%); color: white; }
+.colorBronze { background: hsl(30 40% 42%); color: white; }
+.colorGreen { background: hsl(145 35% 38%); color: white; }
+.colorViolet { background: hsl(260 35% 48%); color: white; }
+.colorBone { background: hsl(45 15% 72%); color: hsl(0 0% 15%); }
+
+.formSection {
+  margin-bottom: 1.25rem;
+}
+
+.formLabel {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin-bottom: 0.35rem;
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--background);
+  padding: 0.5rem 0.65rem;
+  font-size: 0.875rem;
+  border-radius: 2px;
+}
+
+.textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.markerList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.markerListItem {
+  border: 1px solid var(--border);
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 2px;
+}
+
+.lowStim * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.highContrast .bodyMapWrap {
+  border-width: 2px;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--muted-foreground);
+  font-size: 0.9rem;
+}
+
+.reviewBadge {
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(45 70% 55%);
+  border: 1px solid hsl(45 50% 40%);
+  padding: 0.15rem 0.4rem;
+}

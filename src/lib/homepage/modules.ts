@@ -20,7 +20,8 @@ export type HomepageModuleId =
   | "signalFeed"
   | "latestTransmission"
   | "keepWatch"
-  | "diceTable";
+  | "diceTable"
+  | "asclepianAtlas";
 
 export type HomepageModuleDef = {
   id: HomepageModuleId;
@@ -128,9 +129,9 @@ export const HOMEPAGE_MODULES: HomepageModuleDef[] = [
     description: "Volunteer, community builder, and support pathways.",
   },
   {
-    id: "diceTable",
-    label: "Today at the Thread Table",
-    description: "Daily Thread status, Edict balance, and dice game shortcuts.",
+    id: "asclepianAtlas",
+    label: "Asclepian Atlas",
+    description: "Private body check-in status and shortcuts — no sensitive marker details.",
   },
 ];
 
@@ -189,6 +190,7 @@ function defaultEnabledForRole(highestRole: RoleName): Set<HomepageModuleId> {
   const operative: HomepageModuleId[] = [
     ...recruit,
     "diceTable",
+    "asclepianAtlas",
     "communityActivity",
     "latestTransmission",
   ];

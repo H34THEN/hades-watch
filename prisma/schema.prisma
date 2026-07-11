@@ -354,6 +354,9 @@ model User {
   userWallet                   UserWallet?
   diceGameSessions             DiceGameSession[]
   diceDailyLimits              DiceDailyLimit[]
+  asclepianAtlasEntries        AsclepianAtlasEntry[]
+  asclepianAtlasSettings       AsclepianAtlasSettings?
+  asclepianAtlasExports        AsclepianAtlasExport[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3461,4 +3464,54 @@ model DiceDailyLimit {
   @@unique([userId, localDate, mode])
   @@index([userId])
   @@index([localDate])
+}
+
+model AsclepianAtlasEntry {
+  id                 String    @id @default(cuid())
+  userId             String
+  title              String?
+  checkInType        String    @default("full_body_check_in")
+  bodyMapVersion     String    @default("atlas-v1")
+  markersJson        Json
+  contextTagsJson    Json?
+  globalRatingsJson  Json?
+  overallNotes       String?   @db.Text
+  markedForReview    Boolean   @default(false)
+  circeLinkedEntryId String?
+  metadataJson       Json?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+  deletedAt          DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([checkInType])
+  @@index([createdAt])
+  @@index([markedForReview])
+}
+
+model AsclepianAtlasSettings {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  settingsJson Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AsclepianAtlasExport {
+  id         String   @id @default(cuid())
+  userId     String
+  entryId    String?
+  exportType String
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([entryId])
 }
