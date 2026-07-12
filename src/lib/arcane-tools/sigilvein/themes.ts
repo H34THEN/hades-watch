@@ -17,6 +17,8 @@ export type SigilveinRuneTheme = {
   unlockCode?: string;
   rewardType?: "rune_theme";
   previewRuneSlug: string;
+  /** When true, every user can select this theme without unlock records. */
+  unlockedByDefault?: boolean;
   colorTokens: {
     primary: string;
     secondary?: string;
@@ -39,24 +41,24 @@ export const SIGILVEIN_RUNE_THEMES: SigilveinRuneTheme[] = [
     publicDir: "/assets/arcane-tools/sigilvein/runes/eva-theme",
     requiredRuneCount: 24,
     previewRuneSlug: "fehu",
+    unlockedByDefault: true,
     colorTokens: { primary: "#8b5cf6", secondary: "#1e1b4b", accent: "#c4b5fd" },
   },
   {
     slug: "k0r3-v31ns",
-    displayName: "k0r3_v31ns",
+    displayName: "K0R3_V31NS",
     description:
       "A pomegranate-red SIGILVEIN rune skin threaded through Hades Watch core signal veins.",
-    availability: "unlockable",
+    availability: "public",
     sourceDir: "src/components/sigilvein_runes/pomegranate_theme_runes",
     publicDir: "/assets/arcane-tools/sigilvein/runes/k0r3-v31ns",
     filenamePrefix: "pomegranate",
     requiredRuneCount: 24,
     unlockCode: "sigilvein.theme.k0r3-v31ns",
     rewardType: "rune_theme",
-    previewRuneSlug: "fehu",
+    previewRuneSlug: "ansuz",
+    unlockedByDefault: true,
     colorTokens: { primary: "#9f1239", secondary: "#450a0a", accent: "#fb7185", background: "#0a0a0a" },
-    emptyStateCopy:
-      "Unlockable through Hades Watch missions, quests, volunteer work, or leadership awards.",
   },
   {
     slug: "black-clinic",
@@ -158,7 +160,9 @@ export function isSigilveinThemeSelectable(
   theme: SigilveinRuneTheme,
   unlockedKeys: string[],
 ): boolean {
-  if (theme.availability === "default" || theme.availability === "public") return true;
+  if (theme.unlockedByDefault || theme.availability === "default" || theme.availability === "public") {
+    return true;
+  }
   if (theme.availability === "placeholder" || theme.availability === "admin_only") return false;
   if (theme.availability === "unlockable" && theme.unlockCode) {
     return unlockedKeys.includes(theme.unlockCode);
@@ -185,9 +189,15 @@ export function getVisibleSigilveinThemes(unlockedKeys: string[], includePlaceho
   return SIGILVEIN_RUNE_THEMES.filter((t) => {
     if (t.availability === "placeholder") return includePlaceholders;
     if (t.availability === "admin_only") return false;
-    if (t.availability === "default" || t.availability === "public") return true;
+    if (t.unlockedByDefault || t.availability === "default" || t.availability === "public") return true;
     return t.availability === "unlockable";
   });
+}
+
+export function getSigilveinRuneAssetPath(themeSlug: string, runeSlug: string): string {
+  const theme = SIGILVEIN_THEME_BY_SLUG[themeSlug];
+  const base = theme?.publicDir ?? SIGILVEIN_THEME_BY_SLUG[SIGILVEIN_DEFAULT_THEME_SLUG].publicDir;
+  return `${base}/${runeSlug}.png`;
 }
 
 export function themeUnlockKeyToSlug(unlockKey: string): string | null {

@@ -9,6 +9,7 @@ import { SigilveinCompactSpreadStrip } from "@/components/arcane-tools/sigilvein
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
 import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
+import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
 import { SIGILVEIN_PENDING_SCATTER_KEY } from "@/lib/arcane-tools/sigilvein/reading";
@@ -25,18 +26,17 @@ export function SigilveinCastVisualStep({
   spreadSlug,
   reading,
   lowStim,
-  themeSlug,
   forceGlyphFallback,
   onBack,
 }: {
   spreadSlug: string;
   reading: SigilveinReadingPayload;
   lowStim: boolean;
-  themeSlug?: string;
   forceGlyphFallback?: boolean;
   onBack: () => void;
 }) {
   const router = useRouter();
+  const { themeSlug } = useSigilveinTheme();
   const spread = SIGILVEIN_SPREAD_BY_SLUG[spreadSlug];
   const [liveSettings, setLiveSettings] = useState<SigilveinUserSettings>(() => loadSigilveinSettings());
   const [visualState, setVisualState] = useState<SigilveinCastVisualState>(() => {

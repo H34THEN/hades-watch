@@ -153,8 +153,19 @@ After deploy, verify:
   ANDROID_STRATEGY_DECISION.md
   ANDROID_DEEP_LINKS.md
   ANDROID_VPS_WEB_REQUIREMENTS.md
-  cursor-handoffs/PHASE_0_WEB_PWA_HARDENING.md
+  MOBILE_APP_CAPABILITIES.md
+  cursor-handoffs/PHASE_1_IMPLEMENTATION_NOTE.md
+  cursor-handoffs/PHASE_2_IMPLEMENTATION_NOTE.md
 ```
+
+## Phase 2 Android shell (2026-07-12)
+
+The Capacitor app repo now enforces trusted navigation to `hadeswatch.com`, opens external links in the system browser, and scaffolds `hadeswatch://` deep links. Verified App Links remain disabled until production `assetlinks.json` uses the real release signing fingerprint.
+
+**This web repo's Phase 0 assets are still required on production** for PWA install metadata and future verified links. After deploy, verify:
+
+- `https://hadeswatch.com/manifest.webmanifest`
+- `https://hadeswatch.com/.well-known/assetlinks.json`
 
 ## Suggested commit message
 

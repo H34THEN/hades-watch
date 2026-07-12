@@ -7,7 +7,7 @@ SIGILVEIN supports multiple rune **image themes**. Themes change visuals only �
 | Slug | Display | Availability |
 |------|---------|--------------|
 | `eva-theme` | EVA Theme | Default — all users |
-| `k0r3-v31ns` | k0r3_v31ns | Unlockable reward |
+| `k0r3-v31ns` | K0R3_V31NS | Default — all users (2026-07-12) |
 
 ## k0r3_v31ns
 
@@ -29,10 +29,11 @@ Pomegranate-red SIGILVEIN rune skin threaded through Hades Watch core **signal v
 
 ## Selection & fallback
 
-1. User selects theme in `/arcane-tools/sigilvein/settings` (v4 settings key)
-2. Only unlocked themes are selectable
-3. Image fallback: selected theme → EVA theme → Unicode glyph
-4. Revoked unlock: current access controls rendering; saved readings fall back to EVA with notice
+1. User selects theme in settings or on the cast screen (`SigilveinThemeSelect`)
+2. EVA Theme and K0R3_V31NS are unlocked for all users by default
+3. Future unlockable themes require reward unlock keys
+4. Image fallback: selected theme → EVA theme → Unicode glyph
+5. Saved readings store `themeSlug` at save time
 
 ## Code
 

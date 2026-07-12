@@ -13,7 +13,9 @@ import { SigilveinManualCastPicker, type ManualPick } from "@/components/arcane-
 import { SigilveinPouchDraw } from "@/components/arcane-tools/sigilvein/SigilveinPouchDraw";
 import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/SigilveinReadingResult";
 import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
+import { SigilveinSpreadPicker } from "@/components/arcane-tools/sigilvein/SigilveinSpreadPicker";
 import { SigilveinSelectedSpreadBanner } from "@/components/arcane-tools/sigilvein/SigilveinSelectedSpreadBanner";
+import { SigilveinThemeSelect } from "@/components/arcane-tools/sigilvein/SigilveinThemeSelect";
 import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
@@ -29,7 +31,7 @@ import {
   SIGILVEIN_PENDING_SCATTER_KEY,
 } from "@/lib/arcane-tools/sigilvein/reading";
 import { loadSigilveinSettings, castModeLabel } from "@/lib/arcane-tools/sigilvein/settings";
-import { SIGILVEIN_SPREAD_BY_SLUG } from "@/lib/arcane-tools/sigilvein/spreads";
+import { SIGILVEIN_SPREAD_BY_SLUG, SIGILVEIN_SPREADS } from "@/lib/arcane-tools/sigilvein/spreads";
 import type {
   SigilveinCastMode,
   SigilveinDisplayMode,
@@ -115,12 +117,6 @@ export function SigilveinReadingFlow({
     }
   }, [spreadSlug, router]);
 
-  useEffect(() => {
-    if (step === "spread") {
-      router.replace("/arcane-tools/sigilvein");
-    }
-  }, [step, router]);
-
   function goTo(nextStep: FlowStep, slug?: string) {
     const slugParam = slug ?? spreadSlug;
     if (nextStep !== "shuffle") {
@@ -129,10 +125,11 @@ export function SigilveinReadingFlow({
     }
     if (nextStep !== "result" && nextStep !== "cast-visual") clearPendingReading();
 
-    if (!slugParam || nextStep === "spread") {
-      router.push("/arcane-tools/sigilvein");
+    if (nextStep === "spread") {
+      router.push("/arcane-tools/sigilvein/read");
       return;
     }
+    if (!slugParam) return;
     if (nextStep === "question") {
       router.push(`/arcane-tools/sigilvein/read?spread=${slugParam}`);
       return;
@@ -245,7 +242,8 @@ export function SigilveinReadingFlow({
     if (!resultReading) return;
     setSaving(true);
     setSaveStatus(null);
-    const result = await saveSigilveinReading(resultReading, journalNotes);
+    const payload = { ...resultReading, themeSlug };
+    const result = await saveSigilveinReading(payload, journalNotes);
     setSaving(false);
     if (!result.ok) {
       setSaveStatus(result.error);
@@ -259,7 +257,19 @@ export function SigilveinReadingFlow({
 
   if (step === "spread") {
     return (
-      <p className="text-sm text-muted-foreground">Returning to SIGILVEIN hub…</p>
+      <section className={`${styles.panel} rounded-sm space-y-4`}>
+        <h2 className={styles.sectionLabel}>Choose a casting pattern</h2>
+        <p className="text-sm text-muted-foreground">
+          Select a spread to open the vein. You can change patterns before casting.
+        </p>
+        <SigilveinSpreadPicker
+          spreads={SIGILVEIN_SPREADS}
+          onSelect={(slug) => goTo("question", slug)}
+        />
+        <Link href="/arcane-tools/sigilvein" className="text-sm text-primary hover:underline">
+          Back to SIGILVEIN hub
+        </Link>
+      </section>
     );
   }
 
@@ -270,7 +280,6 @@ export function SigilveinReadingFlow({
         spreadSlug={spreadSlug}
         reading={resultReading}
         lowStim={lowStim}
-        themeSlug={themeSlug}
         forceGlyphFallback={settings.forceGlyphFallback}
         onBack={() => goTo("shuffle")}
       />
@@ -365,6 +374,10 @@ export function SigilveinReadingFlow({
             onCardAnimationChange={setCardAnimation}
           />
 
+          <div className="mt-4">
+            <SigilveinThemeSelect compact showPreview={false} />
+          </div>
+
           <div className={cn(styles.stepNav, "mt-6")}>
             <CommandButton onClick={() => goTo("shuffle")}>Open the Vein</CommandButton>
             <CommandButton variant="secondary" onClick={() => goTo("spread")}>
@@ -411,6 +424,7 @@ export function SigilveinReadingFlow({
                 Back
               </CommandButton>
             </div>
+            <SigilveinThemeSelect compact />
           </div>
 
           {castMode === "manual" ? (

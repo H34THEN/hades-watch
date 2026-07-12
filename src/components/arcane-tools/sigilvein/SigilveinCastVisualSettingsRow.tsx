@@ -2,6 +2,7 @@
 
 import styles from "@/components/arcane-tools/oracle.module.css";
 import sigilStyles from "@/components/arcane-tools/sigilvein/sigilvein.module.css";
+import { SigilveinThemeSelect } from "@/components/arcane-tools/sigilvein/SigilveinThemeSelect";
 import { SIGILVEIN_BUILTIN_BACKGROUNDS } from "@/lib/arcane-tools/sigilvein/backgrounds";
 import { getSigilveinBackgroundAssets } from "@/lib/arcane-tools/sigilvein/background-assets";
 import { runeCastSizeLabel, saveSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
@@ -92,6 +93,8 @@ export function SigilveinCastVisualSettingsRow({
           />
           Dim
         </label>
+
+        <SigilveinThemeSelect compact />
       </div>
     );
   }

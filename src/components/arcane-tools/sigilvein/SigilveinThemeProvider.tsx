@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
-import { loadSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { loadSigilveinSettings, saveSigilveinSettings } from "@/lib/arcane-tools/sigilvein/settings";
 import {
   resolveSigilveinRuneTheme,
   SIGILVEIN_DEFAULT_THEME_SLUG,
@@ -12,6 +12,7 @@ type SigilveinThemeContextValue = {
   preferredThemeSlug: string;
   unlockedKeys: string[];
   themeFallbackMessage: string | null;
+  setRuneTheme: (slug: string) => void;
 };
 
 const SigilveinThemeContext = createContext<SigilveinThemeContextValue>({
@@ -19,6 +20,7 @@ const SigilveinThemeContext = createContext<SigilveinThemeContextValue>({
   preferredThemeSlug: SIGILVEIN_DEFAULT_THEME_SLUG,
   unlockedKeys: [],
   themeFallbackMessage: null,
+  setRuneTheme: () => {},
 });
 
 export function SigilveinThemeProvider({
@@ -28,21 +30,29 @@ export function SigilveinThemeProvider({
   unlockedKeys: string[];
   children: React.ReactNode;
 }) {
-  const value = useMemo(() => {
+  const [preferredTheme, setPreferredTheme] = useState(() =>
+    typeof window === "undefined" ? SIGILVEIN_DEFAULT_THEME_SLUG : loadSigilveinSettings().runeImageTheme,
+  );
+
+  const resolved = resolveSigilveinRuneTheme(preferredTheme, unlockedKeys);
+
+  const setRuneTheme = useCallback((slug: string) => {
     const settings = loadSigilveinSettings();
-    const preferred = settings.runeImageTheme;
-    const resolved = resolveSigilveinRuneTheme(preferred, unlockedKeys);
-    const themeFallbackMessage =
-      preferred !== resolved
-        ? "Theme locked or unavailable; using EVA fallback."
-        : null;
-    return {
+    saveSigilveinSettings({ ...settings, runeImageTheme: slug });
+    setPreferredTheme(slug);
+  }, []);
+
+  const value = useMemo(
+    () => ({
       themeSlug: resolved,
-      preferredThemeSlug: preferred,
+      preferredThemeSlug: preferredTheme,
       unlockedKeys,
-      themeFallbackMessage,
-    };
-  }, [unlockedKeys]);
+      themeFallbackMessage:
+        preferredTheme !== resolved ? "Theme locked or unavailable; using EVA fallback." : null,
+      setRuneTheme,
+    }),
+    [preferredTheme, resolved, unlockedKeys, setRuneTheme],
+  );
 
   return <SigilveinThemeContext.Provider value={value}>{children}</SigilveinThemeContext.Provider>;
 }
