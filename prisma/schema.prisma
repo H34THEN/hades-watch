@@ -357,6 +357,7 @@ model User {
   asclepianAtlasEntries        AsclepianAtlasEntry[]
   asclepianAtlasSettings       AsclepianAtlasSettings?
   asclepianAtlasExports        AsclepianAtlasExport[]
+  k0r34d3rReadingItems         K0R34D3RReadingItem[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3514,4 +3515,32 @@ model AsclepianAtlasExport {
 
   @@index([userId])
   @@index([entryId])
+}
+
+model K0R34D3RReadingItem {
+  id                String   @id @default(cuid())
+  userId            String
+  title             String
+  sourceType        String
+  sourceUrl         String?
+  originalFileName  String?
+  mimeType          String?
+  fileSizeBytes     Int?
+  storageKey        String?
+  extractedText     String?  @db.Text
+  textPreview       String?  @db.Text
+  wordCount         Int      @default(0)
+  characterCount    Int      @default(0)
+  currentChunkIndex Int      @default(0)
+  settingsJson      Json?
+  metadataJson      Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  deletedAt         DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sourceType])
+  @@index([createdAt])
 }

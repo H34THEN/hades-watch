@@ -131,11 +131,29 @@ export const ARCANE_TOOLS: ArcaneToolDefinition[] = [
     navDescription: "Private full-body check-ins and sensation mapping (not diagnosis)",
     hubPanelVariant: "magenta",
   },
+  {
+    id: "k0r34d3r",
+    title: "K0R34D3R",
+    href: "/arcane-tools/k0r34d3r",
+    hubLabel: "Focus Tool · Reader Shelf",
+    subtitle:
+      "Focused reading engine for transmissions, fragments, field notes, PDFs, EPUBs, and article links.",
+    description:
+      "Paste a passage, upload a readable file, or load a public article link. K0R34D3R feeds the signal back one fragment at a time, at the speed you choose.",
+    cta: "Open the Reader",
+    badge: "Focus Tool · Reader Shelf · 5 Saved Signals",
+    category: "archive / reading / focus / underwatch-terminal",
+    status: "active",
+    showInNav: true,
+    showOnHub: true,
+    navOrder: 65,
+    hubOrder: 65,
+    navDescription: "RSVP focused reading for lore, PDFs, EPUBs, and article links",
+  },
 ];
 
 export const FUTURE_ARCANE_TOOLS: Pick<ArcaneToolDefinition, "id" | "title" | "subtitle">[] = [
   { id: "signal-reader", title: "Signal Reader", subtitle: "Coming later" },
-  { id: "k0r34der", title: "k0R34DER", subtitle: "Coming later" },
   { id: "4r3s", title: "4R3S", subtitle: "Coming later" },
   { id: "device-sync", title: "Device Sync", subtitle: "Coming later" },
 ];

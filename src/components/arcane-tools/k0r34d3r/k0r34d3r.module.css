@@ -1,0 +1,147 @@
+.readerPanel {
+  margin-top: 1.5rem;
+  padding: 1.5rem 1rem;
+  text-align: center;
+  min-height: 12rem;
+}
+
+.readerDisplay {
+  font-family: var(--font-mono, monospace);
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  word-break: break-word;
+}
+
+.readerDisplayStandard {
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+}
+
+.readerDisplayLarge {
+  font-size: clamp(1.5rem, 5vw, 2.25rem);
+}
+
+.readerDisplayRitual {
+  font-size: clamp(1.75rem, 6vw, 2.75rem);
+}
+
+.readerGhost {
+  opacity: 0.35;
+  font-size: 0.85rem;
+  margin: 0.35rem 0;
+}
+
+.statusLine {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.controlRail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 1rem;
+}
+
+.controlGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  margin-top: 0.75rem;
+}
+
+.previewBox {
+  margin-top: 0.75rem;
+  max-height: 12rem;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px dashed hsl(var(--border));
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.shelfList {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.shelfCard {
+  padding: 0.85rem 1rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.45);
+}
+
+.shelfMeta {
+  font-size: 0.72rem;
+  color: hsl(var(--muted-foreground));
+  margin-top: 0.25rem;
+}
+
+.errorText {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: hsl(0 70% 60%);
+}
+
+.tabRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.tab {
+  min-height: 44px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--background) / 0.5);
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.tabActive {
+  border-color: hsl(142 55% 45% / 0.65);
+  box-shadow: 0 0 16px hsl(142 60% 40% / 0.1);
+}
+
+.lowStim .readerPanel {
+  animation: none !important;
+}
+
+.lowStim .tabActive {
+  box-shadow: none;
+}
+
+.highContrast .readerPanel,
+.highContrast .shelfCard {
+  border-color: hsl(0 0% 90%);
+  background: hsl(0 0% 8%);
+}
+
+.highContrast .readerDisplay {
+  color: hsl(0 0% 98%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .readerPanel {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .controlRail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

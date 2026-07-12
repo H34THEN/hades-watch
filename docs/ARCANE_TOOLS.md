@@ -14,6 +14,7 @@ Private utilities and companion systems for approved operatives.
 - **AUXILIARY PANZER** — `/arcane-tools/auxiliary-panzer` — tabletop character forge: build, randomize, save, and export private fantasy dossiers
 - **SIGILVEIN** — `/arcane-tools/sigilvein` — Elder Futhark rune scanner, glyph archive, Daily Glyph, Signal Ledger, private signal casting (reflective tool, not prophecy)
 - **ASCLEPIAN ATLAS** — `/arcane-tools/asclepian-atlas` — private full-body check-ins, sensation mapping, body signal journal (**not diagnosis**; standalone from CIRCE)
+- **K0R34D3R** — `/arcane-tools/k0r34d3r` — RSVP focused reading for pasted text, PDFs, EPUBs, article links, and a private 5-item reader shelf
 
 ## Body tracking
 
@@ -32,7 +33,6 @@ Private utilities and companion systems for approved operatives.
 ## Future (placeholder cards only)
 
 - Signal Reader
-- k0R34DER
 - 4R3S
 - Device Sync
 
@@ -46,4 +46,4 @@ Tool list is centralized in `src/lib/arcane-tools/registry.ts`:
 - `getArcaneToolsForHub()` — `/arcane-tools` hub cards
 - `getArcaneToolsForHomepage()` — homepage quick links
 
-Active nav tools (2026-07-12): Arcane Tools Hub, CIRCE, SIGILVEIN, 0RVCL3, AUXILIARY PANZER, GL1TCH LEXICON, ASCLEPIAN ATLAS.
+Active nav tools (2026-07-12): Arcane Tools Hub, CIRCE, SIGILVEIN, 0RVCL3, AUXILIARY PANZER, GL1TCH LEXICON, ASCLEPIAN ATLAS, K0R34D3R.
