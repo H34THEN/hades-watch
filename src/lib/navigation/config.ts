@@ -1,5 +1,6 @@
 import type { RoleName, UserAccountStatus } from "@/generated/prisma/client";
 import { isAdmin, isModerator } from "@/lib/auth/roles";
+import { getArcaneToolsForNav } from "@/lib/arcane-tools/registry";
 
 export type NavSectionId = "command" | "mmo" | "archive" | "arcane" | "social" | "account" | "public";
 
@@ -82,10 +83,7 @@ export const NAV_GROUPS: NavGroupConfig[] = [
     id: "arcane",
     label: "Arcane Tools",
     terminalLabel: "ARCANE",
-    links: [
-      { href: "/arcane-tools", label: "Arcane Tools Hub", access: "approved" },
-      { href: "/arcane-tools/circe", label: "CIRCE", access: "approved", description: "Private emotional telemetry companion" },
-    ],
+    links: getArcaneToolsForNav(),
   },
   {
     id: "account",

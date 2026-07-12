@@ -24,14 +24,9 @@ import {
   saveHomepagePreferences,
 } from "@/lib/homepage/preferences";
 import type { NewOperativeOnboardingProgress } from "@/lib/mmo/onboarding-progress";
+import { getArcaneToolsForHomepage } from "@/lib/arcane-tools/registry";
 
-const ARCANE_TOOLS = [
-  { title: "CIRCE", copy: "Private emotional telemetry and regulation tools.", href: "/arcane-tools/circe" },
-  { title: "SIGILVEIN", copy: "Elder Futhark rune casting and daily glyph signals.", href: "/arcane-tools/sigilvein" },
-  { title: "0RVCL3", copy: "Symbolic tarot terminal for reflective readings.", href: "/arcane-tools/0rvcl3" },
-  { title: "GL1TCH LEXICON", copy: "Algospeak and platform-coded language archive.", href: "/arcane-tools/gl1tch-lexicon" },
-  { title: "AUXILIARY PANZER", copy: "Tabletop character forge and dossier export.", href: "/arcane-tools/auxiliary-panzer" },
-] as const;
+const ARCANE_TOOLS = getArcaneToolsForHomepage();
 
 const SIGNAL_FEED = [
   { title: "Archive", copy: "The Archive remembers what the surface buries.", href: "/archive" },

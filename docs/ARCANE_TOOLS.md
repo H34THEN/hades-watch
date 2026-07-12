@@ -39,3 +39,11 @@ Private utilities and companion systems for approved operatives.
 ## Navigation
 
 Top banner section **Arcane Tools** appears after **Archive**.
+
+Tool list is centralized in `src/lib/arcane-tools/registry.ts`:
+
+- `getArcaneToolsForNav()` — ARCANE dropdown (desktop + mobile)
+- `getArcaneToolsForHub()` — `/arcane-tools` hub cards
+- `getArcaneToolsForHomepage()` — homepage quick links
+
+Active nav tools (2026-07-12): Arcane Tools Hub, CIRCE, SIGILVEIN, 0RVCL3, AUXILIARY PANZER, GL1TCH LEXICON, ASCLEPIAN ATLAS.

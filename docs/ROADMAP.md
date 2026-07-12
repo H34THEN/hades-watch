@@ -278,6 +278,8 @@
 - **Private body map** with front/back/left/right SVG placeholders + region fallback
 - **Standalone from CIRCE** — opt-in echo scaffold only
 - **Migration:** `20260711140000_asclepian_atlas`
+- **Nav/registry:** `src/lib/arcane-tools/registry.ts` — hub card + ARCANE dropdown + homepage links
+- **Deploy:** see [DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md](DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md), [arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md](arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md)
 - **Docs:** [arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md](arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md)
 
 ## Future Lore

@@ -35,3 +35,13 @@ In-progress entries persist to `localStorage` key `asclepian-atlas-draft-v1` unt
 Standalone from CIRCE. Opt-in `circeEchoEnabled` setting gates the Echo to CIRCE Draft scaffold — no automatic sync.
 
 See [ASCLEPIAN_ATLAS_CIRCE_SCAFFOLD.md](./ASCLEPIAN_ATLAS_CIRCE_SCAFFOLD.md).
+
+## Navigation / registry
+
+Registered in `src/lib/arcane-tools/registry.ts` (`id: asclepian-atlas`). Wired to:
+
+- `/arcane-tools` hub card
+- ARCANE nav dropdown
+- Homepage quick links
+
+See [ASCLEPIAN_ATLAS_ROUTE_AUDIT.md](./ASCLEPIAN_ATLAS_ROUTE_AUDIT.md) and [ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md](./ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md).
