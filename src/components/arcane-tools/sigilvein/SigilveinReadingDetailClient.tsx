@@ -7,7 +7,7 @@ import { SigilveinReadingResult } from "@/components/arcane-tools/sigilvein/Sigi
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { loadSigilveinSettings, runeCastSizePx } from "@/lib/arcane-tools/sigilvein/settings";
-import { resolveSigilveinRuneTheme } from "@/lib/arcane-tools/sigilvein/themes";
+import { resolveSigilveinRuneTheme, SIGILVEIN_THEME_BY_SLUG } from "@/lib/arcane-tools/sigilvein/themes";
 import { useSigilveinTheme } from "@/components/arcane-tools/sigilvein/SigilveinThemeProvider";
 import type { SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
 import { cn } from "@/lib/utils";
@@ -75,6 +75,14 @@ export function SigilveinReadingDetailClient({
           isAuthenticated
           forceGlyphFallback={settings.forceGlyphFallback}
           themeSlug={archivedTheme}
+          readingId={readingId}
+          themeFallbackNote={
+            reading.themeSlug && reading.themeSlug !== archivedTheme
+              ? `Saved theme unavailable; showing ${SIGILVEIN_THEME_BY_SLUG[archivedTheme]?.displayName ?? archivedTheme}.`
+              : !reading.themeSlug
+                ? "Legacy reading without saved theme; using current preference."
+                : null
+          }
         />
       ) : null}
 

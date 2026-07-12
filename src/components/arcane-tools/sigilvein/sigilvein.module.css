@@ -466,3 +466,185 @@
   display: inline-flex;
   align-items: center;
 }
+
+.themePreviewCard {
+  padding: 0.75rem;
+  border: 1px solid hsl(var(--border) / 0.45);
+  border-radius: 2px;
+  background: hsl(var(--muted) / 0.08);
+}
+
+.themePreviewStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.themePreviewBadge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(142 55% 55%);
+  white-space: nowrap;
+}
+
+.cleanViewRoot {
+  width: 100%;
+}
+
+.cleanViewControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.cleanPlate {
+  margin-inline: auto;
+  max-width: 56rem;
+  padding: 1.25rem 1rem 1rem;
+  border: 1px solid hsl(var(--border) / 0.55);
+  border-radius: 4px;
+  background: linear-gradient(165deg, hsl(0 0% 4% / 0.96) 0%, hsl(320 12% 8% / 0.94) 100%);
+  box-shadow: 0 0 24px hsl(320 40% 20% / 0.15);
+}
+
+.cleanPlateHeader {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+.cleanPlateMark {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.cleanPlateTitle {
+  margin-top: 0.5rem;
+  font-family: var(--font-mono, monospace);
+  font-size: clamp(1rem, 3vw, 1.35rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cleanPlateQuestion {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.cleanPlateMeta {
+  margin-top: 0.5rem;
+  font-size: 0.7rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.cleanPlateFallback {
+  margin-top: 0.35rem;
+  font-size: 0.65rem;
+  color: hsl(45 90% 55% / 0.85);
+}
+
+.cleanRuneGrid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+}
+
+.cleanRuneCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid hsl(var(--border) / 0.4);
+  border-radius: 2px;
+  background: hsl(var(--background) / 0.35);
+}
+
+.cleanPosition {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--primary));
+}
+
+.cleanOrientation {
+  margin-top: 0.35rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.cleanMeaning {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: hsl(var(--foreground) / 0.9);
+}
+
+.cleanSummary {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid hsl(var(--border) / 0.35);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.cleanJournal {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px dashed hsl(var(--border) / 0.45);
+  font-size: 0.8125rem;
+}
+
+.cleanJournalLabel {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.cleanJournalText {
+  margin-top: 0.35rem;
+  line-height: 1.45;
+}
+
+.cleanFooter {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid hsl(var(--border) / 0.35);
+  text-align: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  color: hsl(var(--muted-foreground));
+}
+
+@media print {
+  :global(.sigilvein-no-print) {
+    display: none !important;
+  }
+
+  .cleanPlate {
+    max-width: none;
+    border: 1px solid #444;
+    box-shadow: none;
+    background: #0a0a0a;
+    color: #eee;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cleanFooter {
+    page-break-inside: avoid;
+  }
+}

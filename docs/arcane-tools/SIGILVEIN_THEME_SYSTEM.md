@@ -20,6 +20,10 @@ Placeholder themes (`black-clinic`, `oracular-circuit`, etc.) remain locked unti
 
 Changing theme updates rune images immediately via `SigilveinThemeProvider.setRuneTheme()`.
 
+## Clean View theme
+
+Clean View uses the same `themeSlug` resolution as normal results. See [SIGILVEIN_CLEAN_VIEW.md](./SIGILVEIN_CLEAN_VIEW.md).
+
 ## Asset resolution
 
 ```typescript

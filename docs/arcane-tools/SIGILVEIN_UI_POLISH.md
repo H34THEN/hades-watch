@@ -20,22 +20,29 @@
 **After:**
 
 - Dropdown select in settings with live preview
-- Compact dropdown on cast controls (question, shuffle, scatter-cast bar)
+- Compact dropdown on shuffle step and scatter-cast settings bar (removed from question step to reduce clutter)
+- Settings: 3-rune preview strip per theme (fehu, ansuz, algiz)
 - EVA + K0R3 unlocked for all users
-- Distinct preview paths per theme (`fehu` vs `ansuz` preview runes)
+
+## Clean View (2026-07-12)
+
+- `SigilveinCleanReadingView` — screenshot-ready signal plate
+- Toggle on reading results; print support; copy link for saved readings
+- See [SIGILVEIN_CLEAN_VIEW.md](./SIGILVEIN_CLEAN_VIEW.md)
 
 ## Components added/updated
 
 - `SigilveinSafetyPanel.tsx`
 - `SigilveinSafetyDisclosure.tsx`
 - `SigilveinThemeSelect.tsx`
-- `SigilveinThemePicker.tsx` (simplified)
+- `SigilveinThemePicker.tsx`
+- `SigilveinCleanReadingView.tsx`
 - `SigilveinThemeProvider.tsx` (live theme state)
 - `sigilvein/page.tsx` (landing layout)
+- `sigilvein/cast/page.tsx` (alias redirect)
 - `SigilveinReadingFlow.tsx` (routing fix + theme on cast)
 
 ## Remaining TODOs
 
-- Optional `/arcane-tools/sigilvein/cast` redirect alias to `/read`
-- Optional "Clean View" screenshot mode scaffold
+- Optional PNG download export (no dependency added)
 - Ship asset packs for placeholder themes when art is ready

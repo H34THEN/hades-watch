@@ -4,9 +4,15 @@
 
 ## Canonical cast route
 
-`/arcane-tools/sigilvein/read`
+`/arcane-tools/sigilvein/read?spread={slug}`
 
-Query params:
+**Alias (redirect only):** `/arcane-tools/sigilvein/cast`
+
+- `/cast` → `/read?spread=single-glyph`
+- `/cast?spread=gate-check` → `/read?spread=gate-check`
+- Preserves query params: `theme`, `runeTheme`, `size`, `bg`, `view`, `step`, `clean`
+
+Query params on `/read`:
 
 - `spread` — required for casting (e.g. `single-glyph`, `underworld-thread`, `norn-trace`)
 - `step` — `question` (default when spread set), `shuffle`, `cast-visual`, `result`
@@ -30,3 +36,9 @@ Query params:
 ## Breadcrumb fix
 
 Landing page `OracleShell` back link now points to `/arcane-tools` (not self-referential `/arcane-tools/sigilvein`).
+
+## Cast alias (2026-07-12)
+
+File: `src/app/arcane-tools/sigilvein/cast/page.tsx`
+
+Server redirect only — no duplicate cast UI.

@@ -333,6 +333,7 @@ export function SigilveinReadingFlow({
           customBackgroundDataUrl={settings.customBackgroundDataUrl}
           dimBackground={settings.dimBackground}
           forceGlyphFallback={settings.forceGlyphFallback}
+          themeSlug={themeSlug}
         />
       </div>
     );
@@ -373,10 +374,6 @@ export function SigilveinReadingFlow({
             onDisplayModeChange={setDisplayMode}
             onCardAnimationChange={setCardAnimation}
           />
-
-          <div className="mt-4">
-            <SigilveinThemeSelect compact showPreview={false} />
-          </div>
 
           <div className={cn(styles.stepNav, "mt-6")}>
             <CommandButton onClick={() => goTo("shuffle")}>Open the Vein</CommandButton>

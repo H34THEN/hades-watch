@@ -6,6 +6,10 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import { SigilveinRuneIcon } from "@/components/arcane-tools/sigilvein/SigilveinRuneIcon";
 import { SigilveinSafetyDropdown } from "@/components/arcane-tools/sigilvein/SigilveinSafetyDropdown";
 import { SigilveinSafetyNotice } from "@/components/arcane-tools/sigilvein/SigilveinSafetyNotice";
+import {
+  SigilveinCleanReadingView,
+  SigilveinCleanViewToggle,
+} from "@/components/arcane-tools/sigilvein/SigilveinCleanReadingView";
 import { SigilveinScatterCast } from "@/components/arcane-tools/sigilvein/SigilveinScatterCast";
 import styles from "@/components/arcane-tools/oracle.module.css";
 import { SIGILVEIN_RUNE_BY_SLUG } from "@/lib/arcane-tools/sigilvein/runes";
@@ -14,7 +18,7 @@ import { buildPositionGlyphTranslation, buildPositionVeinQuestion } from "@/lib/
 import { exportReadingMarkdown } from "@/lib/arcane-tools/sigilvein/export";
 import { castModeLabel, loadSigilveinSettings, runeCastSizePx } from "@/lib/arcane-tools/sigilvein/settings";
 import type { SigilveinDisplayMode, SigilveinReadingPayload } from "@/lib/arcane-tools/sigilvein/types";
-import { SIGILVEIN_DISCLAIMER } from "@/lib/arcane-tools/sigilvein/types";
+import { SIGILVEIN_THEME_BY_SLUG } from "@/lib/arcane-tools/sigilvein/themes";
 import { cn } from "@/lib/utils";
 
 export function SigilveinReadingResult({
@@ -36,6 +40,8 @@ export function SigilveinReadingResult({
   forceGlyphFallback = false,
   themeSlug,
   compactSafety = false,
+  readingId,
+  themeFallbackNote,
 }: {
   reading: SigilveinReadingPayload;
   journalNotes?: string | null;
@@ -55,7 +61,10 @@ export function SigilveinReadingResult({
   forceGlyphFallback?: boolean;
   themeSlug?: string;
   compactSafety?: boolean;
+  readingId?: string;
+  themeFallbackNote?: string | null;
 }) {
+  const [cleanView, setCleanView] = useState(false);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
 
@@ -106,6 +115,28 @@ export function SigilveinReadingResult({
     URL.revokeObjectURL(url);
   }
 
+  const resolvedThemeSlug = themeSlug ?? reading.themeSlug ?? exportDefaults.runeImageTheme;
+  const fallbackNote =
+    themeFallbackNote ??
+    (reading.themeSlug &&
+    resolvedThemeSlug !== reading.themeSlug &&
+    SIGILVEIN_THEME_BY_SLUG[reading.themeSlug]
+      ? `Saved theme unavailable; showing ${SIGILVEIN_THEME_BY_SLUG[resolvedThemeSlug]?.displayName ?? resolvedThemeSlug}.`
+      : null);
+
+  if (cleanView) {
+    return (
+      <SigilveinCleanReadingView
+        reading={reading}
+        themeSlug={resolvedThemeSlug}
+        journalNotes={journalNotes}
+        readingId={readingId}
+        onExit={() => setCleanView(false)}
+        themeFallbackNote={fallbackNote}
+      />
+    );
+  }
+
   return (
     <div className={cn(lowStim && styles.lowStim)}>
       {showScatterSummary && backgroundSlug ? (
@@ -123,7 +154,7 @@ export function SigilveinReadingResult({
             showStatus={false}
             initialState="sorted"
             runeCastSizePx={runeCastSizePx(exportDefaults.runeCastSize)}
-            themeSlug={themeSlug}
+            themeSlug={resolvedThemeSlug}
           />
         </section>
       ) : null}
@@ -177,7 +208,7 @@ export function SigilveinReadingResult({
                   orientation={cast.orientation}
                   showFallbackFrame
                   forceFallback={forceGlyphFallback}
-                  themeSlug={themeSlug}
+                  themeSlug={resolvedThemeSlug}
                   lowStim={lowStim}
                 />
                 <div>
@@ -252,10 +283,13 @@ export function SigilveinReadingResult({
       )}
 
       {!compactSafety ? (
-        <p className="mt-4 text-xs text-muted-foreground">{SIGILVEIN_DISCLAIMER}</p>
+        <p className="mt-4 text-xs text-muted-foreground">
+          SIGILVEIN is a symbolic reflection tool, not a prediction engine. Take what is useful. Leave what is not.
+        </p>
       ) : null}
 
       <div className={styles.stepNav}>
+        <SigilveinCleanViewToggle onClick={() => setCleanView(true)} />
         {onSave && isAuthenticated ? (
           <CommandButton onClick={onSave} disabled={saving}>
             {saving ? "Saving…" : "Save Private Reading"}
