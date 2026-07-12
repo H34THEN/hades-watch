@@ -1,0 +1,29 @@
+{
+  "name": "Hades Watch",
+  "short_name": "Hades Watch",
+  "description": "Myth-tech Underwatch command terminal, Arcane Tools companion, and text MMO portal.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0c0c12",
+  "theme_color": "#0c0c12",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["entertainment", "social"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}

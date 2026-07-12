@@ -5,7 +5,7 @@ export function SiteFooter({ className }: { className?: string }) {
   return (
     <footer
       className={cn(
-        "mt-auto border-t border-border/60 bg-card/50 py-8",
+        "mt-auto border-t border-border/60 bg-card/50 py-8 hw-safe-bottom",
         className,
       )}
     >

@@ -8,11 +8,13 @@ import { CommandButton } from "@/components/terminal/CommandButton";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
+import { getSafeCallbackPath } from "@/lib/mobile/safe-callback-path";
 import { loginSchema } from "@/lib/validations/auth";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const callbackUrl = getSafeCallbackPath(searchParams.get("callbackUrl"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(
@@ -46,7 +48,7 @@ export function LoginForm() {
       return;
     }
 
-    router.push("/dashboard");
+    router.push(callbackUrl ?? "/");
     router.refresh();
   }
 

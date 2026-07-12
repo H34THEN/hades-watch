@@ -52,7 +52,7 @@ export function SiteHeader({ className }: { className?: string }) {
     <>
       <header
         className={cn(
-          "sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md",
+          "sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md hw-safe-top",
           className,
         )}
       >
@@ -209,7 +209,7 @@ function PublicMobileDrawer({
             />
           ))}
         </nav>
-        <div className="mt-auto pt-4">
+        <div className="mt-auto pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <ThemeSwitcher className="w-full" />
         </div>
       </aside>

@@ -17,7 +17,7 @@ export function AppShell({
   hideFooter,
 }: AppShellProps) {
   return (
-    <div className="relative flex min-h-full flex-1 flex-col">
+    <div className="hw-safe-insets relative flex min-h-full flex-1 flex-col">
       <ThemeOverlays />
       {!hideHeader && <SiteHeader />}
       <main className={cn("relative z-10 flex-1", className)}>{children}</main>

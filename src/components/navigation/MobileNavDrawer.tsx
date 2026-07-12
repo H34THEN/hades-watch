@@ -105,7 +105,7 @@ export function MobileNavDrawer({
           ))}
         </nav>
 
-        <div className="space-y-3 border-t border-border/50 px-4 py-4">
+        <div className="space-y-3 border-t border-border/50 px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <p className="font-mono text-[10px] tracking-[0.2em] text-primary/80 uppercase">
             Account
           </p>
