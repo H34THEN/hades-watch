@@ -119,6 +119,8 @@ curl -s https://hadeswatch.com/api/health
 
 Set `AVATAR_FORGE_GPT_URL` in `.env` before first Avatar Forge deploy (see `docs/AVATAR_FORGE_GPT_ACCESS.md`). No migration needed for env-only changes — restart after editing `.env`.
 
+**K0R34D3R** (commit `72bbbff+`): create upload dir, set `K0R34D3R_UPLOAD_DIR=/var/lib/hades-watch/k0r34d3r`, run `db:deploy` for `20260712160000_k0r34d3r`. See `docs/arcane-tools/K0R34D3R_DEPLOYMENT_CHECK.md`.
+
 ## 11. Rollback
 
 See `docs/ROLLBACK.md`.

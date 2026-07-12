@@ -243,7 +243,7 @@
 - **Homepage split:** `/` renders public gate (logged out), pending gateway (logged in, unapproved), or Underwatch Command dashboard (approved) — see `docs/HADES_WATCH_HOMEPAGE_EXPERIENCE.md`
 - **GL1TCH LEXICON:** algospeak / leetspeak glossary — see `docs/arcane-tools/GL1TCH_LEXICON.md`
 - **AUXILIARY PANZER:** tabletop character dossier builder + Play Table Mode, level-up, trackers — see `docs/arcane-tools/AUXILIARY_PANZER_IMPLEMENTATION.md`
-- **K0R34D3R:** RSVP focused reading — paste, PDF, EPUB, article links, private 5-item shelf — see `docs/arcane-tools/K0R34D3R_WEB_TOOL.md`
+- **K0R34D3R:** RSVP focused reading — paste, PDF, EPUB, article links, private 5-item shelf — see `docs/arcane-tools/K0R34D3R_WEB_TOOL.md`, `docs/arcane-tools/K0R34D3R_DEPLOYMENT_CHECK.md`
 - **Seed:** `db:seed:circe`, `db:seed:gl1tch-lexicon`
 
 ## Phase 12 — Text MMO Playable Loops

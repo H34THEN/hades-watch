@@ -35,8 +35,12 @@
 
 - Env: `K0R34D3R_UPLOAD_DIR`
 - Default dev: `./storage/uploads/k0r34d3r`
-- Production suggestion: `/var/lib/hades-watch/k0r34d3r`
+- Production: `/var/lib/hades-watch/k0r34d3r` (see `K0R34D3R_DEPLOYMENT_CHECK.md`)
 - Files deleted when saved item is soft-deleted
+
+## Production deploy
+
+See `docs/arcane-tools/K0R34D3R_DEPLOYMENT_CHECK.md` for VPS checklist, env setup, and authenticated QA.
 
 ## Dependencies added
 
