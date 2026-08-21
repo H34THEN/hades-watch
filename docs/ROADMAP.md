@@ -302,6 +302,15 @@
 - Docs: `docs/xenobiology/*`, `integration/xenobiology/`
 - **Next:** Fingerprint protocol + Prisma discovery foundation (Phase 2)
 
+## Underwatch Intelligence Phase 1A — EID0LON scaffolding (in progress)
+
+- **EID0LON** — `/arcane-tools/eidolon` — Underwatch Synthetic Intelligence Terminal
+- Shared domain: `src/lib/ai/` (agents, skills, templates, providers)
+- API: `/api/ai/v1/*` (capabilities, models, agents, templates, chat)
+- Server-only Ollama gateway boundary; mock provider for local dev
+- No Prisma migration; conversation persistence planned
+- **Next:** Phase 1B live Ollama gateway + streaming ops on VPS
+
 ## Future Lore
 
 Planned archive entries and mission chains from the origin dossier:

@@ -65,7 +65,8 @@
     "generate:0rvcl3-deck": "tsx scripts/generate-0rvcl3-deck.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh",
     "test:xenobiology": "tsx scripts/test-xenobiology-fingerprint.ts && tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts && tsx scripts/test-xenobiology-registration.ts && tsx scripts/test-xenobiology-naming.ts && tsx scripts/test-xenobiology-integration.ts",
-    "test:xenobiology:generation": "tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts"
+    "test:xenobiology:generation": "tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts",
+    "test:intelligence": "tsx scripts/test-intelligence.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
@@ -84,6 +85,7 @@
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "sanitize-html": "^2.17.5",
+    "server-only": "^0.0.1",
     "shadcn": "^4.11.0",
     "tailwind-merge": "^3.6.0",
     "tsx": "^4.22.4",
