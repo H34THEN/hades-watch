@@ -1,20 +1,89 @@
-# Xenobiology Phase 4 — Complete
+# Xenobiology Status
 
-**Migration:** `20260821140000_xenobiology_naming_and_dossier` (47 migrations total expected)
+## Phase 4 — Complete (local)
 
-## Delivered
+**Migration:** `20260821140000_xenobiology_naming_and_dossier`  
+**Local migration count:** 47
 
-- Canonical naming proposals (first-discoverer privilege)
-- Moderator approve/reject queue (`/admin/xenobiology/naming`)
-- Registry canonical name fields + name history
-- Active proposal concurrency via `activeSlotKey`
-- Compendium canonical vs observation title distinction
-- Unnamed / recently named Compendium sections
+### Delivered
+
+- Private field records, identity sealing, fingerprint protocol v1
+- Atomic first-discovery registration + idempotency
+- Explicit Compendium publication + withdrawal
+- Public Compendium (landing, categories, specimen detail)
+- Canonical naming proposals + moderation + name history + reports
 - Xenobiology dossier on public profile world
-- Name reports via existing `ModerationReport` (`targetType: xenobiology_canonical_name`)
-- OpenAPI Phase 3–4 coverage
+- OpenAPI + JSON schemas for Phase 3–4 endpoints
 - `naming = true` capability
+
+### Phase 4.5 — Local validation (2026-08-21)
+
+| Check | Result |
+|-------|--------|
+| Unit + integration tests (`RUN_XENO_INTEGRATION=1`) | **PASS** |
+| Cross-user record authorization | **PASS** |
+| Cross-user publication ownership | **PASS** |
+| Withdrawal lifecycle | **PASS** |
+| Identity lock | **PASS** |
+| Naming eligibility | **PASS** |
+| Naming proposal concurrency | **PASS** |
+| Moderator authorization (service layer) | **PASS** |
+| Report workflow | **PASS** |
+| Dossier privacy | **PASS** |
+| Concurrent registration | **PASS** |
+| Fingerprint/name invariance | **PASS** |
+| `npm run db:generate` | **PASS** |
+| `npx prisma migrate status` | **PASS** (47, up to date) |
+| `npm run lint` | **PASS** (pre-existing warnings only) |
+| `npm run build` | **PASS** |
+
+**Latest commits:** `1c732ca` (integration tests + moderator service guard), `e81aa7a`, `cba6ae1`  
+**Branch:** `feature/xenobiology-compendium` (pushed)
+
+---
+
+## Production parity — NOT DEPLOYED (2026-08-21)
+
+Live checks from this environment **without VPS SSH access**:
+
+| Route | Status | Notes |
+|-------|--------|-------|
+| `GET /api/health` | **200 OK** | Database connected |
+| `/compendium` | **404** | Xenobiology not on current production commit |
+| `/compendium/*` categories | **404** | Same |
+| `/xenobiology` | **404** | Same |
+| `/api/xenobiology/v1/capabilities` | **404** | Same |
+
+Production is still on a pre-Xenobiology deployment. **VPS deployment was not executed** from this session because no SSH configuration to the Hostinger VPS (port 3434) is available in the local environment.
+
+### Owner deployment checklist (VPS)
+
+Run on VPS at `/opt/hades-watch-next` after SSH (port 3434):
+
+1. Record `PRE_DEPLOY_COMMIT=$(git rev-parse HEAD)`
+2. Confirm clean working tree
+3. **PostgreSQL backup** to `/root/backups/hades-watch/pre-xenobiology-phase4-*.dump`
+4. `git fetch origin && git switch feature/xenobiology-compendium && git pull --ff-only`
+5. Verify commit `1c732ca` (or later on branch)
+6. `npm ci --include=dev`
+7. `npm run db:generate`
+8. `npx prisma migrate status` (record count before deploy)
+9. `npm run db:deploy`
+10. `npx prisma migrate status` (expect 47, no pending)
+11. `npm run lint && npm run build`
+12. `sudo systemctl restart hades-watch-next`
+13. `curl -s https://hadeswatch.com/api/health`
+14. Re-run public route QA (Compendium, capabilities, Forge gating)
+15. Execute authenticated browser QA (sections 33–41 of Phase 4.5 spec)
+
+### Authenticated / mobile QA
+
+**MANUAL QA REQUIRED** — browser automation not available in agent session.
+
+---
 
 ## Recommended Phase 5
 
 **Compendium Media + Specimen Plates + Public Search**
+
+Do not start until production parity gate passes.
