@@ -1,5 +1,34 @@
 # Xenobiology Status
 
+## Phase 5 — Synthesis Engine v1 (local)
+
+**Migration:** `20260821150000_xenobiology_generation_provenance`  
+**Generator:** `xenobiology.generator.v1`  
+**Capability:** `generationEngine = true`
+
+### Delivered
+
+- Deterministic xoshiro128** PRNG + SHA-256 seed derivation + hierarchical substreams
+- Data-driven catalogs under `integration/xenobiology/generation/catalogs/`
+- Planet, biome, flora, fauna, ecosystem, clade, biosphere generators
+- Plausibility ledger, rationale records, visualization prompt packet (text only)
+- Recipe v1 + recipe hash (extends Phase 2 `computeRecipeHash`)
+- Generation result envelope v1 + identity candidates (identity v1 compatible)
+- API: generation manifest, generate, validate recipe
+- Workbench: `/xenobiology/generate` (Quick Forge, Field Lab, Seed Console)
+- Save to private field record with generation provenance (no auto-seal/register/publish/name)
+- PRNG + generator cross-platform test vectors
+- Kotlin port guide + synthesis engine documentation
+
+### Not in Phase 5
+
+- VPS deployment (owner gate)
+- Companion OAuth / PKCE
+- Media uploads
+- Field encounter verification
+
+---
+
 ## Phase 4 — Complete (local)
 
 **Migration:** `20260821140000_xenobiology_naming_and_dossier`  

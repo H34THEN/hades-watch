@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xenobiology.recipe.v1",
+  "type": "object",
+  "required": ["generatorVersion", "seed", "scienceMode", "target"],
+  "additionalProperties": false,
+  "properties": {
+    "generatorVersion": { "const": "xenobiology.generator.v1" },
+    "seed": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "scienceMode": { "enum": ["conservative", "speculative", "wild"] },
+    "target": {
+      "enum": ["planet", "biome", "flora", "fauna", "ecosystem", "clade", "biosphere"]
+    },
+    "context": { "type": "object" },
+    "constraints": { "type": "object", "additionalProperties": { "type": "string" } },
+    "locks": { "type": "array", "items": { "type": "string" } },
+    "rerolls": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[0-9]+$" } },
+    "parentRecipeHash": { "type": ["string", "null"] },
+    "mutationIndex": { "type": ["integer", "null"] },
+    "mutationStrength": { "enum": ["minimal", "moderate", "divergent"] }
+  }
+}

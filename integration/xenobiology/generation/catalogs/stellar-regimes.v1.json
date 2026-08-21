@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "star_g_type", "label": "G-type Main Sequence", "weight": 300, "spectrum": "yellow_white", "illumination": "strong_visible" },
+    { "id": "star_k_type", "label": "K-type Main Sequence", "weight": 250, "spectrum": "orange", "illumination": "moderate_visible" },
+    { "id": "star_m_type", "label": "M-type Red Dwarf", "weight": 220, "spectrum": "red", "illumination": "dim_red" },
+    { "id": "star_f_type", "label": "F-type Main Sequence", "weight": 150, "spectrum": "blue_white", "illumination": "intense_visible" },
+    { "id": "star_binary_mixed", "label": "Binary Mixed Spectrum", "weight": 80, "spectrum": "mixed", "illumination": "variable" }
+  ]
+}

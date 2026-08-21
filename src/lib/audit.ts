@@ -108,6 +108,7 @@ export type AuditAction =
   | "xenobiology.record.updated"
   | "xenobiology.record.archived"
   | "xenobiology.record.deleted"
+  | "xenobiology.generation.saved"
   | "xenobiology.identity.sealed"
   | "xenobiology.discovery.registered"
   | "xenobiology.discovery.duplicate_self"

@@ -16,6 +16,13 @@ export function XenobiomeForgeDashboard() {
 
       <div className={`${styles.grid} mb-6`}>
         <ForgeActionCard
+          title="Synthesis Engine"
+          description="Generate reproducible worlds, biomes, organisms, ecosystems, and evolutionary branches from deterministic field recipes."
+          href="/xenobiology/generate"
+          ctaLabel="Open Synthesis Engine"
+          statusNote="ONLINE — deterministic procedural xenobiology laboratory."
+        />
+        <ForgeActionCard
           title="New Field Record"
           description="Begin a specimen, biome, planet, ecosystem, or lineage record."
           href="/xenobiology/new"

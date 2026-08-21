@@ -1,0 +1,17 @@
+{
+  "prng": "xoshiro128ss",
+  "initialState": [1234567890, 2345678901, 3456789012, 4567890123],
+  "expectedOutputs": [3438324677, 3038600334, 3065722408, 2621884189, 3232886261],
+  "seedVectors": [
+    {
+      "id": "text-seed-underwatch",
+      "seed": "underwatch-7f3a",
+      "stateWords": [3888271458, 555968508, 2709133703, 2775872360]
+    },
+    {
+      "id": "unicode-seed-cafe",
+      "seed": "café",
+      "stateWords": [3296530309, 2315194425, 3229190159, 1778263789]
+    }
+  ]
+}

@@ -30,6 +30,7 @@ export type XenobiologyCapabilities = {
   discoveryClaims: boolean;
   publicPublication: boolean;
   naming: boolean;
+  generationEngine: boolean;
   mediaUploads: boolean;
   companionAuthorization: boolean;
   fieldEncounterVerification: boolean;

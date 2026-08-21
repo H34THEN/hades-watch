@@ -13,6 +13,7 @@ export const XENOBIology_CAPABILITIES: XenobiologyCapabilities = {
   discoveryClaims: true,
   publicPublication: true,
   naming: true,
+  generationEngine: true,
   mediaUploads: false,
   companionAuthorization: false,
   fieldEncounterVerification: false,
@@ -59,6 +60,12 @@ export function getForgeTerminalStatuses(): XenobiologyTerminalStatus[] {
       label: "Specimen Fingerprint Protocol",
       status: caps.fingerprintProtocol ? "available" : "planned",
       detail: caps.fingerprintProtocol ? "V1 READY" : "PLANNED",
+    },
+    {
+      id: "synthesis-engine",
+      label: "Synthesis Engine",
+      status: caps.generationEngine ? "available" : "planned",
+      detail: caps.generationEngine ? "ONLINE" : "PLANNED",
     },
     {
       id: "local-companion",
@@ -114,6 +121,7 @@ export function getPublicCapabilitiesPayload() {
     fingerprintAlgorithm: "SHA-256",
     displayCodeFormat: "XB1-XXXX-XXXX-XXXX-XXXX",
     recipeSchemaVersions: ["xenobiology.recipe.v1"] as const,
+    generatorVersions: ["xenobiology.generator.v1"] as const,
     featureAvailability: caps,
     featureFlags: flags,
     supportedEntityTypes: ["fauna", "flora", "biome", "planet", "ecosystem", "clade"] as const,

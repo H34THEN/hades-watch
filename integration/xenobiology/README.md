@@ -2,6 +2,23 @@
 
 This directory holds machine-readable contracts between **Xenobiome Forge companion** and **Hades Watch**.
 
+## Companion Implementation Package (Phase 5)
+
+Future Android development should start with:
+
+| Asset | Path |
+|-------|------|
+| Generation catalogs | `generation/catalogs/*.v1.json` |
+| PRNG vectors | `generation/test-vectors/prng-v1.json` |
+| Generator vectors | `generation/test-vectors/generator-v1.json` |
+| Schemas | `generation/schemas/` |
+| Fingerprint vectors | `test-vectors/fingerprint-v1.json` |
+| OpenAPI | `openapi/xenobiology-v1.yaml` |
+| Kotlin port guide | `docs/xenobiology/XENOBIOLOGY_KOTLIN_PORT_GUIDE.md` |
+| TS reference engine | `src/lib/xenobiology/generation/` |
+
+The companion must bundle catalogs and generate offline. Website endpoints are optional verification.
+
 ## Phase 1
 
 - Documentation only

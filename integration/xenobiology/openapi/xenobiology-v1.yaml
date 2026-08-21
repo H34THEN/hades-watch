@@ -81,6 +81,30 @@ paths:
       responses:
         "200": { description: Proposal submitted (pending review) }
         "403": { description: Not eligible }
+  /generation/manifest:
+    get:
+      summary: Public generation engine manifest (catalog checksums, versions)
+      responses:
+        "200": { description: Generation manifest }
+  /generation/generate:
+    post:
+      summary: Run deterministic synthesis (approved session auth required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerationRequest"
+      responses:
+        "200": { description: Generation result envelope v1 }
+        "401": { description: Authentication required }
+        "429": { description: Rate limited }
+  /generation/validate:
+    post:
+      summary: Validate generation recipe and return recipe hash (session auth)
+      responses:
+        "200": { description: Valid recipe }
+        "400": { description: Invalid recipe }
 components:
   schemas:
     DiscoveryRegisterRequest:
@@ -116,3 +140,13 @@ components:
         publicState:
           type: string
           enum: [unnamed, pending_review, named]
+    GenerationRequest:
+      type: object
+      properties:
+        seed: { type: string }
+        scienceMode: { type: string, enum: [conservative, speculative, wild] }
+        target:
+          type: string
+          enum: [planet, biome, flora, fauna, ecosystem, clade, biosphere]
+        constraints: { type: object, additionalProperties: { type: string } }
+        locks: { type: array, items: { type: string } }

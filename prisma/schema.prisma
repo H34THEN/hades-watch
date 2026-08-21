@@ -3592,6 +3592,11 @@ model XenobiologyRecord {
   fullFingerprint       String?
   displayFingerprint    String?
   generationRecipeHash  String?
+  generatorVersion              String?
+  generationRecipe              Json?
+  generationResultSchemaVersion String?
+  generationProvenance          Json?
+  generationProvenanceStatus    String?
   registryEntryId       String?
   identityLocked        Boolean                    @default(false)
   identitySealedAt      DateTime?

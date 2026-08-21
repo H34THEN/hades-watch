@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "solvent_water", "label": "Liquid Water", "weight": 400, "chemistryConfidence": "KNOWN_ANALOGUE" },
+    { "id": "solvent_ammonia", "label": "Liquid Ammonia", "weight": 120, "chemistryConfidence": "THEORETICAL" },
+    { "id": "solvent_hydrocarbon", "label": "Hydrocarbon Lakes", "weight": 90, "chemistryConfidence": "HIGHLY_SPECULATIVE" },
+    { "id": "solvent_sulfuric", "label": "Sulfuric Solvent", "weight": 70, "chemistryConfidence": "THEORETICAL" },
+    { "id": "solvent_ice_vapor", "label": "Ice/Vapor Cycle", "weight": 160, "chemistryConfidence": "CONSERVATIVE_EXTRAPOLATION" }
+  ]
+}
