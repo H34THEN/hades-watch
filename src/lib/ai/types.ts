@@ -34,6 +34,7 @@ export type AIModelDescriptor = {
     contextWindow?: number;
     temperature?: number;
     thinking?: boolean;
+    maxOutputTokens?: number;
   };
   access: {
     approvedUser: boolean;
@@ -62,6 +63,12 @@ export type AIChatResponse = {
   providerId: AIProviderId;
   mock?: boolean;
   thinkingUsed?: boolean;
+  metrics?: {
+    inputTokens?: number;
+    outputTokens?: number;
+    totalDurationMs?: number;
+    timeToFirstTokenMs?: number;
+  };
 };
 
 export interface AIProvider {

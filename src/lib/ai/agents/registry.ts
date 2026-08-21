@@ -11,6 +11,7 @@ export const AGENTS: AgentDefinition[] = [
     systemSkillIds: ["hadeswatch.base-policy.v1", "hadeswatch.house-style.v1"],
     capabilities: ["chat", "brainstorm"],
     outputMode: "markdown",
+    maxOutputTokens: 512,
     enabled: true,
   },
   {
@@ -25,6 +26,7 @@ export const AGENTS: AgentDefinition[] = [
     capabilities: ["mission-draft"],
     outputMode: "markdown",
     temperature: 0.5,
+    maxOutputTokens: 800,
     enabled: true,
   },
   {
@@ -44,6 +46,7 @@ export const AGENTS: AgentDefinition[] = [
     capabilities: ["xenobiology-enrichment"],
     outputMode: "markdown",
     temperature: 0.6,
+    maxOutputTokens: 900,
     enabled: true,
   },
   {
@@ -58,6 +61,7 @@ export const AGENTS: AgentDefinition[] = [
     defaultTemplateIds: ["hadeswatch.avatar-asset-prompt.v1"],
     capabilities: ["visual-prompts"],
     outputMode: "markdown",
+    maxOutputTokens: 800,
     enabled: true,
   },
   {
@@ -67,9 +71,11 @@ export const AGENTS: AgentDefinition[] = [
     name: "Lore Archivist",
     shortDescription: "Draft archive-safe lore and continuity notes (no auto-publication).",
     preferredModelClass: "default",
+    // Lore drafting favors the fast default instruct model; creative profile available via manual model pick.
     systemSkillIds: ["hadeswatch.base-policy.v1", "hadeswatch.house-style.v1"],
     capabilities: ["lore-draft"],
     outputMode: "markdown",
+    maxOutputTokens: 1000,
     enabled: true,
   },
   {
@@ -84,6 +90,7 @@ export const AGENTS: AgentDefinition[] = [
     capabilities: ["transmission-draft"],
     outputMode: "markdown",
     temperature: 0.55,
+    maxOutputTokens: 600,
     enabled: true,
   },
 ];

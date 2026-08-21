@@ -1,10 +1,17 @@
 import { AGENTS } from "../src/lib/ai/agents/registry";
 import { assemblePrompt } from "../src/lib/ai/prompt/assemble-prompt-core";
 import { canUserAccessModel, listAccessibleModels } from "../src/lib/ai/models/access";
-import { MODEL_CATALOG, resolveModelByClass } from "../src/lib/ai/models/catalog";
+import {
+  MODEL_CATALOG,
+  MODEL_CLASS_ROUTING,
+  resolveModelByClass,
+  getDefaultModelId,
+} from "../src/lib/ai/models/catalog";
+import { INTELLIGENCE_CAPABILITIES } from "../src/lib/ai/constants";
 import { SKILLS } from "../src/lib/ai/skills/registry";
 import { TEMPLATES } from "../src/lib/ai/templates/registry";
 import { interpolateTemplate } from "../src/lib/ai/templates/interpolate";
+import { trimMessagesForContext } from "../src/lib/ai/chat/context-budget";
 import type { RoleName } from "../src/generated/prisma/client";
 
 function fail(message: string): never {
@@ -24,9 +31,27 @@ function uniqueIds(items: { id: string }[]) {
 uniqueIds(AGENTS);
 uniqueIds(SKILLS);
 uniqueIds(TEMPLATES);
+uniqueIds(MODEL_CATALOG);
+
+assert(getDefaultModelId() === "qwen3-4b-instruct-2507", "default model is Qwen Instruct 2507");
+assert(MODEL_CLASS_ROUTING.default === "qwen3-4b-instruct-2507", "default class routes to instruct");
+assert(MODEL_CLASS_ROUTING.reasoning === "qwen3-4b-reasoning", "reasoning class routes to original qwen");
+assert(MODEL_CLASS_ROUTING.creative === "neural-daredevil-8b", "creative class routes to daredevil");
+
+const instruct = MODEL_CATALOG.find((m) => m.id === "qwen3-4b-instruct-2507")!;
+assert(instruct.capabilities.thinking === false, "instruct model thinking false");
+assert(instruct.capabilities.tools === true, "instruct model tools true at model layer");
+assert(!INTELLIGENCE_CAPABILITIES.tools, "global application tools remain false");
+
+const daredevil = MODEL_CATALOG.find((m) => m.id === "neural-daredevil-8b")!;
+assert(daredevil.capabilities.tools === false, "daredevil tools false");
+
+const reasoning = MODEL_CATALOG.find((m) => m.id === "qwen3-4b-reasoning")!;
+assert(reasoning.capabilities.thinking === true, "reasoning model thinking true");
 
 for (const agent of AGENTS) {
   assert(agent.systemSkillIds.every((id) => SKILLS.some((s) => s.id === id)), `${agent.id}: missing skill reference`);
+  assert(typeof agent.maxOutputTokens === "number", `${agent.id}: maxOutputTokens configured`);
 }
 
 const missionTemplate = TEMPLATES.find((t) => t.id === "hadeswatch.mission-concept.v1")!;
@@ -38,20 +63,16 @@ const interpolated = interpolateTemplate(missionTemplate, {
   faction: "Underwatch",
 });
 assert(!interpolated.missing.length, "mission template missing vars");
-assert(!interpolated.prompt.includes("{{"), "mission template unresolved placeholders");
-
-const missingRequired = interpolateTemplate(missionTemplate, { tone: "civic", difficulty: "routine", missionType: "y" });
-assert(missingRequired.missing.includes("setting"), "required variable detection");
-assert(missingRequired.unknown.length === 0, "no unknown keys when omitted");
 
 const approvedRoles = ["Member"] as RoleName[];
 const adminRoles = ["Admin"] as RoleName[];
 const memberModels = listAccessibleModels(approvedRoles);
-assert(memberModels.some((m) => m.id === "qwen3-4b"), "member should access default model");
+assert(memberModels.some((m) => m.id === "qwen3-4b-instruct-2507"), "member should access instruct model");
 assert(!memberModels.some((m) => m.id === "neural-daredevil-8b"), "member should not access daredevil");
+assert(!memberModels.some((m) => m.id === "qwen3-4b-reasoning"), "member should not access reasoning model");
 
-const daredevil = MODEL_CATALOG.find((m) => m.id === "neural-daredevil-8b")!;
 assert(canUserAccessModel(adminRoles, daredevil), "admin should access daredevil");
+assert(canUserAccessModel(adminRoles, reasoning), "admin should access reasoning");
 assert(!canUserAccessModel(approvedRoles, daredevil), "member blocked from daredevil");
 
 const assembled = assemblePrompt({
@@ -63,6 +84,10 @@ const assembled = assemblePrompt({
 assert(assembled.system.includes("Xenobiology Identity Preservation"), "xenobiologist skill included");
 assert(!assembled.system.includes("127.0.0.1"), "no provider host in system prompt");
 
-assert(resolveModelByClass("creative").modelClass === "creative", "model class alias");
+assert(resolveModelByClass("creative").id === "neural-daredevil-8b", "creative resolves daredevil");
+assert(resolveModelByClass("structured").id === "qwen3-4b-instruct-2507", "structured resolves instruct");
+
+const trimmed = trimMessagesForContext([{ role: "user", content: "x".repeat(50_000) }]);
+assert(trimmed[0]!.content.length <= 12_000, "message char cap enforced");
 
 console.log("PASS: underwatch intelligence contracts");

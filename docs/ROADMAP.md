@@ -302,14 +302,19 @@
 - Docs: `docs/xenobiology/*`, `integration/xenobiology/`
 - **Next:** Fingerprint protocol + Prisma discovery foundation (Phase 2)
 
-## Underwatch Intelligence Phase 1A — EID0LON scaffolding (in progress)
+## Underwatch Intelligence Phase 1A — EID0LON scaffolding (complete)
 
-- **EID0LON** — `/arcane-tools/eidolon` — Underwatch Synthetic Intelligence Terminal
+- **EID0LON** — `/arcane-tools/eidolon`
 - Shared domain: `src/lib/ai/` (agents, skills, templates, providers)
-- API: `/api/ai/v1/*` (capabilities, models, agents, templates, chat)
-- Server-only Ollama gateway boundary; mock provider for local dev
-- No Prisma migration; conversation persistence planned
-- **Next:** Phase 1B live Ollama gateway + streaming ops on VPS
+- API: `/api/ai/v1/*`
+
+## Underwatch Intelligence Phase 1B — Live Ollama gateway (complete)
+
+- Qwen3 4B Instruct 2507 default; reasoning + creative profiles retained
+- Buffered streaming, FIFO generation queue, model discovery, normalized errors
+- Admin diagnostics: `/admin/intelligence` (read-only)
+- Docs: `docs/intelligence/*` including OPERATIONS + STREAMING
+- **Next:** Phase 2 permissioned tool contracts + creator workflows
 
 ## Future Lore
 

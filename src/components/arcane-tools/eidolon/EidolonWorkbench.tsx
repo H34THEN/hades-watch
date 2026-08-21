@@ -20,8 +20,10 @@ type ModelSummary = {
   description: string;
   tier: string;
   modelClass: string;
-  capabilities: { thinking: boolean };
+  capabilities: { thinking: boolean; tools: boolean };
   defaults: { thinking?: boolean };
+  installed?: boolean;
+  available?: boolean;
 };
 
 type TemplateSummary = {
@@ -43,7 +45,34 @@ type TemplateSummary = {
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+type ChannelState =
+  | "idle"
+  | "queued"
+  | "initializing"
+  | "streaming"
+  | "complete"
+  | "canceled"
+  | "failed";
+
 type Panel = "chat" | "agents" | "templates";
+
+const STATUS_LABEL: Record<ChannelState, string> = {
+  idle: "CHANNEL READY",
+  queued: "CHANNEL QUEUED",
+  initializing: "SYNTHETIC CORE INITIALIZING",
+  streaming: "SIGNAL RECEIVED",
+  complete: "CHANNEL READY",
+  canceled: "CHANNEL TERMINATED",
+  failed: "CHANNEL FAULT",
+};
+
+function formatDuration(ms: number): string {
+  const sec = Math.round(ms / 1000);
+  if (sec < 60) return `${sec}s`;
+  const min = Math.floor(sec / 60);
+  const rem = sec % 60;
+  return `${min}m ${rem}s`;
+}
 
 export function EidolonWorkbench() {
   const [panel, setPanel] = useState<Panel>("chat");
@@ -62,10 +91,22 @@ export function EidolonWorkbench() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [composer, setComposer] = useState("");
   const [thinking, setThinking] = useState(false);
-  const [status, setStatus] = useState<string>("idle");
+  const [channelState, setChannelState] = useState<ChannelState>("idle");
   const [error, setError] = useState<string | null>(null);
+  const [lastDurationMs, setLastDurationMs] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const liveRef = useRef<HTMLDivElement | null>(null);
+  const messagesRef = useRef<HTMLDivElement | null>(null);
+  const stickToBottomRef = useRef(true);
+
+  const refreshModels = useCallback(async () => {
+    const modelRes = await fetch("/api/ai/v1/models");
+    if (modelRes.ok) {
+      const data = (await modelRes.json()) as { models: ModelSummary[] };
+      setModels(data.models);
+      if (!selectedModelId && data.models[0]) setSelectedModelId(data.models[0].id);
+    }
+  }, [selectedModelId]);
 
   useEffect(() => {
     void (async () => {
@@ -90,7 +131,8 @@ export function EidolonWorkbench() {
       if (modelRes.ok) {
         const data = (await modelRes.json()) as { models: ModelSummary[] };
         setModels(data.models);
-        if (data.models[0]) setSelectedModelId(data.models[0].id);
+        const defaultModel = data.models.find((m) => m.id === "qwen3-4b-instruct-2507") ?? data.models[0];
+        if (defaultModel) setSelectedModelId(defaultModel.id);
       }
       if (templateRes.ok) {
         const data = (await templateRes.json()) as { templates: TemplateSummary[] };
@@ -100,8 +142,9 @@ export function EidolonWorkbench() {
   }, []);
 
   useEffect(() => {
+    if (!stickToBottomRef.current) return;
     liveRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, status]);
+  }, [messages, channelState]);
 
   const selectedModel = useMemo(
     () => models.find((m) => m.id === selectedModelId) ?? models[0],
@@ -109,12 +152,14 @@ export function EidolonWorkbench() {
   );
 
   const supportsThinking = selectedModel?.capabilities.thinking ?? false;
+  const isGenerating = channelState === "queued" || channelState === "initializing" || channelState === "streaming";
 
   const selectAgent = useCallback((agent: AgentSummary) => {
     setSelectedAgent(agent);
     setPanel("chat");
     setMessages([]);
     setError(null);
+    setChannelState("idle");
   }, []);
 
   const openTemplate = useCallback((template: TemplateSummary) => {
@@ -127,10 +172,19 @@ export function EidolonWorkbench() {
     setPanel("templates");
   }, []);
 
+  const handleMessagesScroll = () => {
+    const el = messagesRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    stickToBottomRef.current = distanceFromBottom < 80;
+  };
+
   const sendMessage = useCallback(async () => {
     if (!selectedAgent || !composer.trim()) return;
     setError(null);
-    setStatus("generating");
+    setLastDurationMs(null);
+    setChannelState("initializing");
+    stickToBottomRef.current = true;
 
     const userMessage: ChatMessage = { role: "user", content: composer.trim() };
     const nextMessages = [...messages, userMessage];
@@ -140,6 +194,10 @@ export function EidolonWorkbench() {
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
+
+    let assistant = "";
+    let sawFirstToken = false;
+    const started = Date.now();
 
     try {
       const res = await fetch("/api/ai/v1/chat", {
@@ -159,11 +217,19 @@ export function EidolonWorkbench() {
       });
 
       if (!res.ok || !res.body) {
-        const err = (await res.json().catch(() => ({}))) as { error?: string };
+        const err = (await res.json().catch(() => ({}))) as { error?: string; code?: string };
+        if (err.code === "AI_QUEUE_FULL") {
+          throw new Error("EID0LON channel queued — local inference core is at capacity. Try again shortly.");
+        }
+        if (err.code === "AI_MODEL_NOT_INSTALLED") {
+          throw new Error("Selected model is offline or not installed on the local core.");
+        }
+        if (err.code === "AI_PROVIDER_UNAVAILABLE") {
+          throw new Error("LOCAL CORE OFFLINE — intelligence provider unavailable.");
+        }
         throw new Error(err.error ?? "Generation failed.");
       }
 
-      let assistant = "";
       setMessages((prev) => [...prev, { role: "assistant", content: "" }]);
 
       const reader = res.body.getReader();
@@ -176,10 +242,34 @@ export function EidolonWorkbench() {
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");
         buffer = lines.pop() ?? "";
+
         for (const line of lines) {
           if (!line.trim()) continue;
-          const event = JSON.parse(line) as { type: string; content?: string; meta?: { mock?: boolean } };
+          const event = JSON.parse(line) as {
+            type: string;
+            content?: string;
+            message?: string;
+            code?: string;
+            position?: number;
+            meta?: { mock?: boolean };
+            metrics?: { totalDurationMs?: number };
+          };
+
+          if (event.type === "meta" && event.meta?.mock) setMockMode(true);
+
+          if (event.type === "queued") {
+            setChannelState("queued");
+          }
+
+          if (event.type === "started" && !sawFirstToken) {
+            setChannelState("initializing");
+          }
+
           if (event.type === "token" && event.content) {
+            if (!sawFirstToken) {
+              sawFirstToken = true;
+              setChannelState("streaming");
+            }
             assistant += event.content;
             setMessages((prev) => {
               const copy = [...prev];
@@ -187,24 +277,40 @@ export function EidolonWorkbench() {
               return copy;
             });
           }
-          if (event.type === "meta" && event.meta?.mock) setMockMode(true);
+
+          if (event.type === "complete") {
+            const duration = event.metrics?.totalDurationMs ?? Date.now() - started;
+            setLastDurationMs(duration);
+            setChannelState("complete");
+          }
+
+          if (event.type === "canceled") {
+            setChannelState("canceled");
+            return;
+          }
+
+          if (event.type === "error") {
+            throw new Error(event.message ?? "Generation failed.");
+          }
         }
       }
 
-      setStatus("complete");
+      if (!sawFirstToken) {
+        setChannelState("complete");
+      }
     } catch (err) {
       if ((err as Error).name === "AbortError") {
-        setStatus("canceled");
+        setChannelState("canceled");
         return;
       }
       setError(err instanceof Error ? err.message : "Generation failed.");
-      setStatus("failed");
+      setChannelState("failed");
     }
   }, [composer, messages, selectedAgent, selectedModelId, selectedTemplate, templateVars, thinking]);
 
   const stopGeneration = () => {
     abortRef.current?.abort();
-    setStatus("canceled");
+    setChannelState("canceled");
   };
 
   const applyTemplateToComposer = () => {
@@ -214,6 +320,9 @@ export function EidolonWorkbench() {
     setComposer(`Use the active template context.\n\n${lines.join("\n")}`);
     setPanel("chat");
   };
+
+  const providerLabel =
+    providerHealth === "unavailable" && !mockMode ? "LOCAL CORE OFFLINE" : providerHealth;
 
   return (
     <div className={styles.shell}>
@@ -243,7 +352,7 @@ export function EidolonWorkbench() {
 
           <p className={`${styles.panelTitle} mt-2`}>Provider</p>
           <p className="text-xs text-muted-foreground">
-            Status: {providerHealth}
+            Status: {providerLabel}
             {mockMode ? <> <span className={styles.mockBadge}>Mock</span></> : null}
           </p>
 
@@ -282,7 +391,9 @@ export function EidolonWorkbench() {
 
         <section className={styles.main} aria-label="EID0LON workspace">
           <div className={styles.statusBar} aria-live="polite">
-            Agent: {selectedAgent?.name ?? "—"} · Model: {selectedModel?.label ?? "—"} · State: {status}
+            Agent: {selectedAgent?.name ?? "—"} · Model: {selectedModel?.label ?? "—"} · State:{" "}
+            {STATUS_LABEL[channelState]}
+            {lastDurationMs ? <> · Local model · {formatDuration(lastDurationMs)}</> : null}
           </div>
 
           {panel === "agents" ? (
@@ -365,9 +476,21 @@ export function EidolonWorkbench() {
               {messages.length === 0 ? (
                 <div className={styles.emptyState}>
                   <p>Select an Underwatch agent, invoke a field template, or open a direct synthetic-intelligence channel.</p>
+                  {channelState === "queued" ? (
+                    <p className="mt-2 text-sm">EID0LON channel queued — local inference core is processing another request.</p>
+                  ) : null}
+                  {channelState === "initializing" ? (
+                    <p className="mt-2 text-sm">Waiting for first model token…</p>
+                  ) : null}
                 </div>
               ) : (
-                <div className={styles.messages} role="log" aria-live="polite">
+                <div
+                  className={styles.messages}
+                  role="log"
+                  aria-live="polite"
+                  ref={messagesRef}
+                  onScroll={handleMessagesScroll}
+                >
                   {messages.map((message, index) => (
                     <div
                       key={`${message.role}-${index}`}
@@ -376,6 +499,13 @@ export function EidolonWorkbench() {
                       {message.content}
                     </div>
                   ))}
+                  {isGenerating && !messages[messages.length - 1]?.content ? (
+                    <p className="text-xs text-muted-foreground">
+                      {channelState === "queued"
+                        ? "EID0LON channel queued — local inference core is processing another request."
+                        : "Waiting for first model token…"}
+                    </p>
+                  ) : null}
                   <div ref={liveRef} />
                 </div>
               )}
@@ -388,6 +518,7 @@ export function EidolonWorkbench() {
                       className={styles.select}
                       value={selectedAgent?.id ?? ""}
                       onChange={(e) => setSelectedAgent(agents.find((a) => a.id === e.target.value) ?? null)}
+                      disabled={isGenerating}
                     >
                       {agents.map((agent) => (
                         <option key={agent.id} value={agent.id}>
@@ -398,21 +529,33 @@ export function EidolonWorkbench() {
                   </label>
                   <label className="text-xs">
                     Model
-                    <select className={styles.select} value={selectedModelId} onChange={(e) => setSelectedModelId(e.target.value)}>
+                    <select
+                      className={styles.select}
+                      value={selectedModelId}
+                      onChange={(e) => setSelectedModelId(e.target.value)}
+                      disabled={isGenerating}
+                    >
                       {models.map((model) => (
-                        <option key={model.id} value={model.id}>
-                          {model.label} · {model.tier}
+                        <option key={model.id} value={model.id} disabled={model.available === false && !mockMode}>
+                          {model.label}
+                          {model.available === false && !mockMode ? " · OFFLINE" : ""}
+                          {model.installed === false && mockMode ? "" : model.installed === false ? " · NOT INSTALLED" : ""}
                         </option>
                       ))}
                     </select>
                   </label>
                   {supportsThinking ? (
                     <label className="flex items-center gap-2 text-xs">
-                      <input type="checkbox" checked={thinking} onChange={(e) => setThinking(e.target.checked)} />
-                      Deep reasoning (slower)
+                      <input
+                        type="checkbox"
+                        checked={thinking}
+                        onChange={(e) => setThinking(e.target.checked)}
+                        disabled={isGenerating}
+                      />
+                      Deep Reasoning (slower)
                     </label>
                   ) : null}
-                  {status === "generating" ? (
+                  {isGenerating ? (
                     <CommandButton onClick={stopGeneration}>Stop</CommandButton>
                   ) : (
                     <CommandButton onClick={sendMessage} disabled={!composer.trim() || !selectedAgent}>
@@ -420,12 +563,16 @@ export function EidolonWorkbench() {
                     </CommandButton>
                   )}
                 </div>
+                <p className="text-[10px] text-muted-foreground">
+                  Model switching may add startup latency on the local core.
+                </p>
                 <textarea
                   className={styles.textarea}
                   aria-label="Message composer"
                   value={composer}
                   onChange={(e) => setComposer(e.target.value)}
                   placeholder="Enter a message for the selected agent..."
+                  disabled={isGenerating}
                 />
                 {error ? (
                   <p className="text-sm text-amber-400" role="alert">
@@ -434,9 +581,12 @@ export function EidolonWorkbench() {
                 ) : null}
                 {providerHealth === "unavailable" && !mockMode ? (
                   <p className="text-sm text-muted-foreground">
-                    Intelligence provider unavailable. Configure Ollama on the server or enable mock mode for development.
+                    LOCAL CORE OFFLINE. Configure Ollama on the server or enable mock mode for development.
                   </p>
                 ) : null}
+                <button type="button" className="text-[10px] text-muted-foreground underline" onClick={() => void refreshModels()}>
+                  Refresh model availability
+                </button>
               </div>
             </>
           ) : null}

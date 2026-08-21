@@ -1,4 +1,5 @@
 import type { RoleName } from "@/generated/prisma/client";
+import { AIRequestError } from "@/lib/ai/errors";
 import type { AIModelDescriptor } from "@/lib/ai/types";
 import { MODEL_CATALOG } from "@/lib/ai/models/catalog";
 
@@ -14,6 +15,6 @@ export function listAccessibleModels(userRoles: RoleName[]): AIModelDescriptor[]
 
 export function assertModelAccess(userRoles: RoleName[], model: AIModelDescriptor): void {
   if (!canUserAccessModel(userRoles, model)) {
-    throw new Error("You do not have access to the selected model.");
+    throw new AIRequestError("AI_MODEL_NOT_ALLOWED", "You do not have access to the selected model.", 403);
   }
 }

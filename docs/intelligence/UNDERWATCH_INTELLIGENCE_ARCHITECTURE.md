@@ -18,6 +18,8 @@ The browser never contacts Ollama directly.
 - **Templates** — variable prompt forms (`src/lib/ai/templates/`)
 - **Prompt assembly** — server-only (`src/lib/ai/prompt/assemble-prompt.ts`)
 - **Providers** — Ollama + mock (`src/lib/ai/providers/`)
+- **Generation queue** — process-local FIFO (`src/lib/ai/queue/`)
+- **Streaming** — buffered NDJSON parser + application events (`src/lib/ai/stream/`)
 
 ## Member UI
 

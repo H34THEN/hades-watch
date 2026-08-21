@@ -3,11 +3,12 @@ import { writeAuditLog } from "@/lib/audit";
 import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { runChatGeneration, runChatStream } from "@/lib/ai/chat/run-chat";
 import { parseChatRequest } from "@/lib/ai/chat/validate-request";
+import { AIRequestError } from "@/lib/ai/errors";
 import { rateLimitOrThrow, RateLimitError } from "@/lib/rate-limit";
 import { assertNoSecretStructuredKeys } from "@/lib/xenobiology/secret-guard";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
+export const maxDuration = 600;
 
 export async function POST(request: Request) {
   const user = await getSessionUser();
@@ -68,6 +69,9 @@ export async function POST(request: Request) {
         templateVersion: result.meta.templateVersion,
         mock: result.meta.mock,
         latencyMs: Date.now() - started,
+        queuedDurationMs: result.meta.queuedDurationMs,
+        inputTokens: result.meta.inputTokens,
+        outputTokens: result.meta.outputTokens,
         success: true,
       },
     });
@@ -77,16 +81,20 @@ export async function POST(request: Request) {
       meta: result.meta,
     });
   } catch (error) {
+    const code = error instanceof AIRequestError ? error.code : undefined;
+    const message = error instanceof Error ? error.message : "Generation failed.";
+
     await writeAuditLog({
       action: "ai.generation.failed",
       actorId: user.id,
       metadata: {
         success: false,
-        error: error instanceof Error ? error.message.slice(0, 120) : "unknown",
+        code,
+        error: message.slice(0, 120),
       },
     }).catch(() => undefined);
 
-    const message = error instanceof Error ? error.message : "Generation failed.";
-    return NextResponse.json({ error: message }, { status: 400 });
+    const status = error instanceof AIRequestError ? error.status : 400;
+    return NextResponse.json({ error: message, code }, { status });
   }
 }

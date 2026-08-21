@@ -1,6 +1,7 @@
 import "server-only";
 
 import { MODEL_CATALOG } from "@/lib/ai/models/catalog";
+import { encodeStreamEvent } from "@/lib/ai/stream/events";
 import type {
   AIChatRequestInternal,
   AIChatResponse,
@@ -21,29 +22,43 @@ export class MockProvider implements AIProvider {
 
   async chat(request: AIChatRequestInternal): Promise<AIChatResponse> {
     const lastUser = [...request.messages].reverse().find((m) => m.role === "user");
+    const started = Date.now();
     return {
       content: `[MOCK EID0LON RESPONSE]\n\nAgent channel received your message. This is deterministic mock output for local development.\n\n---\n${lastUser?.content ?? "(empty)"}\n\n---\nModel: ${request.model.label}\nThinking: ${request.thinking ? "on" : "off"}`,
       modelId: request.model.id,
       providerId: "mock",
       mock: true,
       thinkingUsed: request.thinking ?? false,
+      metrics: { totalDurationMs: Date.now() - started, timeToFirstTokenMs: 12 },
     };
   }
 
   async streamChat(request: AIChatRequestInternal): Promise<ReadableStream<Uint8Array>> {
     const full = await this.chat(request);
-    const encoder = new TextEncoder();
     const chunks: string[] = [];
     for (let i = 0; i < full.content.length; i += 48) {
       chunks.push(full.content.slice(i, i + 48));
     }
+
     return new ReadableStream({
       async start(controller) {
+        controller.enqueue(encodeStreamEvent({ type: "started" }));
+        await new Promise((r) => setTimeout(r, 8));
         for (const chunk of chunks) {
-          controller.enqueue(encoder.encode(JSON.stringify({ type: "token", content: chunk }) + "\n"));
-          await new Promise((r) => setTimeout(r, 5));
+          if (request.signal?.aborted) {
+            controller.enqueue(encodeStreamEvent({ type: "canceled" }));
+            controller.close();
+            return;
+          }
+          controller.enqueue(encodeStreamEvent({ type: "token", content: chunk }));
+          await new Promise((r) => setTimeout(r, 4));
         }
-        controller.enqueue(encoder.encode(JSON.stringify({ type: "done" }) + "\n"));
+        controller.enqueue(
+          encodeStreamEvent({
+            type: "complete",
+            metrics: { totalDurationMs: 120, timeToFirstTokenMs: 20, outputTokens: chunks.length },
+          }),
+        );
         controller.close();
       },
     });
