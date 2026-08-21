@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hadeswatch.com/integration/xenobiology/schemas/fingerprint-v1-fixtures.json",
+  "description": "Cross-platform Specimen Fingerprint Protocol v1 test vectors",
+  "schemaVersion": "xenobiology.identity.v1",
+  "verificationNote": "simple-fauna SHA-256 independently verified via: echo -n '<canonicalSerialized>' | sha256sum",
+  "vectors": [
+    {
+      "id": "simple-fauna",
+      "description": "Minimal fauna identity",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_001",
+          "bodyPlan": "bilateral",
+          "metabolism": "chemotroph"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"bodyPlan\":\"bilateral\",\"metabolism\":\"chemotroph\",\"speciesKey\":\"xen_fauna_001\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "3a7b8b4b3a7e3ef2004ca0fec7f9276353feb8c125e5f21c1488be8d314913f0",
+      "expectedDisplayCode": "XB1-3A7B-8B4B-3A7E-3EF2"
+    },
+    {
+      "id": "simple-flora",
+      "description": "Minimal flora identity",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "flora",
+        "identity": {
+          "speciesKey": "xen_flora_001",
+          "primaryProduction": "photosynthetic"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"flora\",\"identity\":{\"primaryProduction\":\"photosynthetic\",\"speciesKey\":\"xen_flora_001\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "f929a6a9f5b7020e7b6de34093d6dbb669b53cf811906fce01bcf62f43ee3971",
+      "expectedDisplayCode": "XB1-F929-A6A9-F5B7-020E"
+    },
+    {
+      "id": "simple-planet",
+      "description": "Minimal planet identity",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "planet",
+        "identity": {
+          "worldKey": "xen_world_001",
+          "atmosphere": "nitrogen_rich",
+          "starClass": "g_type"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"planet\",\"identity\":{\"atmosphere\":\"nitrogen_rich\",\"starClass\":\"g_type\",\"worldKey\":\"xen_world_001\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "11bc16d989213610bede3aa59f7b92dec3cfaec4f9a096c74b67f56ed22aa883",
+      "expectedDisplayCode": "XB1-11BC-16D9-8921-3610"
+    },
+    {
+      "id": "reordered-keys",
+      "description": "Object keys in different input order produce same fingerprint as simple-fauna",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "metabolism": "chemotroph",
+          "speciesKey": "xen_fauna_001",
+          "bodyPlan": "bilateral"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"bodyPlan\":\"bilateral\",\"metabolism\":\"chemotroph\",\"speciesKey\":\"xen_fauna_001\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "3a7b8b4b3a7e3ef2004ca0fec7f9276353feb8c125e5f21c1488be8d314913f0",
+      "expectedDisplayCode": "XB1-3A7B-8B4B-3A7E-3EF2",
+      "sameFingerprintAs": "simple-fauna"
+    },
+    {
+      "id": "unicode-nfc-equivalence",
+      "description": "NFC-composed and NFD-decomposed strings normalize to same fingerprint",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_unicode",
+          "labelKey": "caf\u00e9"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"labelKey\":\"café\",\"speciesKey\":\"xen_fauna_unicode\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "fc561b65d6fbcb193f0acdb6883148d46c2dbc2d5cf84a4982e4a5b23122714e",
+      "expectedDisplayCode": "XB1-FC56-1B65-D6FB-CB19"
+    },
+    {
+      "id": "unordered-traits-order-a",
+      "description": "Unordered trait set — input order A",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_traits",
+          "traits": ["flight_powered", "carbon_based", "bioluminescent"]
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"speciesKey\":\"xen_fauna_traits\",\"traits\":[\"bioluminescent\",\"carbon_based\",\"flight_powered\"]},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "03c02b2750ca6bd2946f28e4bbc1634b4900a0fe21561091174543631acd597f",
+      "expectedDisplayCode": "XB1-03C0-2B27-50CA-6BD2"
+    },
+    {
+      "id": "unordered-traits-order-b",
+      "description": "Unordered trait set — input order B matches order A",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_traits",
+          "traits": ["bioluminescent", "carbon_based", "flight_powered"]
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"speciesKey\":\"xen_fauna_traits\",\"traits\":[\"bioluminescent\",\"carbon_based\",\"flight_powered\"]},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "03c02b2750ca6bd2946f28e4bbc1634b4900a0fe21561091174543631acd597f",
+      "expectedDisplayCode": "XB1-03C0-2B27-50CA-6BD2",
+      "sameFingerprintAs": "unordered-traits-order-a"
+    },
+    {
+      "id": "ordered-lineage-a",
+      "description": "Ordered evolutionary sequence A",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "clade",
+        "identity": {
+          "cladeKey": "xen_clade_001",
+          "lineage": ["node_a", "node_b", "node_c"]
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"clade\",\"identity\":{\"cladeKey\":\"xen_clade_001\",\"lineage\":[\"node_a\",\"node_b\",\"node_c\"]},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "7062e2c6eb7e5f4d54262e024c1c396e88af352605efddad4222bff82a27635d",
+      "expectedDisplayCode": "XB1-7062-E2C6-EB7E-5F4D"
+    },
+    {
+      "id": "ordered-lineage-b",
+      "description": "Ordered evolutionary sequence B differs from A",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "clade",
+        "identity": {
+          "cladeKey": "xen_clade_001",
+          "lineage": ["node_a", "node_c", "node_b"]
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"clade\",\"identity\":{\"cladeKey\":\"xen_clade_001\",\"lineage\":[\"node_a\",\"node_c\",\"node_b\"]},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "bec1949667c034c002611c15257cab04f74339d4aba7ed664d9c8777872bdd25",
+      "expectedDisplayCode": "XB1-BEC1-9496-67C0-34C0",
+      "differentFingerprintFrom": "ordered-lineage-a"
+    },
+    {
+      "id": "canonical-measurement",
+      "description": "Identity-defining measurement uses canonical value + unit strings",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_measure",
+          "bodyLength": { "value": "1250", "unit": "millimeter" }
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"bodyLength\":{\"unit\":\"millimeter\",\"value\":\"1250\"},\"speciesKey\":\"xen_fauna_measure\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "72ec5aadb4a8566e464b67f594b717b2e9c9c0a47a64b10b4b4abb2df46f8570",
+      "expectedDisplayCode": "XB1-72EC-5AAD-B4A8-566E"
+    },
+    {
+      "id": "entity-type-fauna",
+      "description": "Same identity fields under fauna entity type",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "shared_key",
+          "bodyPlan": "radial"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"bodyPlan\":\"radial\",\"speciesKey\":\"shared_key\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "777e43acba26e36430ade618d657307006f47baf2ffd37681d814148325ca898",
+      "expectedDisplayCode": "XB1-777E-43AC-BA26-E364"
+    },
+    {
+      "id": "entity-type-flora",
+      "description": "Same identity object with different entity type changes fingerprint",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "flora",
+        "identity": {
+          "speciesKey": "shared_key",
+          "bodyPlan": "radial"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"flora\",\"identity\":{\"bodyPlan\":\"radial\",\"speciesKey\":\"shared_key\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "9b8aa34fa0364d52f1eb26adcdbf05301a923df9850a2c18a81b484a4bc09893",
+      "expectedDisplayCode": "XB1-9B8A-A34F-A036-4D52",
+      "differentFingerprintFrom": "entity-type-fauna"
+    },
+    {
+      "id": "metadata-excluded-by-design",
+      "description": "Title and field notes are not part of the identity envelope and cannot affect fingerprint",
+      "note": "User metadata such as working titles and journal notes are stored on XenobiologyRecord but never included in identity envelopes.",
+      "input": {
+        "schema": "xenobiology.identity.v1",
+        "entityType": "fauna",
+        "identity": {
+          "speciesKey": "xen_fauna_001",
+          "bodyPlan": "bilateral",
+          "metabolism": "chemotroph"
+        }
+      },
+      "canonicalSerialized": "{\"entityType\":\"fauna\",\"identity\":{\"bodyPlan\":\"bilateral\",\"metabolism\":\"chemotroph\",\"speciesKey\":\"xen_fauna_001\"},\"schema\":\"xenobiology.identity.v1\"}",
+      "expectedSha256": "3a7b8b4b3a7e3ef2004ca0fec7f9276353feb8c125e5f21c1488be8d314913f0",
+      "expectedDisplayCode": "XB1-3A7B-8B4B-3A7E-3EF2",
+      "sameFingerprintAs": "simple-fauna"
+    }
+  ]
+}

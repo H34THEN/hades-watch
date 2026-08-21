@@ -1,72 +1,71 @@
-# Xenobiology Fingerprint Protocol (Foundation)
+# Xenobiology Fingerprint Protocol
 
 ## Status
 
-**Phase 1:** Terminology and architecture only. **No hashing implementation.**
+**Phase 2:** Protocol v1 **frozen and implemented**.
 
-Phase 2 will implement canonical payload definition, SHA-256 fingerprinting, and test vectors.
+Reference implementation: `src/lib/xenobiology/fingerprint/`
 
-## Purpose
+Cross-platform fixtures: `integration/xenobiology/test-vectors/fingerprint-v1.json`
 
-Specimen fingerprints establish **stable public identity** independent of:
+## Schema identifier
 
-- display names
-- images
-- timestamps
-- account ownership
+`xenobiology.identity.v1`
 
-User-facing copy: **Names can change. Identity persists.**
+## Identity envelope
 
-A user-selected name is **never** the identity key.
+```json
+{
+  "schema": "xenobiology.identity.v1",
+  "entityType": "fauna",
+  "identity": {
+    "speciesKey": "xen_fauna_001",
+    "bodyPlan": "bilateral"
+  }
+}
+```
 
-## Identity kinds
+Excluded from envelope (never hashed): titles, field notes, owner IDs, names, timestamps, images, prompts, visibility, Reliquary data.
 
-### 1. Local Record ID
+## Canonicalization rules
 
-- **Scope:** Companion local storage
-- **Format:** Random UUID
-- **Purpose:** Reference local drafts before sync
+| Rule | Behavior |
+|------|----------|
+| Encoding | UTF-8 |
+| Unicode strings | NFC normalization |
+| Object keys | Sorted UTF-16 lexical order |
+| JSON numbers | **Forbidden** in identity — use measurement objects or decimal strings |
+| Measurements | `{ "value": "1250", "unit": "millimeter" }` — keys sorted to `unit`, `value` |
+| Booleans | JSON `true` / `false` |
+| Null vs absent | Distinct — omit optional fields rather than null unless null is semantic |
+| Ordered arrays | Preserve order (`lineage`) |
+| Unordered sets | Keys `traits`, `symbionts`, `habitatMarkers`, `producers`, `links` — sort elements by canonical JSON string |
+| Serialization | Compact JSON, no insignificant whitespace |
 
-### 2. Specimen Fingerprint
+## Algorithm
 
-- **Scope:** Public Compendium identity
-- **Future algorithm:** SHA-256 over canonical identity payload
-- **Purpose:** First-discovery claims, deduplication, stable URLs
+`SHA-256` over canonical serialized envelope → 64 lowercase hex characters.
 
-### 3. Generation Recipe Hash
+## Display code
 
-- **Scope:** Procedural generation provenance
-- **Future algorithm:** Hash of exact generation recipe JSON
-- **Purpose:** Link workshop output to reproducible recipes
+Format: `XB1-XXXX-XXXX-XXXX-XXXX` (presentation only, not unique, not claim proof).
 
-### 4. Server Compendium ID
+## Generation recipe hash
 
-- **Scope:** Hades Watch database
-- **Format:** Server-assigned identifier
-- **Purpose:** Internal joins, moderation, attribution records
+Separate schema: `xenobiology.recipe.v1` — answers “same procedural recipe?” not “same specimen identity?”
 
-## Canonical payload (Phase 2)
+## Global uniqueness
 
-To be defined in `integration/xenobiology/schemas/` with:
+Lives on **`XenobiologyRegistryEntry`**, not user field records.
 
-- Field ordering rules
-- Normalization (unicode, numeric precision)
-- Excluded fields (names, media URLs, owner IDs)
-- Version byte or schema version prefix
+## Immutability (future)
 
-## First Signal Registry
+Public registered identities must not silently mutate fingerprints; version/migration relationships required for identity-defining changes.
 
-The Forge UI exposes **First Signal Registry** as planned capability. Claims will reference specimen fingerprints, not names.
+## Verification
 
-## Test vectors (Phase 2)
+```bash
+npm run test:xenobiology
+```
 
-`integration/xenobiology/test-vectors/` will contain:
-
-- Minimal specimen payloads
-- Expected fingerprint outputs
-- Edge cases (nested clades, biome references)
-
-## Related docs
-
-- `XENOBIOLOGY_ARCHITECTURE.md` — identity table
-- `XENOBIOLOGY_POLICY_DECISIONS.md` — claim and naming policy (open questions)
+Independent check documented in `docs/xenobiology/XENOBIOLOGY_TESTING.md`.

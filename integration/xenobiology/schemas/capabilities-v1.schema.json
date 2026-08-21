@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hadeswatch.com/integration/xenobiology/schemas/capabilities-v1.schema.json",
+  "title": "Xenobiology Capabilities Response v1",
+  "type": "object",
+  "required": ["apiVersion", "identitySchemaVersions", "fingerprintAlgorithm", "featureAvailability"],
+  "properties": {
+    "apiVersion": { "type": "string" },
+    "identitySchemaVersions": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "fingerprintAlgorithm": { "const": "SHA-256" },
+    "displayCodeFormat": { "type": "string" },
+    "featureAvailability": { "type": "object" },
+    "featureFlags": { "type": "object" },
+    "supportedEntityTypes": {
+      "type": "array",
+      "items": {
+        "enum": ["fauna", "flora", "biome", "planet", "ecosystem", "clade"]
+      }
+    },
+    "claimAvailability": { "type": "boolean" },
+    "mediaAvailability": { "type": "boolean" },
+    "maintenance": { "type": "boolean" }
+  }
+}

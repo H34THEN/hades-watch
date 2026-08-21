@@ -1,0 +1,123 @@
+openapi: 3.1.0
+info:
+  title: Hades Watch Xenobiology API
+  version: 1.0.0
+  description: Phase 2 — capabilities endpoint only. Write paths are planned for Phase 3+.
+servers:
+  - url: https://hadeswatch.com
+paths:
+  /api/xenobiology/v1/capabilities:
+    get:
+      operationId: getXenobiologyCapabilities
+      summary: Public Xenobiology capability and protocol metadata
+      responses:
+        "200":
+          description: Capability metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilitiesResponse"
+components:
+  schemas:
+    CapabilitiesResponse:
+      type: object
+      required:
+        - apiVersion
+        - identitySchemaVersions
+        - fingerprintAlgorithm
+        - featureAvailability
+      properties:
+        apiVersion:
+          type: string
+          example: "1.0.0"
+        identitySchemaVersions:
+          type: array
+          items:
+            type: string
+          example: ["xenobiology.identity.v1"]
+        fingerprintAlgorithm:
+          type: string
+          example: SHA-256
+        displayCodeFormat:
+          type: string
+          example: XB1-XXXX-XXXX-XXXX-XXXX
+        recipeSchemaVersions:
+          type: array
+          items:
+            type: string
+        featureAvailability:
+          $ref: "#/components/schemas/FeatureAvailability"
+        featureFlags:
+          type: object
+        supportedEntityTypes:
+          type: array
+          items:
+            type: string
+        claimAvailability:
+          type: boolean
+        mediaAvailability:
+          type: boolean
+        maintenance:
+          type: boolean
+    FeatureAvailability:
+      type: object
+      properties:
+        fieldTerminal:
+          type: boolean
+        publicCompendium:
+          type: boolean
+        privateRecords:
+          type: boolean
+        fingerprintProtocol:
+          type: boolean
+        discoveryClaims:
+          type: boolean
+        naming:
+          type: boolean
+        mediaUploads:
+          type: boolean
+        companionAuthorization:
+          type: boolean
+        fieldEncounterVerification:
+          type: boolean
+    IdentityEnvelopeV1:
+      type: object
+      required: [schema, entityType, identity]
+      properties:
+        schema:
+          type: string
+          const: xenobiology.identity.v1
+        entityType:
+          type: string
+        identity:
+          type: object
+    FieldRecordV1:
+      type: object
+      required: [entityType, title]
+      properties:
+        entityType:
+          type: string
+        title:
+          type: string
+        fieldNotes:
+          type: string
+        discoverySource:
+          type: string
+        visibility:
+          type: string
+          enum: [private]
+    FingerprintMetadata:
+      type: object
+      properties:
+        identitySchemaVersion:
+          type: string
+        fullFingerprint:
+          type: string
+          pattern: "^[0-9a-f]{64}$"
+        displayFingerprint:
+          type: string
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
