@@ -15,7 +15,8 @@ export const XENOBIology_CAPABILITIES: XenobiologyCapabilities = {
   naming: true,
   generationEngine: true,
   mediaUploads: false,
-  companionAuthorization: false,
+  companionAuthorization: true,
+  companionSync: true,
   fieldEncounterVerification: false,
 };
 
@@ -28,7 +29,7 @@ export const XENOBIology_FEATURE_FLAGS: XenobiologyFeatureFlags = {
   publicPublication: true,
   naming: true,
   media: false,
-  companionAuth: false,
+  companionAuth: true,
   fieldEncounters: false,
 };
 
@@ -70,8 +71,8 @@ export function getForgeTerminalStatuses(): XenobiologyTerminalStatus[] {
     {
       id: "local-companion",
       label: "Local Companion",
-      status: "planned",
-      detail: "IN DEVELOPMENT",
+      status: caps.companionAuthorization ? "beta" : "planned",
+      detail: caps.companionAuthorization ? "BRIDGE ONLINE" : "IN DEVELOPMENT",
     },
     {
       id: "compendium-link",
@@ -122,6 +123,14 @@ export function getPublicCapabilitiesPayload() {
     displayCodeFormat: "XB1-XXXX-XXXX-XXXX-XXXX",
     recipeSchemaVersions: ["xenobiology.recipe.v1"] as const,
     generatorVersions: ["xenobiology.generator.v1"] as const,
+    generationIntentSchemaVersions: ["xenobiology.generation-intent.v1"] as const,
+    syncProtocolVersions: ["xenobiology.sync.v1"] as const,
+    companionAuthProtocol: "xenobiology.companion-auth.v1" as const,
+    maxSyncPullBatch: 100,
+    maxSyncPushBatch: 25,
+    mobilePublication: false,
+    mobileDiscoveryRegistration: false,
+    mobileNaming: false,
     featureAvailability: caps,
     featureFlags: flags,
     supportedEntityTypes: ["fauna", "flora", "biome", "planet", "ecosystem", "clade"] as const,

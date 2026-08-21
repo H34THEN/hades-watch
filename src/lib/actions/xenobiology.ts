@@ -27,6 +27,7 @@ import {
 } from "@/lib/xenobiology/schema";
 import { entityTypeFromPrisma } from "@/lib/xenobiology/enums";
 import { prisma } from "@/lib/prisma";
+import { createXenobiologyRecordWithSync, mutateXenobiologyRecordWithSync } from "@/lib/xenobiology/records/mutation-service";
 
 type ActionResult<T = void> = { ok: true; data?: T } | ({ ok: false } & ActionAuthError);
 
@@ -120,16 +121,14 @@ export async function createXenobiologyRecordAction(input: {
     return { ok: false, error: "Field Encounter records cannot be self-certified in this phase." };
   }
 
-  const record = await prisma.xenobiologyRecord.create({
-    data: {
-      ownerId: auth.id,
-      entityType: entityTypeToPrisma(parsed.data.entityType),
-      title: sanitizeRecordTitle(parsed.data.title),
-      fieldNotes: parsed.data.fieldNotes,
-      visibility: "PRIVATE",
-      discoverySource: discoverySourceToPrisma(parsed.data.discoverySource),
-      recordState: "ACTIVE",
-    },
+  const record = await createXenobiologyRecordWithSync({
+    ownerId: auth.id,
+    entityType: entityTypeToPrisma(parsed.data.entityType),
+    title: sanitizeRecordTitle(parsed.data.title),
+    fieldNotes: parsed.data.fieldNotes,
+    visibility: "PRIVATE",
+    discoverySource: discoverySourceToPrisma(parsed.data.discoverySource),
+    recordState: "ACTIVE",
   });
 
   await writeAuditLog({
@@ -180,14 +179,17 @@ export async function updateXenobiologyRecordAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid record." };
   }
 
-  await prisma.xenobiologyRecord.update({
-    where: { id: recordId },
+  const updated = await mutateXenobiologyRecordWithSync({
+    userId: auth.id,
+    recordId,
+    operation: "UPDATED",
     data: {
       title: sanitizeRecordTitle(parsed.data.title),
       fieldNotes: parsed.data.fieldNotes ?? "",
       visibility: "PRIVATE",
     },
   });
+  if (!updated) return { ok: false, error: "Record not found." };
 
   await writeAuditLog({
     action: "xenobiology.record.updated",
@@ -304,10 +306,13 @@ export async function archiveXenobiologyRecordAction(recordId: string): Promise<
   const existing = await getMyXenobiologyRecord(auth.id, recordId);
   if (!existing) return { ok: false, error: "Record not found." };
 
-  await prisma.xenobiologyRecord.update({
-    where: { id: recordId },
+  const updated = await mutateXenobiologyRecordWithSync({
+    userId: auth.id,
+    recordId,
+    operation: "ARCHIVED",
     data: { recordState: "ARCHIVED" },
   });
+  if (!updated) return { ok: false, error: "Record not found." };
 
   await writeAuditLog({
     action: "xenobiology.record.archived",
@@ -330,10 +335,13 @@ export async function deleteXenobiologyRecordAction(recordId: string): Promise<A
   const existing = await getMyXenobiologyRecord(auth.id, recordId);
   if (!existing) return { ok: false, error: "Record not found." };
 
-  await prisma.xenobiologyRecord.update({
-    where: { id: recordId },
+  const updated = await mutateXenobiologyRecordWithSync({
+    userId: auth.id,
+    recordId,
+    operation: "DELETED",
     data: { deletedAt: new Date(), recordState: "ARCHIVED" },
   });
+  if (!updated) return { ok: false, error: "Record not found." };
 
   await writeAuditLog({
     action: "xenobiology.record.deleted",

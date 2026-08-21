@@ -33,6 +33,7 @@ export type XenobiologyCapabilities = {
   generationEngine: boolean;
   mediaUploads: boolean;
   companionAuthorization: boolean;
+  companionSync: boolean;
   fieldEncounterVerification: boolean;
 };
 

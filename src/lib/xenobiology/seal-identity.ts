@@ -10,7 +10,7 @@ import {
   IDENTITY_SCHEMA_V1,
   type IdentityEnvelopeV1,
 } from "@/lib/xenobiology/fingerprint";
-import { prisma } from "@/lib/prisma";
+import { mutateXenobiologyRecordWithSync } from "@/lib/xenobiology/records/mutation-service";
 import type { Prisma } from "@/generated/prisma/client";
 import type { XenobiologyEntityType } from "@/lib/xenobiology/types";
 
@@ -78,8 +78,10 @@ export async function sealXenobiologyIdentity(input: {
 
   const sealed = computeSealedIdentity(entityType, parsed.identity);
 
-  await prisma.xenobiologyRecord.update({
-    where: { id: record.id },
+  const updated = await mutateXenobiologyRecordWithSync({
+    userId: input.userId,
+    recordId: record.id,
+    operation: "UPDATED",
     data: {
       identitySchemaVersion: sealed.identitySchemaVersion,
       identityPayload: parsed.identity as Prisma.InputJsonValue,
@@ -89,6 +91,9 @@ export async function sealXenobiologyIdentity(input: {
       identitySealedAt: new Date(),
     },
   });
+  if (!updated) {
+    throw new XenobiologyServiceError("RECORD_NOT_OWNED", "Record not found.");
+  }
 
   await writeAuditLog({
     action: "xenobiology.identity.sealed",

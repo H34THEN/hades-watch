@@ -14,7 +14,7 @@ import { GENERATOR_VERSION, GENERATION_RESULT_SCHEMA } from "@/lib/xenobiology/g
 import { rerollGenerationDomain } from "@/lib/xenobiology/generation/engine/synthesize";
 import { entityTypeToPrisma } from "@/lib/xenobiology/enums";
 import { sanitizeRecordTitle } from "@/lib/xenobiology/schema";
-import { prisma } from "@/lib/prisma";
+import { createXenobiologyRecordWithSync } from "@/lib/xenobiology/records/mutation-service";
 import { rateLimitOrThrow, RateLimitError } from "@/lib/rate-limit";
 import type { XenobiologyEntityType } from "@/lib/xenobiology/types";
 
@@ -122,38 +122,36 @@ export async function saveGeneratedFieldRecordAction(input: {
     input.title?.trim() || result.provenance.workingDesignation || `${entityType} field record`,
   );
 
-  const record = await prisma.xenobiologyRecord.create({
-    data: {
-      ownerId: auth.id,
-      entityType: entityTypeToPrisma(entityType),
-      title,
-      fieldNotes: input.fieldNotes ?? "",
-      visibility: "PRIVATE",
-      discoverySource: "WORKSHOP",
-      recordState: "ACTIVE",
-      identityPayload: result.identityCandidate ? (result.identityCandidate as object) : undefined,
-      generationRecipeHash: result.recipeHash,
-      generatorVersion: result.generatorVersion,
-      generationRecipe: result.recipe as object,
-      generationResultSchemaVersion: GENERATION_RESULT_SCHEMA,
-      generationProvenance: {
-        scienceMode: result.provenance.scienceMode,
-        target: result.provenance.target,
-        seed: result.provenance.seed,
-        recipeHash: result.recipeHash,
-        ...(input.assistance
-          ? {
-              assisted: true,
-              agentId: input.assistance.agentId,
-              agentVersion: input.assistance.agentVersion,
-              modelId: input.assistance.modelId,
-              templateId: input.assistance.templateId,
-              assistanceType: input.assistance.assistanceType ?? "constraint_translation",
-            }
-          : {}),
-      } as object,
-      generationProvenanceStatus: "generated_exact",
-    },
+  const record = await createXenobiologyRecordWithSync({
+    ownerId: auth.id,
+    entityType: entityTypeToPrisma(entityType),
+    title,
+    fieldNotes: input.fieldNotes ?? "",
+    visibility: "PRIVATE",
+    discoverySource: "WORKSHOP",
+    recordState: "ACTIVE",
+    identityPayload: result.identityCandidate ? (result.identityCandidate as object) : undefined,
+    generationRecipeHash: result.recipeHash,
+    generatorVersion: result.generatorVersion,
+    generationRecipe: result.recipe as object,
+    generationResultSchemaVersion: GENERATION_RESULT_SCHEMA,
+    generationProvenance: {
+      scienceMode: result.provenance.scienceMode,
+      target: result.provenance.target,
+      seed: result.provenance.seed,
+      recipeHash: result.recipeHash,
+      ...(input.assistance
+        ? {
+            assisted: true,
+            agentId: input.assistance.agentId,
+            agentVersion: input.assistance.agentVersion,
+            modelId: input.assistance.modelId,
+            templateId: input.assistance.templateId,
+            assistanceType: input.assistance.assistanceType ?? "constraint_translation",
+          }
+        : {}),
+    } as object,
+    generationProvenanceStatus: "generated_exact",
   });
 
   await writeAuditLog({

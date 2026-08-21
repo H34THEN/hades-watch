@@ -9,6 +9,7 @@ import {
   XENOBIOME_FORGE_TITLE,
   XENOBIOLOGY_COMPENDIUM_ROUTE,
 } from "@/lib/xenobiology/constants";
+import { prisma } from "@/lib/prisma";
 
 export const metadata = {
   title: "Xenobiome Forge",
@@ -18,7 +19,10 @@ export const metadata = {
 };
 
 export default async function XenobiomeForgePage() {
-  await requireApprovedAuth();
+  const user = await requireApprovedAuth();
+  const connectedCompanionCount = await prisma.xenobiologyCompanionSession.count({
+    where: { userId: user.id, revokedAt: null },
+  });
 
   return (
     <PageShell variant="dashboard" scanlines>
@@ -34,7 +38,7 @@ export default async function XenobiomeForgePage() {
           subtitle={XENOBIOME_FORGE_SUBTITLE}
           intro={XENOBIOME_FORGE_DESCRIPTION}
         />
-        <XenobiomeForgeDashboard />
+        <XenobiomeForgeDashboard connectedCompanionCount={connectedCompanionCount} />
       </XenobiologyShell>
     </PageShell>
   );

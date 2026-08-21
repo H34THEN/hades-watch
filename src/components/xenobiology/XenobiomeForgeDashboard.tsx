@@ -7,7 +7,11 @@ import styles from "@/components/xenobiology/xenobiology.module.css";
 import { XENOBIOLOGY_COMPENDIUM_ROUTE } from "@/lib/xenobiology/constants";
 import { getForgeTerminalStatuses } from "@/lib/xenobiology/capabilities";
 
-export function XenobiomeForgeDashboard() {
+export function XenobiomeForgeDashboard({
+  connectedCompanionCount = 0,
+}: {
+  connectedCompanionCount?: number;
+}) {
   const statuses = getForgeTerminalStatuses();
 
   return (
@@ -36,10 +40,14 @@ export function XenobiomeForgeDashboard() {
         />
         <ForgeActionCard
           title="Xenobiome Forge Companion"
-          description="The Xenobiome Forge companion is designed as an offline-first field terminal. Local projects remain local until you explicitly choose to connect or publish them."
-          statusNote="Offline-first companion · local project generation · local field journals · future account synchronization · explicit uploads only · website not required for offline use."
-          ctaLabel="Companion Connection — Planned"
-          disabled
+          description="The Xenobiome Forge companion is an offline-first field terminal. Connect explicitly to synchronize private field records and generator provenance with Hades Watch."
+          statusNote={
+            connectedCompanionCount > 0
+              ? `BRIDGE ONLINE · ${connectedCompanionCount} field terminal${connectedCompanionCount === 1 ? "" : "s"} connected`
+              : "BRIDGE ONLINE · No companion field terminals are connected."
+          }
+          href="/xenobiology/companion"
+          ctaLabel="Manage Companion Link"
         />
         <ForgeActionCard
           title="Xenobiology Compendium"
