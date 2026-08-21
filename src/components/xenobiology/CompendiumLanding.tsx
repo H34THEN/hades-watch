@@ -78,7 +78,8 @@ export function CompendiumLanding() {
         <Link href={XENOBIOME_FORGE_ROUTE} className="text-primary underline-offset-2 hover:underline">
           Xenobiome Forge
         </Link>
-        . Nothing becomes public without an explicit publish action.
+        . Private field records are now supported. Public registry publication has not opened yet. Nothing becomes
+        public without an explicit publish action.
       </p>
     </XenobiologyShell>
   );

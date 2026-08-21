@@ -26,6 +26,7 @@ export type XenobiologyCapabilities = {
   fieldTerminal: boolean;
   publicCompendium: boolean;
   privateRecords: boolean;
+  fingerprintProtocol: boolean;
   discoveryClaims: boolean;
   naming: boolean;
   mediaUploads: boolean;

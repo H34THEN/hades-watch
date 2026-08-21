@@ -358,6 +358,8 @@ model User {
   asclepianAtlasSettings       AsclepianAtlasSettings?
   asclepianAtlasExports        AsclepianAtlasExport[]
   k0r34d3rReadingItems         K0R34D3RReadingItem[]
+  xenobiologyRecords           XenobiologyRecord[]
+  xenobiologyDiscoveryClaims   XenobiologyDiscoveryClaim[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3543,4 +3545,97 @@ model K0R34D3RReadingItem {
   @@index([userId])
   @@index([sourceType])
   @@index([createdAt])
+}
+
+enum XenobiologyEntityType {
+  FAUNA
+  FLORA
+  BIOME
+  PLANET
+  ECOSYSTEM
+  CLADE
+}
+
+enum XenobiologyVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum XenobiologyDiscoverySource {
+  WORKSHOP
+  FIELD_ENCOUNTER
+}
+
+enum XenobiologyRecordState {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model XenobiologyRecord {
+  id                    String                     @id @default(cuid())
+  ownerId               String
+  entityType            XenobiologyEntityType
+  title                 String
+  fieldNotes            String                     @default("") @db.Text
+  visibility            XenobiologyVisibility      @default(PRIVATE)
+  discoverySource       XenobiologyDiscoverySource @default(WORKSHOP)
+  recordState           XenobiologyRecordState     @default(ACTIVE)
+  identitySchemaVersion String?
+  identityPayload       Json?
+  canonicalIdentity     String?                    @db.Text
+  fullFingerprint       String?
+  displayFingerprint    String?
+  generationRecipeHash  String?
+  registryEntryId       String?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  deletedAt             DateTime?
+
+  owner         User                      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  registryEntry XenobiologyRegistryEntry? @relation(fields: [registryEntryId], references: [id], onDelete: SetNull)
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@index([entityType])
+  @@index([fullFingerprint])
+  @@index([visibility])
+  @@index([recordState])
+}
+
+model XenobiologyRegistryEntry {
+  id                    String                     @id @default(cuid())
+  identitySchemaVersion String
+  entityType            XenobiologyEntityType
+  fullFingerprint       String
+  displayFingerprint    String
+  canonicalIdentity     String                     @db.Text
+  identityPayload       Json
+  generationRecipeHash  String?
+  discoverySource       XenobiologyDiscoverySource @default(WORKSHOP)
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+
+  records        XenobiologyRecord[]
+  discoveryClaim XenobiologyDiscoveryClaim?
+
+  @@unique([identitySchemaVersion, fullFingerprint])
+  @@index([entityType])
+  @@index([fullFingerprint])
+}
+
+model XenobiologyDiscoveryClaim {
+  id              String                     @id @default(cuid())
+  registryEntryId String                     @unique
+  discovererId    String
+  discoverySource XenobiologyDiscoverySource
+  registeredAt    DateTime                   @default(now())
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  discoverer    User                     @relation(fields: [discovererId], references: [id], onDelete: Restrict)
+
+  @@index([discovererId])
 }

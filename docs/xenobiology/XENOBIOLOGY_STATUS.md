@@ -1,66 +1,26 @@
-# Xenobiology Status
+# Xenobiology Phase 2 — Complete
 
-**Last updated:** Phase 1 foundation (2026)
+**Migration:** `20260821100000_xenobiology_discovery_foundation` (45 migrations total)
 
-## Phase 1 — Foundation ✅
+## Delivered
 
-| Item | Status |
-|------|--------|
-| Arcane registry entry (XENOBIOME FORGE) | Done |
-| MMO navigation (Compendium) | Done |
-| `/xenobiology` Forge dashboard | Done |
-| `/compendium` landing | Done |
-| Category scaffolds (6 categories) | Done |
-| Shared domain layer | Done |
-| Capabilities API | Done |
-| Privacy + Reliquary UI | Done |
-| Documentation | Done |
-| Prisma migration | **Not started (by design)** |
+- Specimen Fingerprint Protocol v1 (`src/lib/xenobiology/fingerprint/`)
+- 13 cross-platform test vectors + `npm run test:xenobiology`
+- JSON schemas + OpenAPI capabilities spec
+- Prisma: `XenobiologyRecord`, `XenobiologyRegistryEntry`, `XenobiologyDiscoveryClaim`
+- Private field record CRUD (Forge)
+- Capabilities API updated (`privateRecords: true`, `fingerprintProtocol: true`)
 
-## Capability matrix (website)
+## Still disabled
 
-| Capability | Phase 1 |
-|------------|---------|
-| Field Terminal UI | ✅ Available |
-| Public Compendium foundation | ✅ Available |
-| Private records | ❌ Disabled |
-| Discovery claims | ❌ Disabled |
-| Naming | ❌ Disabled |
-| Media uploads | ❌ Disabled |
-| Companion authorization | ❌ Planned |
-| Field Encounter verification | ❌ Planned |
+Discovery claims, naming, media, companion auth, Field Encounters, public publishing
 
 ## Routes
 
-- Canonical Forge: `/xenobiology`
-- Arcane alias: `/arcane-tools/xenobiome-forge` → redirect
-- Compendium: `/compendium`
-- Categories: `/compendium/fauna`, `/flora`, `/biomes`, `/planets`, `/ecosystems`, `/clades`
-- API: `GET /api/xenobiology/v1/capabilities`
+- `/xenobiology/new` — create private record
+- `/xenobiology/my-records` — owner list
+- `/xenobiology/record/[recordId]` — edit/archive/delete
 
-## Validation
+## Recommended Phase 3
 
-Run before deploy:
-
-```bash
-npm run lint
-npm run build
-```
-
-## Recommended Phase 2
-
-**Fingerprint Protocol + Shared Contracts + Prisma Discovery Foundation**
-
-1. Canonical fingerprint payload + test vectors
-2. Prisma models (records, claims — draft schema)
-3. Migration with empty tables
-4. OpenAPI skeleton in `integration/xenobiology/openapi/`
-
-## Known navigation notes
-
-- Dice Against the Fates (`/mmo/dice`) is in `MmoNav` but was absent from main MMO dropdown in config; not changed in Phase 1 (medium-priority TODO).
-- Compendium is public-readable; MMO dropdown entry uses `open` access (visible to authenticated users in MMO group). Logged-out users reach `/compendium` via direct URL or public links.
-
-## Production deploy
-
-Not deployed in Phase 1. Feature branch: `feature/xenobiology-compendium`.
+**Atomic First-Discovery Registration + Explicit Compendium Publication**

@@ -283,7 +283,16 @@
 - **Deploy:** see [DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md](DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md), [arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md](arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md)
 - **Docs:** [arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md](arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md)
 
-## Xenobiology Phase 1 — Foundation (in progress)
+## Xenobiology Phase 2 — Fingerprint + Private Records (in progress)
+
+- **Migration:** `20260821100000_xenobiology_discovery_foundation`
+- **Fingerprint protocol v1** — SHA-256, NFC, deterministic canonicalization
+- **Private field records** — `/xenobiology/new`, `/xenobiology/my-records`, `/xenobiology/record/[id]`
+- **Registry foundation** — `XenobiologyRegistryEntry` (global fingerprint uniqueness), `XenobiologyDiscoveryClaim`
+- **Tests:** `npm run test:xenobiology`
+- **Next:** Atomic first-discovery registration + Compendium publication (Phase 3)
+
+## Xenobiology Phase 1 — Foundation (complete)
 
 - **XENOBIOME FORGE** — `/xenobiology` — Arcane field terminal (approved users); private-by-default copy; Reliquary boundary
 - **XENOBIOLOGY COMPENDIUM** — `/compendium` — public archive foundation; six category scaffolds

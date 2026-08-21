@@ -28,7 +28,9 @@ Status key: **OPEN** | **RECOMMENDED** | **APPROVED**
 | Are prompts private by default? | RECOMMENDED | Yes — align with Forge privacy |
 | Copyright complaint process? | OPEN | DMCA / moderation flow |
 | Unlisted access semantics? | OPEN | Direct link vs search exclusion |
-| Private server record storage policy? | RECOMMENDED | Private by default; not E2E unless stated |
+| Question | Status | Notes |
+|----------|--------|-------|
+| Private server record storage policy? | **APPROVED** | Owner-scoped, private by default, not E2E encrypted, not Reliquary |
 
 ## Approved architectural decisions (Phase 1)
 

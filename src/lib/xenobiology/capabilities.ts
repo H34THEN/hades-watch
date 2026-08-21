@@ -4,11 +4,12 @@ import type {
   XenobiologyTerminalStatus,
 } from "@/lib/xenobiology/types";
 
-/** Website-side capability truth for Phase 1. */
+/** Website-side capability truth for Phase 2. */
 export const XENOBIology_CAPABILITIES: XenobiologyCapabilities = {
   fieldTerminal: true,
   publicCompendium: true,
-  privateRecords: false,
+  privateRecords: true,
+  fingerprintProtocol: true,
   discoveryClaims: false,
   naming: false,
   mediaUploads: false,
@@ -20,7 +21,7 @@ export const XENOBIology_FEATURE_FLAGS: XenobiologyFeatureFlags = {
   enabled: true,
   navigation: true,
   publicCompendium: true,
-  privateRecords: false,
+  privateRecords: true,
   discoveryClaims: false,
   naming: false,
   media: false,
@@ -44,6 +45,18 @@ export function getForgeTerminalStatuses(): XenobiologyTerminalStatus[] {
       label: "Field Terminal",
       status: caps.fieldTerminal ? "available" : "disabled",
       detail: caps.fieldTerminal ? "ONLINE" : "OFFLINE",
+    },
+    {
+      id: "private-records",
+      label: "Private Field Records",
+      status: caps.privateRecords ? "available" : "planned",
+      detail: caps.privateRecords ? "ONLINE" : "PLANNED",
+    },
+    {
+      id: "fingerprint-protocol",
+      label: "Specimen Fingerprint Protocol",
+      status: caps.fingerprintProtocol ? "available" : "planned",
+      detail: caps.fingerprintProtocol ? "V1 READY" : "PLANNED",
     },
     {
       id: "local-companion",
@@ -77,7 +90,10 @@ export function getPublicCapabilitiesPayload() {
   const flags = getXenobiologyFeatureFlags();
   return {
     apiVersion: "1.0.0",
-    identitySchemaVersions: [] as string[],
+    identitySchemaVersions: ["xenobiology.identity.v1"] as const,
+    fingerprintAlgorithm: "SHA-256",
+    displayCodeFormat: "XB1-XXXX-XXXX-XXXX-XXXX",
+    recipeSchemaVersions: ["xenobiology.recipe.v1"] as const,
     featureAvailability: caps,
     featureFlags: flags,
     supportedEntityTypes: ["fauna", "flora", "biome", "planet", "ecosystem", "clade"] as const,

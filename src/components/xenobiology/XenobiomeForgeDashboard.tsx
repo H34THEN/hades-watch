@@ -18,14 +18,14 @@ export function XenobiomeForgeDashboard() {
         <ForgeActionCard
           title="New Field Record"
           description="Begin a specimen, biome, planet, ecosystem, or lineage record."
-          statusNote="Record editor foundation — persistence not yet enabled."
           href="/xenobiology/new"
-          ctaLabel="Open Record Scaffold"
+          ctaLabel="Create Field Record"
         />
         <ForgeActionCard
           title="My Field Records"
           description="Private and unlisted Xenobiology records associated with your Hades Watch account will appear here."
-          statusNote="Record storage activates in a later Xenobiology phase."
+          href="/xenobiology/my-records"
+          ctaLabel="Open My Records"
         />
         <ForgeActionCard
           title="Xenobiome Forge Companion"
@@ -43,7 +43,7 @@ export function XenobiomeForgeDashboard() {
         <ForgeActionCard
           title="First Signal Registry"
           description="Future public records will use deterministic specimen fingerprints to establish stable identity independently of names, images, timestamps, or account ownership."
-          statusNote="Fingerprint protocol pending implementation."
+          statusNote="Fingerprint protocol v1 ready — identity sealing in Compendium phase."
         />
       </div>
 
