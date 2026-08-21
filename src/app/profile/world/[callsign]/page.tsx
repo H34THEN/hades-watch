@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import { ProfileWorldRenderer } from "@/components/profile/ProfileWorldRenderer";
+import { XenobiologyDossierPanel } from "@/components/xenobiology/XenobiologyDossierPanel";
 import { AccessDenied } from "@/components/layout/AccessDenied";
 import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { getPublicProfileByHandle } from "@/lib/queries/profile-world";
+import { getXenobiologyDossierForUser } from "@/lib/xenobiology/dossier/queries";
 import { getActiveRelicConfigForUser, resolveNetNeighborsForConfig } from "@/lib/queries/relic-zone";
 import { RESERVED_CALLSIGNS } from "@/lib/profile/callsign";
 import { prisma } from "@/lib/prisma";
@@ -44,14 +46,24 @@ export default async function PublicProfileWorldPage({
   const resolvedNetNeighbors = relicConfig
     ? await resolveNetNeighborsForConfig(relicConfig)
     : [];
+  const xenobiologyDossier = character
+    ? await getXenobiologyDossierForUser(character.userId)
+    : null;
 
   return (
-    <ProfileWorldRenderer
+    <>
+      {xenobiologyDossier ? (
+        <div className="mx-auto max-w-[1600px] px-4 pt-6 md:px-8">
+          <XenobiologyDossierPanel dossier={xenobiologyDossier} />
+        </div>
+      ) : null}
+      <ProfileWorldRenderer
       world={world}
       relicConfig={relicConfig}
       resolvedNetNeighbors={resolvedNetNeighbors}
       showEditLinks={world.isOwner}
       isPublicView={!world.isOwner}
     />
+    </>
   );
 }

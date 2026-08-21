@@ -13,12 +13,18 @@ import {
   getLatestFirstDiscoveries,
   getPublicCompendiumRecords,
 } from "@/lib/xenobiology/compendium/queries";
+import {
+  getRecentlyNamedDiscoveries,
+  getUnnamedPublicDiscoveries,
+} from "@/lib/xenobiology/naming/queries";
 
 export async function CompendiumLanding() {
-  const [recentSignals, latestDiscoveries, discoverers] = await Promise.all([
+  const [recentSignals, latestDiscoveries, discoverers, unnamed, recentlyNamed] = await Promise.all([
     getPublicCompendiumRecords({ limit: 6 }),
     getLatestFirstDiscoveries(6),
     getDiscovererSummaries(8),
+    getUnnamedPublicDiscoveries(6),
+    getRecentlyNamedDiscoveries(6),
   ]);
 
   return (
@@ -71,7 +77,44 @@ export async function CompendiumLanding() {
         <h2 id="unnamed-discoveries" className={styles.sectionTitle}>
           Unnamed Discoveries
         </h2>
-        <p className={styles.cardCopy}>Naming registry not yet active.</p>
+        {unnamed.length ? (
+          <ul className="mt-4 space-y-3">
+            {unnamed.map((item) => (
+              <li key={item.registryEntryId} className="text-sm">
+                <Link href={`/compendium/specimen/${item.fullFingerprint}`} className="underline">
+                  Unnamed Signal — {item.publicTitle}
+                </Link>
+                <span className="ml-2 font-mono text-xs text-muted-foreground">{item.displayFingerprint}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.cardCopy}>No unnamed published signals at this time.</p>
+        )}
+      </section>
+
+      <section className="my-8 space-y-4" aria-labelledby="recently-named">
+        <h2 id="recently-named" className={styles.sectionTitle}>
+          Recently Named
+        </h2>
+        {recentlyNamed.length ? (
+          <ul className="space-y-2">
+            {recentlyNamed.map((item) => (
+              <li key={item.registryEntryId} className={styles.panel}>
+                <Link href={`/compendium/specimen/${item.fullFingerprint}`} className="font-mono text-sm underline">
+                  {item.commonName}
+                </Link>
+                <p className={`${styles.cardCopy} text-xs`}>
+                  Named {item.effectiveAt.toLocaleDateString()} · {item.displayFingerprint}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={styles.zeroState} role="status">
+            No approved canonical names yet.
+          </div>
+        )}
       </section>
 
       <section className={`${styles.panel} my-8`} aria-labelledby="field-encounters">

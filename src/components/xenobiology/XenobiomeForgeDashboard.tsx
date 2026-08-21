@@ -41,9 +41,15 @@ export function XenobiomeForgeDashboard() {
           ctaLabel="Enter the Compendium"
         />
         <ForgeActionCard
+          title="My Naming Claims"
+          description="Review first-discoverer naming privilege and submit canonical name proposals for registered Compendium identities."
+          href="/xenobiology/my-naming-claims"
+          ctaLabel="Open My Naming Claims"
+        />
+        <ForgeActionCard
           title="First Signal Registry"
-          description="Future public records will use deterministic specimen fingerprints to establish stable identity independently of names, images, timestamps, or account ownership."
-          statusNote="Fingerprint protocol v1 ready — identity sealing in Compendium phase."
+          description="Deterministic specimen fingerprints establish stable identity. First-discoverer naming proposals are moderated separately from identity."
+          statusNote="Registry and publication online — canonical naming online."
         />
       </div>
 

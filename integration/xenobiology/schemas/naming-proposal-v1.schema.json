@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hadeswatch.com/integration/xenobiology/schemas/naming-proposal-v1.schema.json",
+  "title": "Xenobiology Naming Proposal v1",
+  "type": "object",
+  "required": ["commonName"],
+  "properties": {
+    "commonName": { "type": "string", "minLength": 2, "maxLength": 80 },
+    "scientificName": { "type": "string", "minLength": 2, "maxLength": 120 },
+    "pronunciation": { "type": "string", "maxLength": 160 },
+    "proposalNote": { "type": "string", "maxLength": 1000 }
+  },
+  "additionalProperties": false
+}

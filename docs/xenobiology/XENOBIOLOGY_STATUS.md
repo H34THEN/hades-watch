@@ -1,22 +1,20 @@
-# Xenobiology Phase 3 — Complete
+# Xenobiology Phase 4 — Complete
 
-**Migration:** `20260821120000_xenobiology_publication_and_registration` (46 migrations total)
+**Migration:** `20260821140000_xenobiology_naming_and_dossier` (47 migrations total expected)
 
 ## Delivered
 
-- Structured identity editor + **Seal Identity** (server-side SHA-256 recompute)
-- `registerDiscovery()` atomic first-discovery registration with unique-conflict safety
-- `XenobiologyPublication` public boundary + explicit publish review at `/xenobiology/record/[recordId]/publish`
-- Idempotency keys for registration (`XenobiologyIdempotencyKey`)
-- Public Compendium queries + live landing/category pages
-- Public detail route: `/compendium/specimen/[fullFingerprint]`
-- API: discovery register/resolve, public compendium listing
-- Capabilities: `discoveryClaims`, `publicPublication` online
+- Canonical naming proposals (first-discoverer privilege)
+- Moderator approve/reject queue (`/admin/xenobiology/naming`)
+- Registry canonical name fields + name history
+- Active proposal concurrency via `activeSlotKey`
+- Compendium canonical vs observation title distinction
+- Unnamed / recently named Compendium sections
+- Xenobiology dossier on public profile world
+- Name reports via existing `ModerationReport` (`targetType: xenobiology_canonical_name`)
+- OpenAPI Phase 3–4 coverage
+- `naming = true` capability
 
-## Still disabled
+## Recommended Phase 5
 
-Naming, media, companion auth, Field Encounters, rewards/leaderboards
-
-## Recommended Phase 4
-
-**Canonical Naming + Moderation + Xenobiology Dossier Integration**
+**Compendium Media + Specimen Plates + Public Search**

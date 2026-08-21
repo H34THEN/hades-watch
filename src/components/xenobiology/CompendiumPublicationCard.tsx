@@ -4,14 +4,24 @@ import { entityTypeLabel } from "@/lib/xenobiology/enums";
 import type { PublicCompendiumCard } from "@/lib/xenobiology/compendium/queries";
 
 export function CompendiumPublicationCard({ item }: { item: PublicCompendiumCard }) {
+  const headline =
+    item.canonical.publicState === "named" && item.canonical.commonName
+      ? item.canonical.commonName
+      : "Unnamed Signal";
+
   return (
     <article className={styles.panel}>
       <p className={styles.sectionLabel}>{entityTypeLabel(item.entityType)}</p>
       <h3 className={styles.cardTitle}>
         <Link href={`/compendium/specimen/${item.fullFingerprint}`} className="hover:underline">
-          {item.publicTitle}
+          {headline}
         </Link>
       </h3>
+      {item.canonical.publicState === "named" ? (
+        <p className={`${styles.cardCopy} text-xs`}>Observation: {item.publicTitle}</p>
+      ) : (
+        <p className={`${styles.cardCopy} text-xs`}>{item.publicTitle}</p>
+      )}
       <p className={`${styles.cardCopy} font-mono text-xs`}>{item.displayFingerprint}</p>
       {item.publicSummary ? <p className={styles.cardCopy}>{item.publicSummary}</p> : null}
       <p className={`${styles.cardCopy} mt-2`}>

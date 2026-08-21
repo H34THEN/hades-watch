@@ -74,12 +74,16 @@ async function testConcurrentRegistration() {
 
   await import("dotenv/config");
   const { prisma } = await import("../src/lib/prisma");
+  const { createDisposableTestUsers, cleanupDisposableTestUsers } = await import(
+    "./test-xenobiology-integration-fixtures"
+  );
   const { registerDiscovery } = await import("../src/lib/xenobiology/discovery/register-discovery");
   const { sealXenobiologyIdentity } = await import("../src/lib/xenobiology/seal-identity");
 
-  const users = await prisma.user.findMany({ take: 2, orderBy: { createdAt: "asc" } });
-  assert(users.length >= 2, "need at least two users for concurrency integration");
+  const users = await createDisposableTestUsers(2);
+  let fingerprint: string | null = null;
 
+  try {
   const identityFields = {
     entityKey: `concurrency_${Date.now()}`,
     bodyPlan: "bipedal",
@@ -112,7 +116,7 @@ async function testConcurrentRegistration() {
   }
 
   const sealed = await prisma.xenobiologyRecord.findUniqueOrThrow({ where: { id: records[0]!.id } });
-  const fingerprint = sealed.fullFingerprint!;
+  fingerprint = sealed.fullFingerprint!;
 
   const publication = {
     publicTitle: "Concurrency Public Title",
@@ -121,13 +125,15 @@ async function testConcurrentRegistration() {
     attributionConsent: true as const,
   };
 
+  assert(fingerprint !== null, "fingerprint required");
+
   const outcomes = await Promise.all(
     records.map((record, index) =>
       registerDiscovery({
         userId: record.ownerId,
         recordId: record.id,
         idempotencyKey: `concurrency-${Date.now()}-${index}`,
-        fullFingerprint: fingerprint,
+        fullFingerprint: fingerprint!,
         publication,
       }),
     ),
@@ -146,14 +152,19 @@ async function testConcurrentRegistration() {
   assert(registryCount === 1, "exactly one registry entry");
   assert(claimCount === 1, "exactly one discovery claim");
 
-  await prisma.xenobiologyPublication.deleteMany({ where: { recordId: { in: records.map((r) => r.id) } } });
-  await prisma.xenobiologyRecord.deleteMany({ where: { id: { in: records.map((r) => r.id) } } });
-  await prisma.xenobiologyDiscoveryClaim.deleteMany({
-    where: { registryEntry: { fullFingerprint: fingerprint } },
-  });
-  await prisma.xenobiologyRegistryEntry.deleteMany({ where: { fullFingerprint: fingerprint } });
-
   console.log("PASS: concurrent registration integration");
+  } finally {
+    if (fingerprint) {
+      await prisma.xenobiologyPublication.deleteMany({
+        where: { registryEntry: { fullFingerprint: fingerprint } },
+      });
+      await prisma.xenobiologyDiscoveryClaim.deleteMany({
+        where: { registryEntry: { fullFingerprint: fingerprint } },
+      });
+      await prisma.xenobiologyRegistryEntry.deleteMany({ where: { fullFingerprint: fingerprint } });
+    }
+    await cleanupDisposableTestUsers(users.map((u) => u.id));
+  }
 }
 
 async function main() {

@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import {
+  XenobiologyCanonicalName,
+  XenobiologyObservationTitle,
+} from "@/components/xenobiology/XenobiologyCanonicalName";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 import {
@@ -22,10 +26,14 @@ export async function generateMetadata({
   if (!detail || detail.observations.length === 0) {
     return { title: "Specimen | Xenobiology Compendium", robots: { index: false } };
   }
-  const primary = detail.observations[0];
+  const title =
+    detail.canonical.publicState === "named" && detail.canonical.commonName
+      ? detail.canonical.commonName
+      : detail.observations[0]!.publicTitle;
   return {
-    title: `${primary.publicTitle} | Xenobiology Compendium`,
-    description: primary.publicSummary ?? `${entityTypeLabel(detail.entityType)} registry signal.`,
+    title: `${title} | Xenobiology Compendium`,
+    description:
+      detail.observations[0]!.publicSummary ?? `${entityTypeLabel(detail.entityType)} registry signal.`,
   };
 }
 
@@ -38,21 +46,29 @@ export default async function CompendiumSpecimenPage({
   const detail = await getPublicRegistryDetail(fullFingerprint);
   if (!detail || detail.observations.length === 0) notFound();
 
-  const primary = detail.observations[0];
+  const primary = detail.observations[0]!;
+  const pageTitle =
+    detail.canonical.publicState === "named" && detail.canonical.commonName
+      ? detail.canonical.commonName.toUpperCase()
+      : "UNNAMED SIGNAL";
 
   return (
     <PageShell variant="wide">
       <XenobiologyShell backHref={XENOBIOLOGY_COMPENDIUM_ROUTE} backLabel="Compendium">
         <XenobiologyHeader
           eyebrow="REGISTRY SIGNAL"
-          title={primary.publicTitle.toUpperCase()}
+          title={pageTitle}
           subtitle={entityTypeLabel(detail.entityType)}
         />
 
         <p className={styles.attribution}>{XENOBIOLOGY_IDENTITY_LINE}</p>
         <p className={styles.attribution}>{XENOBIOLOGY_ATTRIBUTION_LINE}</p>
+        <p className={styles.attribution}>Names can change. Identity persists.</p>
 
         <section className={`${styles.panel} my-6 space-y-4`}>
+          <XenobiologyCanonicalName canonical={detail.canonical} />
+          <XenobiologyObservationTitle title={primary.publicTitle} />
+
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div>
               <dt className={styles.sectionLabel}>Display Fingerprint</dt>
@@ -106,6 +122,28 @@ export default async function CompendiumSpecimenPage({
             </pre>
           </div>
         </section>
+
+        {detail.nameHistory.length ? (
+          <section className="my-6 space-y-3">
+            <h2 className={styles.sectionTitle}>Name History</h2>
+            <ul className="space-y-2">
+              {detail.nameHistory.map((entry) => (
+                <li key={entry.id} className={styles.panel}>
+                  <p className="font-mono text-sm">{entry.commonName}</p>
+                  {entry.scientificName ? (
+                    <p className={`${styles.cardCopy} italic`}>{entry.scientificName}</p>
+                  ) : null}
+                  <p className={`${styles.cardCopy} text-xs`}>
+                    Effective {entry.effectiveAt.toLocaleDateString()}
+                    {entry.supersededAt
+                      ? ` · Previously cataloged until ${entry.supersededAt.toLocaleDateString()}`
+                      : " · Current"}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
 
         {detail.observations.length > 1 ? (
           <section className="my-6 space-y-3">
