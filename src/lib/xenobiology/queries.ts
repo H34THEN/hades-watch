@@ -55,12 +55,8 @@ export async function getMyXenobiologyRecord(
   });
 }
 
-export async function countMyActiveXenobiologyRecords(userId: string): Promise<number> {
-  return prisma.xenobiologyRecord.count({
-    where: {
-      ownerId: userId,
-      deletedAt: null,
-      recordState: { not: "ARCHIVED" },
-    },
+export async function getActivePublicationForRecord(recordId: string) {
+  return prisma.xenobiologyPublication.findFirst({
+    where: { recordId, state: "PUBLISHED" },
   });
 }

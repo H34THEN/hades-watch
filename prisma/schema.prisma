@@ -360,6 +360,8 @@ model User {
   k0r34d3rReadingItems         K0R34D3RReadingItem[]
   xenobiologyRecords           XenobiologyRecord[]
   xenobiologyDiscoveryClaims   XenobiologyDiscoveryClaim[]
+  xenobiologyPublications      XenobiologyPublication[]
+  xenobiologyIdempotencyKeys   XenobiologyIdempotencyKey[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3589,12 +3591,15 @@ model XenobiologyRecord {
   displayFingerprint    String?
   generationRecipeHash  String?
   registryEntryId       String?
+  identityLocked        Boolean                    @default(false)
+  identitySealedAt      DateTime?
   createdAt             DateTime                   @default(now())
   updatedAt             DateTime                   @updatedAt
   deletedAt             DateTime?
 
   owner         User                      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   registryEntry XenobiologyRegistryEntry? @relation(fields: [registryEntryId], references: [id], onDelete: SetNull)
+  publications  XenobiologyPublication[]
 
   @@index([ownerId])
   @@index([ownerId, deletedAt])
@@ -3618,6 +3623,7 @@ model XenobiologyRegistryEntry {
   updatedAt             DateTime                   @updatedAt
 
   records        XenobiologyRecord[]
+  publications   XenobiologyPublication[]
   discoveryClaim XenobiologyDiscoveryClaim?
 
   @@unique([identitySchemaVersion, fullFingerprint])
@@ -3638,4 +3644,51 @@ model XenobiologyDiscoveryClaim {
   discoverer    User                     @relation(fields: [discovererId], references: [id], onDelete: Restrict)
 
   @@index([discovererId])
+}
+
+enum XenobiologyPublicationState {
+  DRAFT
+  PUBLISHED
+  WITHDRAWN
+}
+
+model XenobiologyPublication {
+  id               String                      @id @default(cuid())
+  recordId         String
+  registryEntryId  String
+  publisherId      String
+  entityType       XenobiologyEntityType
+  publicTitle      String
+  publicSummary    String?                     @db.Text
+  publicFieldNote  String?                     @db.Text
+  state            XenobiologyPublicationState @default(DRAFT)
+  publishedAt      DateTime?
+  withdrawnAt      DateTime?
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+
+  record        XenobiologyRecord        @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  publisher     User                     @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+
+  @@index([registryEntryId, state])
+  @@index([publisherId])
+  @@index([entityType, state, publishedAt])
+  @@index([state, publishedAt])
+}
+
+model XenobiologyIdempotencyKey {
+  id          String   @id @default(cuid())
+  userId      String
+  operation   String
+  key         String
+  requestHash String
+  resultJson  Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, operation, key])
+  @@index([expiresAt])
 }

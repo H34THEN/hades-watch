@@ -28,6 +28,7 @@ export type XenobiologyCapabilities = {
   privateRecords: boolean;
   fingerprintProtocol: boolean;
   discoveryClaims: boolean;
+  publicPublication: boolean;
   naming: boolean;
   mediaUploads: boolean;
   companionAuthorization: boolean;
@@ -40,6 +41,7 @@ export type XenobiologyFeatureFlags = {
   publicCompendium: boolean;
   privateRecords: boolean;
   discoveryClaims: boolean;
+  publicPublication: boolean;
   naming: boolean;
   media: boolean;
   companionAuth: boolean;
