@@ -33,6 +33,18 @@ export async function createDisposableTestUsers(count: number): Promise<Disposab
   return users;
 }
 
+export async function grantModeratorRole(userId: string): Promise<boolean> {
+  const { prisma } = await import("../src/lib/prisma");
+  const modRole = await prisma.role.findUnique({ where: { name: "Moderator" } });
+  if (!modRole) return false;
+  await prisma.userRole.upsert({
+    where: { userId_roleId: { userId, roleId: modRole.id } },
+    update: {},
+    create: { userId, roleId: modRole.id },
+  });
+  return true;
+}
+
 export async function cleanupDisposableTestUsers(userIds: string[]) {
   const { prisma } = await import("../src/lib/prisma");
   if (!userIds.length) return;
@@ -57,6 +69,9 @@ export async function cleanupDisposableTestUsers(userIds: string[]) {
     },
   });
   await prisma.xenobiologyNamingProposal.deleteMany({ where: { proposerId: { in: userIds } } });
+  await prisma.moderationReport.deleteMany({
+    where: { reporterId: { in: userIds } },
+  });
   await prisma.xenobiologyIdempotencyKey.deleteMany({ where: { userId: { in: userIds } } });
   await prisma.xenobiologyRecord.deleteMany({ where: { ownerId: { in: userIds } } });
   await prisma.xenobiologyDiscoveryClaim.deleteMany({ where: { discovererId: { in: userIds } } });

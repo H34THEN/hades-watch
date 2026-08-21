@@ -1,14 +1,28 @@
 import { writeAuditLog } from "@/lib/audit";
+import { isModerator } from "@/lib/auth/roles";
 import { XenobiologyServiceError } from "@/lib/xenobiology/errors";
 import { findPotentialNameCollisions } from "@/lib/xenobiology/naming/collision-query";
 import { namingRejectionInputSchema } from "@/lib/xenobiology/naming/validation";
 import { prisma } from "@/lib/prisma";
+
+async function assertModeratorPermission(moderatorId: string): Promise<void> {
+  const user = await prisma.user.findUnique({
+    where: { id: moderatorId },
+    include: { userRoles: { include: { role: true } } },
+  });
+  const roles = user?.userRoles.map((entry) => entry.role.name) ?? [];
+  if (!isModerator(roles)) {
+    throw new XenobiologyServiceError("MODERATOR_PERMISSION_REQUIRED", "Moderator permission required.");
+  }
+}
 
 export async function approveNamingProposal(input: {
   moderatorId: string;
   proposalId: string;
   internalModeratorNote?: string;
 }) {
+  await assertModeratorPermission(input.moderatorId);
+
   const proposal = await prisma.xenobiologyNamingProposal.findUnique({
     where: { id: input.proposalId },
     include: { registryEntry: true },
@@ -107,6 +121,8 @@ export async function rejectNamingProposal(input: {
   proposalId: string;
   rejection: unknown;
 }) {
+  await assertModeratorPermission(input.moderatorId);
+
   const parsed = namingRejectionInputSchema.safeParse(input.rejection);
   if (!parsed.success) {
     throw new XenobiologyServiceError(
@@ -145,6 +161,28 @@ export async function rejectNamingProposal(input: {
       registryEntryId: proposal.registryEntryId,
       proposalId: proposal.id,
       result: "rejected",
+    },
+  });
+}
+
+export async function resolveNameReport(input: {
+  moderatorId: string;
+  reportId: string;
+  status: "Resolved" | "Dismissed";
+}): Promise<void> {
+  await assertModeratorPermission(input.moderatorId);
+
+  const report = await prisma.moderationReport.findUnique({ where: { id: input.reportId } });
+  if (!report || report.targetType !== "xenobiology_canonical_name") {
+    throw new XenobiologyServiceError("REJECTED_PAYLOAD", "Report not found.");
+  }
+
+  await prisma.moderationReport.update({
+    where: { id: input.reportId },
+    data: {
+      status: input.status,
+      reviewedById: input.moderatorId,
+      reviewedAt: new Date(),
     },
   });
 }

@@ -7,6 +7,7 @@ import { isXenobiologyServiceError } from "@/lib/xenobiology/errors";
 import {
   approveNamingProposal,
   rejectNamingProposal,
+  resolveNameReport,
 } from "@/lib/xenobiology/naming/moderate-proposal";
 import { prisma } from "@/lib/prisma";
 
@@ -85,14 +86,11 @@ export async function resolveNameReportAction(reportId: string, status: "Resolve
     return { ok: false, error: "Report not found." };
   }
 
-  await prisma.moderationReport.update({
-    where: { id: reportId },
-    data: {
-      status,
-      reviewedById: auth.id,
-      reviewedAt: new Date(),
-    },
-  });
-
-  return { ok: true };
+  try {
+    await resolveNameReport({ moderatorId: auth.id, reportId, status });
+    return { ok: true };
+  } catch (error) {
+    if (isXenobiologyServiceError(error)) return { ok: false, error: error.message };
+    return { ok: false, error: "Unable to resolve report." };
+  }
 }
