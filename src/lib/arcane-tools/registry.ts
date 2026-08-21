@@ -150,6 +150,24 @@ export const ARCANE_TOOLS: ArcaneToolDefinition[] = [
     hubOrder: 65,
     navDescription: "RSVP focused reading for lore, PDFs, EPUBs, and article links",
   },
+  {
+    id: "xenobiome-forge",
+    title: "XENOBIOME FORGE",
+    href: "/xenobiology",
+    hubLabel: "Field Terminal · Private by Default",
+    subtitle: "Underwatch Xenobiology Field Terminal",
+    description:
+      "Chart alien worlds, draft specimen dossiers, organize field journals, and prepare discoveries for the Xenobiology Compendium.",
+    cta: "Open the Forge",
+    badge: "Field Terminal · Private by Default",
+    category: "xenobiology / field-science / archive",
+    status: "active",
+    showInNav: true,
+    showOnHub: true,
+    navOrder: 70,
+    hubOrder: 70,
+    navDescription: "Xenobiology field terminal — private records, Compendium prep",
+  },
 ];
 
 export const FUTURE_ARCANE_TOOLS: Pick<ArcaneToolDefinition, "id" | "title" | "subtitle">[] = [

@@ -1,0 +1,88 @@
+import type {
+  XenobiologyCapabilities,
+  XenobiologyFeatureFlags,
+  XenobiologyTerminalStatus,
+} from "@/lib/xenobiology/types";
+
+/** Website-side capability truth for Phase 1. */
+export const XENOBIology_CAPABILITIES: XenobiologyCapabilities = {
+  fieldTerminal: true,
+  publicCompendium: true,
+  privateRecords: false,
+  discoveryClaims: false,
+  naming: false,
+  mediaUploads: false,
+  companionAuthorization: false,
+  fieldEncounterVerification: false,
+};
+
+export const XENOBIology_FEATURE_FLAGS: XenobiologyFeatureFlags = {
+  enabled: true,
+  navigation: true,
+  publicCompendium: true,
+  privateRecords: false,
+  discoveryClaims: false,
+  naming: false,
+  media: false,
+  companionAuth: false,
+  fieldEncounters: false,
+};
+
+export function getXenobiologyCapabilities(): XenobiologyCapabilities {
+  return XENOBIology_CAPABILITIES;
+}
+
+export function getXenobiologyFeatureFlags(): XenobiologyFeatureFlags {
+  return XENOBIology_FEATURE_FLAGS;
+}
+
+export function getForgeTerminalStatuses(): XenobiologyTerminalStatus[] {
+  const caps = getXenobiologyCapabilities();
+  return [
+    {
+      id: "field-terminal",
+      label: "Field Terminal",
+      status: caps.fieldTerminal ? "available" : "disabled",
+      detail: caps.fieldTerminal ? "ONLINE" : "OFFLINE",
+    },
+    {
+      id: "local-companion",
+      label: "Local Companion",
+      status: "planned",
+      detail: "IN DEVELOPMENT",
+    },
+    {
+      id: "compendium-link",
+      label: "Compendium Link",
+      status: caps.publicCompendium ? "available" : "planned",
+      detail: caps.publicCompendium ? "FOUNDATION ONLINE" : "PLANNED",
+    },
+    {
+      id: "discovery-claims",
+      label: "First-Discovery Claims",
+      status: caps.discoveryClaims ? "available" : "planned",
+      detail: caps.discoveryClaims ? "ACTIVE" : "NOT YET ACTIVE",
+    },
+    {
+      id: "field-encounters",
+      label: "Field Encounter Verification",
+      status: caps.fieldEncounterVerification ? "beta" : "planned",
+      detail: caps.fieldEncounterVerification ? "BETA" : "PLANNED",
+    },
+  ];
+}
+
+export function getPublicCapabilitiesPayload() {
+  const caps = getXenobiologyCapabilities();
+  const flags = getXenobiologyFeatureFlags();
+  return {
+    apiVersion: "1.0.0",
+    identitySchemaVersions: [] as string[],
+    featureAvailability: caps,
+    featureFlags: flags,
+    supportedEntityTypes: ["fauna", "flora", "biome", "planet", "ecosystem", "clade"] as const,
+    claimAvailability: caps.discoveryClaims,
+    mediaAvailability: caps.mediaUploads,
+    maintenance: false,
+  };
+}

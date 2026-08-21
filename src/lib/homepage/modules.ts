@@ -96,7 +96,7 @@ export const HOMEPAGE_MODULES: HomepageModuleDef[] = [
   {
     id: "arcaneTools",
     label: "Arcane tools",
-    description: "Shortcuts to CIRCE, SIGILVEIN, 0RVCL3, and other tools.",
+    description: "Shortcuts to CIRCE, SIGILVEIN, 0RVCL3, Xenobiome Forge, and other tools.",
   },
   {
     id: "communityActivity",

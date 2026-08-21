@@ -283,6 +283,16 @@
 - **Deploy:** see [DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md](DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md), [arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md](arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md)
 - **Docs:** [arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md](arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md)
 
+## Xenobiology Phase 1 — Foundation (in progress)
+
+- **XENOBIOME FORGE** — `/xenobiology` — Arcane field terminal (approved users); private-by-default copy; Reliquary boundary
+- **XENOBIOLOGY COMPENDIUM** — `/compendium` — public archive foundation; six category scaffolds
+- Shared domain: `src/lib/xenobiology/`
+- Capabilities API: `GET /api/xenobiology/v1/capabilities`
+- **No Prisma migration** in Phase 1 (UX + contracts before schema freeze)
+- Docs: `docs/xenobiology/*`, `integration/xenobiology/`
+- **Next:** Fingerprint protocol + Prisma discovery foundation (Phase 2)
+
 ## Future Lore
 
 Planned archive entries and mission chains from the origin dossier:
