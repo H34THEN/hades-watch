@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import { XenobiologyEidolonPanel } from "@/components/arcane-tools/eidolon/XenobiologyEidolonPanel";
 import styles from "@/components/arcane-tools/eidolon/eidolon.module.css";
 
 type AgentSummary = {
@@ -92,6 +93,7 @@ export function EidolonWorkbench() {
   const [composer, setComposer] = useState("");
   const [thinking, setThinking] = useState(false);
   const [channelState, setChannelState] = useState<ChannelState>("idle");
+  const [workflowStatus, setWorkflowStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [lastDurationMs, setLastDurationMs] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -379,7 +381,9 @@ export function EidolonWorkbench() {
             </CommandButton>
             <CommandButton
               onClick={() => {
-                const a = agents.find((x) => x.slug === "xenobiologist");
+                const a =
+                  agents.find((x) => x.id === "underwatch.xenobiologist.v2") ??
+                  agents.find((x) => x.slug === "xenobiologist");
                 if (a) selectAgent(a);
               }}
               disabled={!agents.some((a) => a.slug === "xenobiologist")}
@@ -392,7 +396,7 @@ export function EidolonWorkbench() {
         <section className={styles.main} aria-label="EID0LON workspace">
           <div className={styles.statusBar} aria-live="polite">
             Agent: {selectedAgent?.name ?? "—"} · Model: {selectedModel?.label ?? "—"} · State:{" "}
-            {STATUS_LABEL[channelState]}
+            {workflowStatus ?? STATUS_LABEL[channelState]}
             {lastDurationMs ? <> · Local model · {formatDuration(lastDurationMs)}</> : null}
           </div>
 
@@ -400,7 +404,10 @@ export function EidolonWorkbench() {
             <div className="p-4 space-y-3">
               {agents.map((agent) => (
                 <button key={agent.id} type="button" className={styles.navButton} onClick={() => selectAgent(agent)}>
-                  <strong>{agent.name}</strong>
+                  <strong>
+                    {agent.name}
+                    {agent.version !== "1" ? ` v${agent.version}` : ""}
+                  </strong>
                   <p className="mt-1 text-xs text-muted-foreground">{agent.shortDescription}</p>
                 </button>
               ))}
@@ -511,6 +518,30 @@ export function EidolonWorkbench() {
               )}
 
               <div className={styles.composer}>
+                {selectedAgent?.id === "underwatch.xenobiologist.v2" ? (
+                  <XenobiologyEidolonPanel
+                    composer={composer}
+                    modelId={selectedModelId}
+                    onStatus={setWorkflowStatus}
+                    onResetAssistant={() => {
+                      setMessages((prev) => {
+                        if (prev[prev.length - 1]?.role === "assistant" && !prev[prev.length - 1]?.content) {
+                          return prev.slice(0, -1);
+                        }
+                        return [...prev, { role: "assistant", content: "" }];
+                      });
+                    }}
+                    onAssistantDelta={(text) => {
+                      setMessages((prev) => {
+                        const copy = [...prev];
+                        const last = copy[copy.length - 1];
+                        if (last?.role === "assistant") copy[copy.length - 1] = { role: "assistant", content: text };
+                        else copy.push({ role: "assistant", content: text });
+                        return copy;
+                      });
+                    }}
+                  />
+                ) : null}
                 <div className={styles.toolbar}>
                   <label className="text-xs">
                     Agent

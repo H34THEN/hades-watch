@@ -313,8 +313,13 @@
 - Qwen3 4B Instruct 2507 default; reasoning + creative profiles retained
 - Buffered streaming, FIFO generation queue, model discovery, normalized errors
 - Admin diagnostics: `/admin/intelligence` (read-only)
-- Docs: `docs/intelligence/*` including OPERATIONS + STREAMING
-- **Next:** Phase 2 permissioned tool contracts + creator workflows
+- **Next:** permissioned tool contracts (Phase 6 Xenobiology integration)
+
+## Xenobiology Phase 6 — EID0LON-assisted synthesis (complete on branch)
+
+- Generation Intent contract + Xenobiologist v2 + agent-scoped tools
+- Concept → constraints → deterministic synthesis → enrichment
+- **Next:** Phase 7 Companion Bridge + authenticated offline sync
 
 ## Future Lore
 

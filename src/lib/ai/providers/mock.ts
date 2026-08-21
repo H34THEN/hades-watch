@@ -23,6 +23,30 @@ export class MockProvider implements AIProvider {
   async chat(request: AIChatRequestInternal): Promise<AIChatResponse> {
     const lastUser = [...request.messages].reverse().find((m) => m.role === "user");
     const started = Date.now();
+
+    if (request.system.includes("xenobiology.generation-intent.v1")) {
+      return {
+        content: JSON.stringify({
+          schema: "xenobiology.generation-intent.v1",
+          target: "fauna",
+          scienceMode: "speculative",
+          constraints: {
+    biomeArchetype: "biome_subsurface_ocean",
+            trophicRole: "trophic_predator",
+            sensoryPreferences: ["sense_vibration"],
+            sensoryExclusions: ["sense_visible_vision"],
+            activityCycle: "nocturnal",
+            sizeRegime: "large",
+          },
+        }),
+        modelId: request.model.id,
+        providerId: "mock",
+        mock: true,
+        thinkingUsed: false,
+        metrics: { totalDurationMs: Date.now() - started, timeToFirstTokenMs: 8 },
+      };
+    }
+
     return {
       content: `[MOCK EID0LON RESPONSE]\n\nAgent channel received your message. This is deterministic mock output for local development.\n\n---\n${lastUser?.content ?? "(empty)"}\n\n---\nModel: ${request.model.label}\nThinking: ${request.thinking ? "on" : "off"}`,
       modelId: request.model.id,

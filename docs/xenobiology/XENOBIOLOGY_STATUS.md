@@ -1,5 +1,28 @@
 # Xenobiology Status
 
+## Phase 6 — EID0LON-assisted synthesis (local)
+
+**Branch:** `feature/xenobiology-intelligence`  
+**No new Prisma migration**
+
+### Delivered
+
+- `xenobiology.generation-intent.v1` schema (Zod + JSON Schema)
+- Xenobiologist agent `underwatch.xenobiologist.v2` with agent-scoped tools
+- Permissioned tool registry (generate, validate, get-own-record, get-public-entry, catalog options)
+- EID0LON workflow: interpret → review parameters → generate → Specimen Signal artifact
+- Synthesis Engine handoff via sessionStorage + **Consult EID0LON** link
+- Explicit **Save to Field Record** (assistance provenance in existing JSON)
+- Tests: `npm run test:xenobiology:intelligence`
+
+### Boundaries preserved
+
+- LLM does not fingerprint or auto-persist specimens
+- No auto seal / discovery / publication / naming
+- Synthesis Engine works without AI
+
+---
+
 ## Phase 5 — Synthesis Engine v1 (local)
 
 **Migration:** `20260821150000_xenobiology_generation_provenance`  

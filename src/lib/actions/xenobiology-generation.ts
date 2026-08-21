@@ -82,10 +82,30 @@ export async function rerollSynthesisDomainAction(
   }
 }
 
+export async function importRecipeHandoffAction(recipeJson: string): Promise<ActionResult<GenerationResultV1>> {
+  const auth = await getApprovedUserForAction();
+  if ("error" in auth) return { ok: false, error: auth.error };
+
+  try {
+    const recipe = parseGenerationRecipe(JSON.parse(recipeJson));
+    const result = synthesizeGeneration(recipe);
+    return { ok: true, data: result };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Handoff import failed." };
+  }
+}
+
 export async function saveGeneratedFieldRecordAction(input: {
   resultJson: string;
   title?: string;
   fieldNotes?: string;
+  assistance?: {
+    agentId: string;
+    agentVersion: string;
+    modelId?: string;
+    templateId?: string;
+    assistanceType?: string;
+  };
 }): Promise<ActionResult<{ recordId: string }>> {
   const auth = await getApprovedUserForAction();
   if ("error" in auth) return { ok: false, error: auth.error };
@@ -121,6 +141,16 @@ export async function saveGeneratedFieldRecordAction(input: {
         target: result.provenance.target,
         seed: result.provenance.seed,
         recipeHash: result.recipeHash,
+        ...(input.assistance
+          ? {
+              assisted: true,
+              agentId: input.assistance.agentId,
+              agentVersion: input.assistance.agentVersion,
+              modelId: input.assistance.modelId,
+              templateId: input.assistance.templateId,
+              assistanceType: input.assistance.assistanceType ?? "constraint_translation",
+            }
+          : {}),
       } as object,
       generationProvenanceStatus: "generated_exact",
     },

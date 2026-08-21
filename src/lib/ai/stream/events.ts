@@ -7,7 +7,10 @@ export type AIStreamEvent =
   | { type: "metrics"; metrics: AIGenerationMetrics }
   | { type: "complete"; metrics?: AIGenerationMetrics }
   | { type: "error"; code: string; message: string }
-  | { type: "canceled" };
+  | { type: "canceled" }
+  | { type: "intent"; intent: Record<string, unknown> }
+  | { type: "artifact"; artifact: Record<string, unknown> }
+  | { type: "tool_status"; status: string; toolId?: string };
 
 export type AIGenerationMetrics = {
   timeToFirstTokenMs?: number;

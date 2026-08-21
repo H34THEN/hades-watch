@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xenobiology.generation-intent.v1",
+  "title": "Xenobiology Generation Intent v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "target"],
+  "properties": {
+    "schema": { "const": "xenobiology.generation-intent.v1" },
+    "target": {
+      "enum": ["planet", "biome", "flora", "fauna", "ecosystem", "clade", "biosphere"]
+    },
+    "scienceMode": { "enum": ["conservative", "speculative", "wild"] },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "gravityRegime": { "type": "string" },
+        "atmosphere": { "type": "string" },
+        "temperature": { "type": "string" },
+        "biomeArchetype": { "type": "string" },
+        "bodyPlan": { "type": "string" },
+        "locomotion": { "type": "string" },
+        "trophicRole": { "type": "string" },
+        "metabolism": { "type": "string" },
+        "producerStrategy": { "type": "string" },
+        "sensoryPreferences": { "type": "array", "items": { "type": "string" } },
+        "sensoryExclusions": { "type": "array", "items": { "type": "string" } },
+        "activityCycle": { "enum": ["diurnal", "nocturnal", "crepuscular", "cathemeral"] },
+        "sizeRegime": { "enum": ["micro", "small", "medium", "large", "giant"] }
+      }
+    },
+    "locks": { "type": "array", "items": { "type": "string" } },
+    "rerollDomain": { "type": "string" },
+    "seed": { "type": "string" },
+    "parentRecipeHash": { "type": "string" },
+    "mutationIndex": { "type": "integer" },
+    "mutationStrength": { "enum": ["minimal", "moderate", "divergent"] },
+    "intentNotes": { "type": "string", "maxLength": 500 }
+  }
+}

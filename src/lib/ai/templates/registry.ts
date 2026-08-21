@@ -127,7 +127,7 @@ Include: headline, body, optional operator note for moderators.`,
     description: "Enrich deterministic Xenobiology generation output with expedition field prose.",
     category: "Xenobiology",
     tags: ["xenobiology", "narrative"],
-    compatibleAgentIds: ["underwatch.xenobiologist.v1"],
+    compatibleAgentIds: ["underwatch.xenobiologist.v1", "underwatch.xenobiologist.v2"],
     variables: [
       { key: "structuredResult", label: "Structured generation result (JSON or summary)", type: "textarea", required: true },
       { key: "expeditionContext", label: "Expedition context", type: "textarea", required: false },
@@ -183,6 +183,61 @@ Preserve: limb count, symmetry, locomotion anatomy, environment, major adaptatio
 Return: refined prompt + negative constraints.`,
     enabled: true,
     source: { kind: "existing_hades_watch", path: "src/lib/xenobiology/generation/visualization/prompts.ts" },
+  },
+  {
+    id: "xenobiology.synthesis-from-concept.v1",
+    version: "1",
+    slug: "synthesis-from-concept",
+    name: "Synthesis From Concept",
+    description: "Translate a natural-language organism concept into validated generator constraints.",
+    category: "Xenobiology",
+    tags: ["xenobiology", "synthesis", "intent"],
+    compatibleAgentIds: ["underwatch.xenobiologist.v2"],
+    outputSchemaId: "xenobiology.generation-intent.v1",
+    variables: [
+      { key: "concept", label: "Organism / environment concept", type: "textarea", required: true },
+      { key: "target", label: "Generation target", type: "select", required: false, options: [
+        { value: "fauna", label: "Fauna" },
+        { value: "flora", label: "Flora" },
+        { value: "biome", label: "Biome" },
+        { value: "planet", label: "Planet" },
+        { value: "ecosystem", label: "Ecosystem" },
+        { value: "clade", label: "Clade" },
+        { value: "biosphere", label: "Biosphere" },
+      ]},
+      { key: "scienceMode", label: "Science mode", type: "select", required: false, options: [
+        { value: "conservative", label: "Conservative" },
+        { value: "speculative", label: "Speculative" },
+        { value: "wild", label: "Wild" },
+      ]},
+      { key: "requiredTraits", label: "Required traits", type: "textarea", required: false },
+      { key: "exclusions", label: "Exclusions", type: "textarea", required: false },
+      { key: "environment", label: "Environment notes", type: "textarea", required: false },
+    ],
+    prompt: `Translate the user's Xenobiology concept into a JSON object conforming to schema xenobiology.generation-intent.v1.
+Return ONLY valid JSON — no prose, no markdown fences.
+
+Rules:
+- Use only known catalog IDs for constraint fields (gravityRegime, atmosphere, biomeArchetype, locomotion, trophicRole, sensoryPreferences, etc.).
+- Do NOT include identityPayload, fingerprint, registry IDs, ownerId, or publication fields.
+- This is a generator REQUEST, not a specimen identity.
+
+Concept: {{concept}}
+Preferred target: {{target}}
+Science mode: {{scienceMode}}
+Required traits: {{requiredTraits}}
+Exclusions: {{exclusions}}
+Environment: {{environment}}
+
+JSON shape:
+{
+  "schema": "xenobiology.generation-intent.v1",
+  "target": "...",
+  "scienceMode": "...",
+  "constraints": { ... }
+}`,
+    enabled: true,
+    source: { kind: "new_underwatch_ai" },
   },
 ];
 

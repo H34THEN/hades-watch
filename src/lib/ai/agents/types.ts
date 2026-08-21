@@ -15,6 +15,7 @@ export type AgentDefinition = {
   allowedRoles?: string[];
   outputMode: "text" | "markdown" | "structured";
   outputSchemaId?: string;
+  allowedToolIds?: string[];
   temperature?: number;
   maxOutputTokens?: number;
   enabled: boolean;

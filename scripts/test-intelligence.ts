@@ -54,6 +54,10 @@ for (const agent of AGENTS) {
   assert(typeof agent.maxOutputTokens === "number", `${agent.id}: maxOutputTokens configured`);
 }
 
+const xenoV2 = AGENTS.find((a) => a.id === "underwatch.xenobiologist.v2")!;
+assert(Boolean(xenoV2?.allowedToolIds?.includes("xenobiology.generate.v1")), "xeno v2 has generate tool");
+assert(xenoV2.outputSchemaId === "xenobiology.generation-intent.v1", "xeno v2 structured intent schema");
+
 const missionTemplate = TEMPLATES.find((t) => t.id === "hadeswatch.mission-concept.v1")!;
 const interpolated = interpolateTemplate(missionTemplate, {
   setting: "Underwatch transit hub",

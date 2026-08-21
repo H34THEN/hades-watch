@@ -113,6 +113,8 @@ export type AuditAction =
   | "ai.generation.failed"
   | "ai.generation.requested"
   | "ai.template.invoked"
+  | "ai.tool.executed"
+  | "ai.tool.failed"
   | "xenobiology.identity.sealed"
   | "xenobiology.discovery.registered"
   | "xenobiology.discovery.duplicate_self"

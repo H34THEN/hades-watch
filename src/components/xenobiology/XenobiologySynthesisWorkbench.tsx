@@ -1,16 +1,18 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 import {
   generateSynthesisAction,
+  importRecipeHandoffAction,
   rerollSynthesisDomainAction,
   saveGeneratedFieldRecordAction,
 } from "@/lib/actions/xenobiology-generation";
 import type { GenerationResultV1 } from "@/lib/xenobiology/generation/types";
 import { GENERATION_TARGETS, SCIENCE_MODES } from "@/lib/xenobiology/generation/constants";
+import { XENOBIOLOGY_HANDOFF_STORAGE_KEY } from "@/lib/xenobiology/intelligence/artifact";
 
 const QUICK_TARGETS = ["fauna", "flora", "biome", "planet", "ecosystem", "clade", "biosphere"] as const;
 
@@ -24,6 +26,30 @@ export function XenobiologySynthesisWorkbench() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [recipeImport, setRecipeImport] = useState("");
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        const raw = sessionStorage.getItem(XENOBIOLOGY_HANDOFF_STORAGE_KEY);
+        if (!raw) return;
+        sessionStorage.removeItem(XENOBIOLOGY_HANDOFF_STORAGE_KEY);
+        const response = await importRecipeHandoffAction(raw);
+        if (!response.ok) {
+          setMessage(response.error);
+          return;
+        }
+        const loaded = response.data;
+        if (!loaded) return;
+        setResult(loaded);
+        setSeed(loaded.provenance.seed);
+        setScienceMode(loaded.provenance.scienceMode);
+        setTarget(loaded.provenance.target);
+        setMessage("Loaded recipe from EID0LON handoff.");
+      } catch {
+        setMessage("EID0LON handoff recipe could not be loaded.");
+      }
+    })();
+  }, []);
 
   const runGenerate = useCallback(
     async (overrideTarget?: string) => {
@@ -94,6 +120,11 @@ export function XenobiologySynthesisWorkbench() {
 
   return (
     <div className="space-y-6">
+      <p className="text-sm text-muted-foreground">
+        Prefer describing a specimen in natural language?{" "}
+        <Link href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2">Consult EID0LON</Link> — the
+        Xenobiologist translates concepts into deterministic recipes. This engine remains fully usable without AI.
+      </p>
       <section className={styles.panel} aria-labelledby="quick-forge-heading">
         <h2 id="quick-forge-heading" className={styles.cardTitle}>
           Quick Forge
