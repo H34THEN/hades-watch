@@ -1,26 +1,22 @@
-# Xenobiology Phase 2 — Complete
+# Xenobiology Phase 3 — Complete
 
-**Migration:** `20260821100000_xenobiology_discovery_foundation` (45 migrations total)
+**Migration:** `20260821120000_xenobiology_publication_and_registration` (46 migrations total)
 
 ## Delivered
 
-- Specimen Fingerprint Protocol v1 (`src/lib/xenobiology/fingerprint/`)
-- 13 cross-platform test vectors + `npm run test:xenobiology`
-- JSON schemas + OpenAPI capabilities spec
-- Prisma: `XenobiologyRecord`, `XenobiologyRegistryEntry`, `XenobiologyDiscoveryClaim`
-- Private field record CRUD (Forge)
-- Capabilities API updated (`privateRecords: true`, `fingerprintProtocol: true`)
+- Structured identity editor + **Seal Identity** (server-side SHA-256 recompute)
+- `registerDiscovery()` atomic first-discovery registration with unique-conflict safety
+- `XenobiologyPublication` public boundary + explicit publish review at `/xenobiology/record/[recordId]/publish`
+- Idempotency keys for registration (`XenobiologyIdempotencyKey`)
+- Public Compendium queries + live landing/category pages
+- Public detail route: `/compendium/specimen/[fullFingerprint]`
+- API: discovery register/resolve, public compendium listing
+- Capabilities: `discoveryClaims`, `publicPublication` online
 
 ## Still disabled
 
-Discovery claims, naming, media, companion auth, Field Encounters, public publishing
+Naming, media, companion auth, Field Encounters, rewards/leaderboards
 
-## Routes
+## Recommended Phase 4
 
-- `/xenobiology/new` — create private record
-- `/xenobiology/my-records` — owner list
-- `/xenobiology/record/[recordId]` — edit/archive/delete
-
-## Recommended Phase 3
-
-**Atomic First-Discovery Registration + Explicit Compendium Publication**
+**Canonical Naming + Moderation + Xenobiology Dossier Integration**

@@ -1,14 +1,33 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://hadeswatch.com/integration/xenobiology/schemas/discovery-registration-v1.schema.json",
-  "title": "Xenobiology Discovery Registration Request (Phase 3 draft)",
-  "description": "Contract draft only — endpoint not active in Phase 2",
+  "title": "Xenobiology Discovery Registration Request v1",
   "type": "object",
-  "required": ["identityEnvelope", "discoverySource"],
+  "required": [
+    "recordId",
+    "fullFingerprint",
+    "idempotencyKey",
+    "publication"
+  ],
   "properties": {
-    "identityEnvelope": { "$ref": "identity-v1.schema.json" },
-    "discoverySource": { "enum": ["workshop", "field_encounter"] },
-    "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 }
+    "recordId": { "type": "string", "minLength": 1 },
+    "fullFingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "idempotencyKey": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "publication": {
+      "type": "object",
+      "required": ["publicTitle", "publicationConsent", "attributionConsent"],
+      "properties": {
+        "publicTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "publicSummary": { "type": "string", "maxLength": 2000 },
+        "publicFieldNote": { "type": "string", "maxLength": 5000 },
+        "publicationConsent": { "const": true },
+        "attributionConsent": { "const": true }
+      },
+      "additionalProperties": false
+    }
   },
   "additionalProperties": false
 }

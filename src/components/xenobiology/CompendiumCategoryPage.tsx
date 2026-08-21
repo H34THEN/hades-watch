@@ -1,11 +1,15 @@
 import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
+import { CompendiumPublicationCard } from "@/components/xenobiology/CompendiumPublicationCard";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import styles from "@/components/xenobiology/xenobiology.module.css";
+import { getPublicCompendiumRecords } from "@/lib/xenobiology/compendium/queries";
 import type { XenobiologyCategoryDefinition } from "@/lib/xenobiology/types";
 import { XENOBIOLOGY_COMPENDIUM_ROUTE } from "@/lib/xenobiology/constants";
 
-export function CompendiumCategoryPage({ category }: { category: XenobiologyCategoryDefinition }) {
+export async function CompendiumCategoryPage({ category }: { category: XenobiologyCategoryDefinition }) {
+  const { items } = await getPublicCompendiumRecords({ entityType: category.slug, limit: 24 });
+
   return (
     <XenobiologyShell backHref={XENOBIOLOGY_COMPENDIUM_ROUTE} backLabel="Compendium">
       <XenobiologyHeader
@@ -15,14 +19,21 @@ export function CompendiumCategoryPage({ category }: { category: XenobiologyCate
         intro={category.description}
       />
 
-      <section className={styles.panel} aria-labelledby="category-archive-status">
-        <h2 id="category-archive-status" className={styles.sectionLabel}>
-          Archive Status
+      <section className="space-y-4" aria-labelledby="category-archive">
+        <h2 id="category-archive" className={styles.sectionTitle}>
+          Public Archive
         </h2>
-        <p className={`${styles.cardCopy} mt-2`}>Registry data is not active yet for this category.</p>
-        <div className={styles.zeroState} role="status">
-          No public signals have entered this archive yet.
-        </div>
+        {items.length ? (
+          <div className={styles.grid}>
+            {items.map((item) => (
+              <CompendiumPublicationCard key={item.publicationId} item={item} />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.zeroState} role="status">
+            No public {category.label.toLowerCase()} signals in the Compendium yet.
+          </div>
+        )}
       </section>
 
       <div className={`${styles.ctaRow} mt-6`}>

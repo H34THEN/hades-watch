@@ -1,86 +1,122 @@
 import Link from "next/link";
-import { CompendiumCategoryCard } from "@/components/xenobiology/CompendiumCategoryCard";
-import { ForgeActionCard } from "@/components/xenobiology/ForgeActionCard";
+import { CommandButton } from "@/components/terminal/CommandButton";
+import { CompendiumPublicationCard } from "@/components/xenobiology/CompendiumPublicationCard";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import styles from "@/components/xenobiology/xenobiology.module.css";
-import { XENOBIology_CATEGORIES } from "@/lib/xenobiology/catalog";
 import {
   XENOBIOLOGY_ATTRIBUTION_LINE,
-  XENOBIOLOGY_COMPENDIUM_INTRO,
-  XENOBIOLOGY_COMPENDIUM_SUBTITLE,
-  XENOBIOLOGY_COMPENDIUM_TITLE,
+  XENOBIOLOGY_COMPENDIUM_ROUTE,
   XENOBIOLOGY_IDENTITY_LINE,
-  XENOBIOME_FORGE_ROUTE,
 } from "@/lib/xenobiology/constants";
+import {
+  getDiscovererSummaries,
+  getLatestFirstDiscoveries,
+  getPublicCompendiumRecords,
+} from "@/lib/xenobiology/compendium/queries";
 
-export function CompendiumLanding() {
+export async function CompendiumLanding() {
+  const [recentSignals, latestDiscoveries, discoverers] = await Promise.all([
+    getPublicCompendiumRecords({ limit: 6 }),
+    getLatestFirstDiscoveries(6),
+    getDiscovererSummaries(8),
+  ]);
+
   return (
-    <XenobiologyShell
-      backHref="/mmo"
-      backLabel="MMO Hub"
-      secondaryHref={XENOBIOME_FORGE_ROUTE}
-      secondaryLabel="Xenobiome Forge"
-    >
+    <XenobiologyShell backHref="/mmo" backLabel="MMO Hub" secondaryHref="/xenobiology" secondaryLabel="Xenobiome Forge">
       <XenobiologyHeader
         eyebrow="UNDERWATCH ARCHIVE"
-        title={XENOBIOLOGY_COMPENDIUM_TITLE}
-        subtitle={XENOBIOLOGY_COMPENDIUM_SUBTITLE}
-        intro={XENOBIOLOGY_COMPENDIUM_INTRO}
+        title="XENOBIOLOGY COMPENDIUM"
+        subtitle="Public archive of registered xenobiological signals"
+        intro="Only explicitly published observations appear here. Private field notes never enter the Compendium."
       />
 
       <p className={styles.attribution}>{XENOBIOLOGY_ATTRIBUTION_LINE}</p>
       <p className={styles.attribution}>{XENOBIOLOGY_IDENTITY_LINE}</p>
 
-      <section className="my-8" aria-labelledby="compendium-categories">
-        <h2 id="compendium-categories" className={styles.sectionLabel}>
-          Archive Categories
+      <section className="my-8 space-y-4" aria-labelledby="latest-discoveries">
+        <h2 id="latest-discoveries" className={styles.sectionTitle}>
+          Latest Discoveries
         </h2>
-        <div className={`${styles.grid} mt-4`}>
-          {XENOBIology_CATEGORIES.map((category) => (
-            <CompendiumCategoryCard key={category.slug} category={category} />
-          ))}
-        </div>
+        {latestDiscoveries.length ? (
+          <div className={styles.grid}>
+            {latestDiscoveries.map((item) => (
+              <CompendiumPublicationCard key={item.publicationId} item={item} />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.zeroState} role="status">
+            No first-discovery registrations yet.
+          </div>
+        )}
       </section>
 
-      <section className={`${styles.grid} mb-6`} aria-labelledby="compendium-secondary">
-        <h2 id="compendium-secondary" className="sr-only">
-          Compendium registry sections
+      <section className="my-8 space-y-4" aria-labelledby="recent-signals">
+        <h2 id="recent-signals" className={styles.sectionTitle}>
+          Recent Signals
         </h2>
-        <ForgeActionCard
-          title="Latest Discoveries"
-          description="Recently registered public Xenobiology signals will appear here."
-          statusNote="Registry not yet active."
-        />
-        <ForgeActionCard
-          title="Unnamed Discoveries"
-          description="Signals awaiting public naming will appear here."
-          statusNote="Naming system not yet active."
-        />
-        <ForgeActionCard
-          title="Field Encounters"
-          description="Future Hades Watch encounters may carry server-verifiable discovery provenance."
-          statusNote="Verification protocol planned."
-        />
-        <ForgeActionCard
-          title="Workshop Discoveries"
-          description="Records created through Xenobiome Forge generation and field-journal workflows."
-          statusNote="Archive pending."
-        />
-        <ForgeActionCard
-          title="Discoverers"
-          description="Public attribution will connect approved discoveries to Hades Watch dossiers."
-          statusNote="Discoverer registry not yet active."
-        />
+        {recentSignals.items.length ? (
+          <div className={styles.grid}>
+            {recentSignals.items.map((item) => (
+              <CompendiumPublicationCard key={item.publicationId} item={item} />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.zeroState} role="status">
+            No published observations yet.
+          </div>
+        )}
       </section>
 
-      <p className="text-sm text-muted-foreground">
-        Prepare records in the{" "}
-        <Link href={XENOBIOME_FORGE_ROUTE} className="text-primary underline-offset-2 hover:underline">
-          Xenobiome Forge
+      <section className={`${styles.panel} my-8`} aria-labelledby="unnamed-discoveries">
+        <h2 id="unnamed-discoveries" className={styles.sectionTitle}>
+          Unnamed Discoveries
+        </h2>
+        <p className={styles.cardCopy}>Naming registry not yet active.</p>
+      </section>
+
+      <section className={`${styles.panel} my-8`} aria-labelledby="field-encounters">
+        <h2 id="field-encounters" className={styles.sectionTitle}>
+          Field Encounters
+        </h2>
+        <p className={styles.cardCopy}>Verification protocol planned. No verified Field Encounter records yet.</p>
+      </section>
+
+      <section className="my-8 space-y-4" aria-labelledby="discoverers">
+        <h2 id="discoverers" className={styles.sectionTitle}>
+          Discoverers
+        </h2>
+        {discoverers.length ? (
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {discoverers.map((discoverer) => (
+              <li key={discoverer.userId} className={styles.panel}>
+                {discoverer.profileHref ? (
+                  <Link href={discoverer.profileHref} className="font-mono text-sm uppercase underline">
+                    {discoverer.displayName}
+                  </Link>
+                ) : (
+                  <span className="font-mono text-sm uppercase">{discoverer.displayName}</span>
+                )}
+                <p className={`${styles.cardCopy} text-xs`}>
+                  First registration {discoverer.firstRegisteredAt.toLocaleDateString()}
+                </p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className={styles.zeroState} role="status">
+            Discoverer attribution will appear after the first registrations.
+          </div>
+        )}
+      </section>
+
+      <div className={`${styles.ctaRow} mt-6`}>
+        <Link href={XENOBIOLOGY_COMPENDIUM_ROUTE}>
+          <CommandButton variant="outline">Browse Categories</CommandButton>
         </Link>
-        . Private field records are now supported. Public registry publication has not opened yet. Nothing becomes
-        public without an explicit publish action.
-      </p>
+        <Link href="/xenobiology">
+          <CommandButton variant="outline">Xenobiome Forge</CommandButton>
+        </Link>
+      </div>
     </XenobiologyShell>
   );
 }

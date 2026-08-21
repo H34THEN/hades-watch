@@ -64,7 +64,7 @@
     "db:seed:gl1tch-lexicon": "tsx prisma/scripts/seed-gl1tch-lexicon.ts",
     "generate:0rvcl3-deck": "tsx scripts/generate-0rvcl3-deck.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh",
-    "test:xenobiology": "tsx scripts/test-xenobiology-fingerprint.ts"
+    "test:xenobiology": "tsx scripts/test-xenobiology-fingerprint.ts && tsx scripts/test-xenobiology-registration.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

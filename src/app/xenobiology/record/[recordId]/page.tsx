@@ -3,7 +3,7 @@ import { PageShell } from "@/components/layout/PageShell";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import { XenobiologyRecordDetailForm } from "@/components/xenobiology/XenobiologyRecordDetailForm";
 import { requireApprovedAuth } from "@/lib/auth/session";
-import { getMyXenobiologyRecord } from "@/lib/xenobiology/queries";
+import { getActivePublicationForRecord, getMyXenobiologyRecord } from "@/lib/xenobiology/queries";
 import {
   XENOBIOME_FORGE_EYEBROW,
 } from "@/lib/xenobiology/constants";
@@ -24,6 +24,7 @@ export default async function XenobiologyRecordPage({
   const { recordId } = await params;
   const record = await getMyXenobiologyRecord(user.id, recordId);
   if (!record) notFound();
+  const activePublication = await getActivePublicationForRecord(record.id);
 
   return (
     <PageShell variant="dashboard" scanlines>
@@ -33,7 +34,7 @@ export default async function XenobiologyRecordPage({
           title={record.title.toUpperCase()}
           subtitle="Private field record"
         />
-        <XenobiologyRecordDetailForm record={record} />
+        <XenobiologyRecordDetailForm record={record} hasActivePublication={Boolean(activePublication)} />
       </XenobiologyShell>
     </PageShell>
   );

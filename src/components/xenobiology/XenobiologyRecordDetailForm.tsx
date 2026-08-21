@@ -9,10 +9,12 @@ import { SystemAlert } from "@/components/terminal/SystemAlert";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import styles from "@/components/xenobiology/xenobiology.module.css";
+import { XenobiologyIdentityEditor } from "@/components/xenobiology/XenobiologyIdentityEditor";
 import {
   archiveXenobiologyRecordAction,
   deleteXenobiologyRecordAction,
   updateXenobiologyRecordFormAction,
+  withdrawXenobiologyPublicationAction,
   type ActionResult,
 } from "@/lib/actions/xenobiology";
 import {
@@ -32,7 +34,13 @@ function SaveButton() {
   );
 }
 
-export function XenobiologyRecordDetailForm({ record }: { record: XenobiologyRecord }) {
+export function XenobiologyRecordDetailForm({
+  record,
+  hasActivePublication,
+}: {
+  record: XenobiologyRecord;
+  hasActivePublication: boolean;
+}) {
   const router = useRouter();
   const entityType = entityTypeFromPrisma(record.entityType);
   const boundUpdate = updateXenobiologyRecordFormAction.bind(null, record.id);
@@ -48,6 +56,18 @@ export function XenobiologyRecordDetailForm({ record }: { record: XenobiologyRec
     if (!window.confirm("Delete this field record? This removes it from your active list.")) return;
     const result = await deleteXenobiologyRecordAction(record.id);
     if (result.ok) router.push("/xenobiology/my-records");
+  }
+
+  async function handleWithdraw() {
+    if (
+      !window.confirm(
+        "Withdraw from Compendium? This removes your public observation from normal Compendium browsing. It does not erase the canonical registry identity or historical first-discovery attribution.",
+      )
+    ) {
+      return;
+    }
+    const result = await withdrawXenobiologyPublicationAction(record.id);
+    if (result.ok) router.refresh();
   }
 
   return (
@@ -83,6 +103,8 @@ export function XenobiologyRecordDetailForm({ record }: { record: XenobiologyRec
         </dl>
       </section>
 
+      <XenobiologyIdentityEditor record={record} />
+
       <form action={formAction} className={`${styles.panel} space-y-4`}>
         <div className="space-y-2">
           <Label htmlFor="title" className="font-mono text-xs uppercase">
@@ -108,6 +130,21 @@ export function XenobiologyRecordDetailForm({ record }: { record: XenobiologyRec
       </form>
 
       <div className={`${styles.ctaRow} flex-wrap`}>
+        {record.fullFingerprint ? (
+          <Link href={`/xenobiology/record/${record.id}/publish`}>
+            <CommandButton>Prepare for Compendium</CommandButton>
+          </Link>
+        ) : null}
+        {record.fullFingerprint && hasActivePublication ? (
+          <Link href={`/compendium/specimen/${record.fullFingerprint}`}>
+            <CommandButton variant="outline">View Compendium Record</CommandButton>
+          </Link>
+        ) : null}
+        {hasActivePublication ? (
+          <CommandButton variant="outline" type="button" onClick={handleWithdraw}>
+            Withdraw from Compendium
+          </CommandButton>
+        ) : null}
         <Link href="/xenobiology/my-records">
           <CommandButton variant="outline">My Field Records</CommandButton>
         </Link>
