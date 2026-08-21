@@ -89,3 +89,34 @@ Kotlin must reproduce all committed expected hashes.
 ## Android offline requirement
 
 Do not call website generation endpoints for normal operation. Bundle catalogs + engine locally. Website endpoint is reference/verification only.
+
+## Companion Bridge v1 (Phase 7)
+
+### Authorization (PKCE)
+
+1. Generate random `code_verifier` (43–128 chars, base64url-safe).
+2. `code_challenge = BASE64URL(SHA256(code_verifier))` with method `S256`.
+3. Open system browser to `/xenobiology/companion/authorize` with `client_id`, `redirect_uri`, `code_challenge`, `code_challenge_method`, `state`, `device_instance_id`, `device_name`.
+4. Receive one-time `code` on App Link callback.
+5. `POST /api/xenobiology/v1/companion/token` with `grant_type=authorization_code`.
+
+**No client secret.** Store refresh token in Android Keystore.
+
+### Bearer API use
+
+```
+Authorization: Bearer {access_token}
+```
+
+Replace refresh token on every refresh response. Treat reuse as full logout + reauthorization.
+
+### Sync
+
+- Pull: `GET /api/xenobiology/v1/companion/sync?cursor=...`
+- Push: `POST /api/xenobiology/v1/companion/sync/push`
+- Cursor: opaque base64url (`xs1:{sequence}`)
+- Offline create: stable `clientRecordId` (UUID) + per-attempt `clientMutationId` (UUID)
+- Updates: include `baseRevision`; handle `SYNC_CONFLICT` without silent merge
+
+See `docs/xenobiology/XENOBIOLOGY_COMPANION_AUTH.md` and `XENOBIOLOGY_COMPANION_SYNC.md`.
+

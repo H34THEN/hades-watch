@@ -19,6 +19,21 @@ Future Android development should start with:
 
 The companion must bundle catalogs and generate offline. Website endpoints are optional verification.
 
+## COMPANION BRIDGE v1 (Phase 7)
+
+Authenticated companion sync and PKCE authorization are live on Hades Watch.
+
+| Asset | Path |
+|-------|------|
+| Auth contract | `docs/xenobiology/XENOBIOLOGY_COMPANION_AUTH.md` |
+| Sync contract | `docs/xenobiology/XENOBIOLOGY_COMPANION_SYNC.md` |
+| Security notes | `docs/xenobiology/XENOBIOLOGY_COMPANION_SECURITY.md` |
+| Companion manifest | `GET /api/xenobiology/v1/companion/manifest` |
+| Sync record schema | `schemas/sync-record-v1.schema.json` |
+| Companion manifest schema | `schemas/companion-manifest-v1.schema.json` |
+
+Android implementation should use system-browser PKCE, Keystore token storage, revisioned pull/push, and manifest negotiation. **No client secret.**
+
 ## Phase 1
 
 - Documentation only

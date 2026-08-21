@@ -4,7 +4,7 @@
 
 The **Xenobiome Forge companion** is an offline-first field terminal. Local projects remain local until the user explicitly connects or publishes.
 
-Phase 1 establishes contracts and read-only capability discovery — not write paths or authentication.
+Phase 7 delivers the **Companion Bridge v1** on Hades Watch: PKCE authorization, opaque bearer tokens, device sessions, and revision-based private record sync.
 
 ## API namespace
 
@@ -12,78 +12,61 @@ Phase 1 establishes contracts and read-only capability discovery — not write p
 /api/xenobiology/v1/
 ```
 
-## Phase 1 endpoint
+## Live companion endpoints
 
-### `GET /api/xenobiology/v1/capabilities`
+| Endpoint | Auth | Purpose |
+|----------|------|---------|
+| `GET /companion/manifest` | Public | Version/capability negotiation |
+| `POST /companion/token` | Public (PKCE) | Code exchange + refresh |
+| `POST /companion/revoke` | Bearer | Disconnect device |
+| `GET /companion/sync` | Bearer + read scope | Pull changes |
+| `POST /companion/sync/push` | Bearer + write scope | Push mutations |
+| `POST /companion/generation/verify` | Bearer + verify scope | Recipe parity |
 
-Public metadata only:
+Browser routes:
 
-- API version
-- Identity schema versions supported (empty in Phase 1)
-- Feature availability booleans
-- Feature flags
-- Supported entity types
-- Claim and media availability
-- Maintenance state
+- `/xenobiology/companion/authorize` — consent
+- `/xenobiology/companion/callback` — App Link fallback
+- `/xenobiology/companion` — connected devices
 
-No authentication. No write operations. No tokens.
+## Authorization
 
-## Future write endpoints (not implemented)
+**Authorization Code + PKCE** via system browser / Custom Tab.
 
-Planned categories:
+The native Xenobiome Forge client has **no client secret**.
 
-- Record upload / sync
-- Discovery claim submission
-- Naming proposals
-- Media attachment references
+See `XENOBIOLOGY_COMPANION_AUTH.md`.
 
-All will require authenticated companion sessions.
+## Sync
 
-## Mobile authorization (planned)
+Protocol: `xenobiology.sync.v1`
 
-**Authorization Code with PKCE**
+Revision-based pull/push with conflict detection. See `XENOBIOLOGY_COMPANION_SYNC.md`.
 
-| Requirement | Detail |
-|-------------|--------|
-| Browser | System browser or Android Custom Tab |
-| State | Validated on callback |
-| PKCE | Verifier required |
-| Tokens | Short-lived access + rotating refresh |
-| Scopes | Explicit, revocable |
-| Passwords | Never collected in companion WebViews |
+## Scopes (v1)
 
-### Potential scopes
+- `xenobiology:records:read`
+- `xenobiology:records:write`
+- `xenobiology:generation:verify`
 
-- `xenobiology:read`
-- `xenobiology:upload`
-- `xenobiology:claim`
-- `xenobiology:media`
-- `profile:read`
-
-### Session management
-
-- Mobile sessions revocable from Hades Watch account settings (future)
-- Embedded-login WebViews are forbidden
+Not authorized: publication, discovery registration, canonical naming, moderation, Reliquary sync.
 
 ## Reliquary boundary
 
-Companion Reliquary credentials and vault bundles are **never** uploaded. See `XENOBIOLOGY_PRIVACY.md`.
+Companion Reliquary credentials and vault bundles are **never** uploaded. See `XENOBIOLOGY_COMPANION_SECURITY.md`.
 
 ## Integration directory
-
-Machine-readable contracts will live in:
 
 ```
 integration/xenobiology/
 ├── README.md
-├── openapi/          # OpenAPI specs when finalized
-├── schemas/            # JSON Schema for fingerprints, records
-├── test-vectors/       # Fingerprint and canonicalization tests
-└── examples/           # Sample payloads
+├── openapi/xenobiology-v1.yaml
+├── schemas/
+└── generation/
 ```
 
-OpenAPI skeleton deferred until Phase 2 fingerprint protocol stabilizes.
+## Android repository
 
-## Versioning
+Implementation belongs in `/home/heathen/Projects/xenobiome-forge-android` (separate repo).
 
-Companion clients should call `/capabilities` on startup to detect server feature availability before attempting sync or claims.
+Server contracts in this repository are sufficient for Android implementation without reading TypeScript source.

@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xenobiology.sync-record.v1",
+  "title": "Xenobiology Sync Record v1",
+  "type": "object",
+  "required": ["schema", "serverRecordId", "entityType", "workingTitle", "syncRevision"],
+  "properties": {
+    "schema": { "const": "xenobiology.sync-record.v1" },
+    "serverRecordId": { "type": "string" },
+    "entityType": { "type": "string" },
+    "workingTitle": { "type": "string" },
+    "privateFieldNotes": { "type": "string" },
+    "visibility": { "type": "string" },
+    "recordState": { "type": "string" },
+    "discoverySource": { "type": "string" },
+    "identitySchemaVersion": { "type": ["string", "null"] },
+    "identityPayload": {},
+    "canonicalIdentity": { "type": ["string", "null"] },
+    "fullFingerprint": { "type": ["string", "null"] },
+    "displayFingerprint": { "type": ["string", "null"] },
+    "identityLockedAt": { "type": ["string", "null"], "format": "date-time" },
+    "generatorVersion": { "type": ["string", "null"] },
+    "generationRecipe": {},
+    "generationRecipeHash": { "type": ["string", "null"] },
+    "generationResultSchemaVersion": { "type": ["string", "null"] },
+    "generationProvenance": {},
+    "generationProvenanceStatus": { "type": ["string", "null"] },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "syncRevision": { "type": "integer", "minimum": 1 }
+  },
+  "additionalProperties": false
+}

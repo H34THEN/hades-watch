@@ -1,5 +1,29 @@
 # Xenobiology Status
 
+## Phase 7 — Companion Bridge v1 (local)
+
+**Branch:** `feature/xenobiology-companion-bridge`  
+**Migration:** `20260821160000_xenobiology_companion_authorization_and_sync`
+
+### Delivered
+
+- Authorization Code + PKCE (`S256`) for client `xenobiome-forge-android`
+- Opaque bearer access tokens + rotating refresh tokens with reuse detection
+- Device sessions + connected terminal management UI
+- Revision-based sync (`xenobiology.sync.v1`) with pull/push, conflicts, idempotency
+- Centralized record mutation service (web edits enter sync stream)
+- Generation verify endpoint + companion manifest
+- Tests: `npm run test:xenobiology:companion`
+
+### Boundaries preserved
+
+- No client secret; no password in companion
+- No mobile publication/discovery/naming authority
+- Reliquary never synchronized
+- No image sync in Phase 7
+
+---
+
 ## Phase 6 — EID0LON-assisted synthesis (local)
 
 **Branch:** `feature/xenobiology-intelligence`  

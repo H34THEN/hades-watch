@@ -3,7 +3,7 @@ info:
   title: Hades Watch Xenobiology API
   version: 1.0.0
   description: |
-    Live Xenobiology website API (Phase 3–4). Companion OAuth and Field Encounter verification are not active.
+    Live Xenobiology website API (Phase 3–7). Companion PKCE authorization and revisioned sync are active under `/companion/*`. Field Encounter verification is not active.
 servers:
   - url: /api/xenobiology/v1
 paths:
@@ -105,7 +105,70 @@ paths:
       responses:
         "200": { description: Valid recipe }
         "400": { description: Invalid recipe }
+  /companion/manifest:
+    get:
+      summary: Public companion bridge manifest (versions, limits, catalog checksums)
+      responses:
+        "200": { description: Companion manifest v1 }
+  /companion/token:
+    post:
+      summary: Exchange authorization code or refresh companion tokens (PKCE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grant_type]
+              properties:
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                client_id: { type: string }
+                code: { type: string }
+                redirect_uri: { type: string }
+                code_verifier: { type: string }
+                refresh_token: { type: string }
+      responses:
+        "200": { description: Bearer access + rotating refresh token }
+        "400": { description: Invalid grant }
+        "401": { description: Invalid or expired token }
+  /companion/revoke:
+    post:
+      summary: Revoke current companion session
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Session revoked }
+  /companion/sync:
+    get:
+      summary: Pull revisioned sync changes
+      security: [{ companionBearer: [] }]
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, maximum: 100 }
+      responses:
+        "200": { description: Sync pull page }
+  /companion/sync/push:
+    post:
+      summary: Push bounded sync mutation batch
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Mutation results }
+        "409": { description: Sync conflict }
+  /companion/generation/verify:
+    post:
+      summary: Verify generator/recipe parity (companion scope)
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Compatibility result }
 components:
+  securitySchemes:
+    companionBearer:
+      type: http
+      scheme: bearer
+      description: Opaque Xenobiome Forge companion access token
   schemas:
     DiscoveryRegisterRequest:
       type: object

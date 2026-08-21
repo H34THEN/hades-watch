@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xenobiology.companion-manifest.v1",
+  "title": "Xenobiology Companion Manifest v1",
+  "type": "object",
+  "required": ["schema", "apiVersion", "authProtocol", "syncProtocol", "clientId"],
+  "properties": {
+    "schema": { "const": "xenobiology.companion-manifest.v1" },
+    "apiVersion": { "type": "string" },
+    "authProtocol": { "const": "xenobiology.companion-auth.v1" },
+    "syncProtocol": { "const": "xenobiology.sync.v1" },
+    "clientId": { "const": "xenobiome-forge-android" },
+    "scopes": { "type": "array", "items": { "type": "string" } },
+    "limits": { "type": "object" },
+    "capabilities": { "type": "object" }
+  }
+}

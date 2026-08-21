@@ -315,11 +315,11 @@
 - Admin diagnostics: `/admin/intelligence` (read-only)
 - **Next:** permissioned tool contracts (Phase 6 Xenobiology integration)
 
-## Xenobiology Phase 6 — EID0LON-assisted synthesis (complete on branch)
+## Xenobiology Phase 7 — Companion Bridge (complete on branch)
 
-- Generation Intent contract + Xenobiologist v2 + agent-scoped tools
-- Concept → constraints → deterministic synthesis → enrichment
-- **Next:** Phase 7 Companion Bridge + authenticated offline sync
+- PKCE authorization + opaque tokens + device sessions
+- Revision-based private record sync + generator provenance sync
+- **Next:** Phase 8 Native Android companion port + offline-first sync client
 
 ## Future Lore
 
