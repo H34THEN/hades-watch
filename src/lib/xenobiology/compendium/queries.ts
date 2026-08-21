@@ -3,11 +3,14 @@ import { prisma } from "@/lib/prisma";
 import { entityTypeFromPrisma, entityTypeToPrisma } from "@/lib/xenobiology/enums";
 import type { XenobiologyEntityType } from "@/lib/xenobiology/types";
 import { getDiscovererPublicDisplay } from "@/lib/xenobiology/discoverer-display";
+import { toPublicCanonicalName } from "@/lib/xenobiology/naming/queries";
+import type { PublicCanonicalName } from "@/lib/xenobiology/naming/types";
 
 const PUBLIC_PUBLICATION_INCLUDE = {
   registryEntry: {
     include: {
       discoveryClaim: true,
+      namingProposals: { where: { status: "PENDING" as const }, take: 1 },
     },
   },
   publisher: {
@@ -30,6 +33,7 @@ export type PublicCompendiumCard = {
   publicFieldNote: string | null;
   discoverySource: string;
   publishedAt: Date;
+  canonical: PublicCanonicalName;
   firstDiscoverer: Awaited<ReturnType<typeof getDiscovererPublicDisplay>> | null;
   isFirstDiscovererPublication: boolean;
 };
@@ -51,6 +55,13 @@ async function toPublicCard(
     publicFieldNote: publication.publicFieldNote,
     discoverySource: publication.registryEntry.discoverySource.toLowerCase(),
     publishedAt: publication.publishedAt ?? publication.createdAt,
+    canonical: toPublicCanonicalName({
+      canonicalCommonName: publication.registryEntry.canonicalCommonName,
+      canonicalScientificName: publication.registryEntry.canonicalScientificName,
+      canonicalPronunciation: publication.registryEntry.canonicalPronunciation,
+      canonicalNameUpdatedAt: publication.registryEntry.canonicalNameUpdatedAt,
+      namingProposals: publication.registryEntry.namingProposals,
+    }),
     firstDiscoverer,
     isFirstDiscovererPublication: claim?.discovererId === publication.publisherId,
   };
@@ -125,6 +136,8 @@ export async function getPublicRegistryDetail(fullFingerprint: string) {
     where: { fullFingerprint },
     include: {
       discoveryClaim: true,
+      namingProposals: { where: { status: "PENDING" }, take: 1 },
+      nameHistory: { orderBy: { effectiveAt: "desc" } },
       publications: {
         where: { state: "PUBLISHED" },
         include: PUBLIC_PUBLICATION_INCLUDE,
@@ -140,6 +153,13 @@ export async function getPublicRegistryDetail(fullFingerprint: string) {
     : null;
 
   const observations = await Promise.all(registry.publications.map(toPublicCard));
+  const canonical = toPublicCanonicalName({
+    canonicalCommonName: registry.canonicalCommonName,
+    canonicalScientificName: registry.canonicalScientificName,
+    canonicalPronunciation: registry.canonicalPronunciation,
+    canonicalNameUpdatedAt: registry.canonicalNameUpdatedAt,
+    namingProposals: registry.namingProposals,
+  });
 
   return {
     registryEntryId: registry.id,
@@ -151,6 +171,15 @@ export async function getPublicRegistryDetail(fullFingerprint: string) {
     discoverySource: registry.discoverySource.toLowerCase(),
     registeredAt: registry.discoveryClaim?.registeredAt ?? registry.createdAt,
     firstDiscoverer,
+    canonical,
+    nameHistory: registry.nameHistory.map((row) => ({
+      id: row.id,
+      commonName: row.commonName,
+      scientificName: row.scientificName,
+      pronunciation: row.pronunciation,
+      effectiveAt: row.effectiveAt,
+      supersededAt: row.supersededAt,
+    })),
     observations,
   };
 }

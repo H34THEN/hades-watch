@@ -362,6 +362,8 @@ model User {
   xenobiologyDiscoveryClaims   XenobiologyDiscoveryClaim[]
   xenobiologyPublications      XenobiologyPublication[]
   xenobiologyIdempotencyKeys   XenobiologyIdempotencyKey[]
+  xenobiologyNamingProposals   XenobiologyNamingProposal[] @relation("XenoNamingProposer")
+  xenobiologyNamingReviews     XenobiologyNamingProposal[] @relation("XenoNamingReviewer")
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3619,16 +3621,26 @@ model XenobiologyRegistryEntry {
   identityPayload       Json
   generationRecipeHash  String?
   discoverySource       XenobiologyDiscoverySource @default(WORKSHOP)
+  canonicalCommonName             String?
+  canonicalCommonNameNormalized   String?
+  canonicalScientificName         String?
+  canonicalScientificNameNormalized String?
+  canonicalPronunciation            String?
+  canonicalNameUpdatedAt          DateTime?
   createdAt             DateTime                   @default(now())
   updatedAt             DateTime                   @updatedAt
 
-  records        XenobiologyRecord[]
-  publications   XenobiologyPublication[]
-  discoveryClaim XenobiologyDiscoveryClaim?
+  records           XenobiologyRecord[]
+  publications      XenobiologyPublication[]
+  discoveryClaim    XenobiologyDiscoveryClaim?
+  namingProposals   XenobiologyNamingProposal[]
+  nameHistory       XenobiologyNameHistory[]
 
   @@unique([identitySchemaVersion, fullFingerprint])
   @@index([entityType])
   @@index([fullFingerprint])
+  @@index([canonicalCommonNameNormalized])
+  @@index([canonicalScientificNameNormalized])
 }
 
 model XenobiologyDiscoveryClaim {
@@ -3691,4 +3703,72 @@ model XenobiologyIdempotencyKey {
 
   @@unique([userId, operation, key])
   @@index([expiresAt])
+}
+
+enum XenobiologyNamingProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  SUPERSEDED
+}
+
+enum XenobiologyNamingRejectionReason {
+  inappropriate_content
+  misleading_or_impersonating
+  reserved_terminology
+  confusing_duplicate
+  formatting_or_quality
+  rights_concern
+  lore_conflict
+  other
+}
+
+model XenobiologyNamingProposal {
+  id                         String                           @id @default(cuid())
+  registryEntryId            String
+  proposerId                 String
+  commonName                 String
+  commonNameNormalized       String
+  scientificName             String?
+  scientificNameNormalized   String?
+  pronunciation              String?
+  proposalNote               String?                          @db.Text
+  status                     XenobiologyNamingProposalStatus  @default(PENDING)
+  activeSlotKey              String?                          @unique
+  submittedAt                DateTime                         @default(now())
+  reviewedAt                 DateTime?
+  reviewedById               String?
+  rejectionReason            XenobiologyNamingRejectionReason?
+  rejectionFeedback          String?                          @db.Text
+  internalModeratorNote      String?                          @db.Text
+  createdAt                  DateTime                         @default(now())
+  updatedAt                  DateTime                         @updatedAt
+
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  proposer      User                     @relation("XenoNamingProposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  reviewedBy    User?                    @relation("XenoNamingReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  nameHistory   XenobiologyNameHistory[]
+
+  @@index([registryEntryId, status])
+  @@index([proposerId])
+  @@index([status, submittedAt])
+}
+
+model XenobiologyNameHistory {
+  id                       String    @id @default(cuid())
+  registryEntryId          String
+  proposalId               String?
+  commonName               String
+  scientificName           String?
+  pronunciation            String?
+  effectiveAt              DateTime  @default(now())
+  supersededAt             DateTime?
+  reasonCategory           String?
+  createdAt                DateTime  @default(now())
+
+  registryEntry XenobiologyRegistryEntry   @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  proposal      XenobiologyNamingProposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+
+  @@index([registryEntryId, effectiveAt])
 }

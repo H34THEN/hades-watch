@@ -140,7 +140,8 @@ export async function registerDiscovery(
 
   const entityType = entityTypeFromPrisma(record.entityType);
 
-  const result = await prisma.$transaction(async (tx) => {
+  const runTransaction = () =>
+    prisma.$transaction(async (tx) => {
     let registryEntry = await tx.xenobiologyRegistryEntry.findUnique({
       where: {
         identitySchemaVersion_fullFingerprint: {
@@ -154,48 +155,29 @@ export async function registerDiscovery(
     let status: DiscoveryRegistrationStatus | undefined;
 
     if (!registryEntry) {
-      try {
-        const created = await tx.xenobiologyRegistryEntry.create({
-          data: {
-            identitySchemaVersion: sealed.identitySchemaVersion,
-            entityType: record.entityType,
-            fullFingerprint: sealed.fullFingerprint,
-            displayFingerprint: sealed.displayFingerprint,
-            canonicalIdentity: sealed.canonicalIdentity,
-            identityPayload: record.identityPayload as Prisma.InputJsonValue,
-            discoverySource: record.discoverySource,
-          },
-        });
-        await tx.xenobiologyDiscoveryClaim.create({
-          data: {
-            registryEntryId: created.id,
-            discovererId: input.userId,
-            discoverySource: record.discoverySource,
-          },
-        });
-        registryEntry = await tx.xenobiologyRegistryEntry.findUniqueOrThrow({
-          where: { id: created.id },
-          include: { discoveryClaim: true },
-        });
-        status = "REGISTERED_BY_CALLER";
-      } catch (error) {
-        if (
-          error instanceof Prisma.PrismaClientKnownRequestError &&
-          error.code === "P2002"
-        ) {
-          registryEntry = await tx.xenobiologyRegistryEntry.findUniqueOrThrow({
-            where: {
-              identitySchemaVersion_fullFingerprint: {
-                identitySchemaVersion: sealed.identitySchemaVersion,
-                fullFingerprint: sealed.fullFingerprint,
-              },
-            },
-            include: { discoveryClaim: true },
-          });
-        } else {
-          throw error;
-        }
-      }
+      const created = await tx.xenobiologyRegistryEntry.create({
+        data: {
+          identitySchemaVersion: sealed.identitySchemaVersion,
+          entityType: record.entityType,
+          fullFingerprint: sealed.fullFingerprint,
+          displayFingerprint: sealed.displayFingerprint,
+          canonicalIdentity: sealed.canonicalIdentity,
+          identityPayload: record.identityPayload as Prisma.InputJsonValue,
+          discoverySource: record.discoverySource,
+        },
+      });
+      await tx.xenobiologyDiscoveryClaim.create({
+        data: {
+          registryEntryId: created.id,
+          discovererId: input.userId,
+          discoverySource: record.discoverySource,
+        },
+      });
+      registryEntry = await tx.xenobiologyRegistryEntry.findUniqueOrThrow({
+        where: { id: created.id },
+        include: { discoveryClaim: true },
+      });
+      status = "REGISTERED_BY_CALLER";
     }
 
     if (status === undefined) {
@@ -275,6 +257,27 @@ export async function registerDiscovery(
       },
     };
   });
+
+  let result: Awaited<ReturnType<typeof runTransaction>> | undefined;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      result = await runTransaction();
+      break;
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002" &&
+        attempt < 2
+      ) {
+        continue;
+      }
+      throw error;
+    }
+  }
+
+  if (!result) {
+    throw new XenobiologyServiceError("REJECTED_PAYLOAD", "Registration conflict. Retry with idempotency key.");
+  }
 
   await writeAuditLog({
     action:
