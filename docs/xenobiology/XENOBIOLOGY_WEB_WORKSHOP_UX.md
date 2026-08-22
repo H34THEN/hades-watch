@@ -68,6 +68,17 @@ No App Link / Android linking work in this phase.
 - `XenobiologyFieldRecordDossier`
 - `XenobiologyWorkflowStrip` (in shell)
 
+## Publication → Compendium handoff (W1 → W2)
+
+After explicit publication review and consent, owners should land in the public archive:
+
+- **View in Compendium** — `/compendium/specimen/[fullFingerprint]`
+- **Continue research** — return to private field record
+- **Return to workshop** — `/xenobiology`
+
+Public dossiers show only published fields. Private notes, Companion metadata, and Reliquary data remain out of the archive.
+See `XENOBIOLOGY_COMPENDIUM_UX.md` for public dossier IA.
+
 ## Deferred
 
 - Android App Link completion / release certificate
@@ -75,3 +86,4 @@ No App Link / Android linking work in this phase.
 - Companion media sync
 - Image pipeline
 - Phase 9 companion product expansion
+- Per-specimen public science-ledger / EID0LON disclosure (not in current publication contract)
