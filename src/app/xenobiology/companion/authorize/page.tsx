@@ -2,7 +2,6 @@ import { PageShell } from "@/components/layout/PageShell";
 import { CompanionAuthorizePanel } from "@/components/xenobiology/CompanionAuthorizePanel";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import styles from "@/components/xenobiology/xenobiology.module.css";
-import { auth, signOut } from "@/lib/auth";
 import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { validateAuthorizationRequest } from "@/lib/xenobiology/companion/auth";
 import { CompanionBridgeError } from "@/lib/xenobiology/companion/errors";
@@ -39,32 +38,17 @@ function buildAuthorizeReturnPath(params: Record<string, string | string[] | und
     const value = readParam(params, key);
     if (value) qs.set(key, value);
   }
-  // Never re-apply prompt=login after a successful fresh sign-in.
   return `/xenobiology/companion/authorize?${qs.toString()}`;
 }
 
 export default async function CompanionAuthorizePage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
-  const forceLogin = readParam(params, "prompt") === "login";
   const returnPath = buildAuthorizeReturnPath(params);
   const loginUrl = `/login?callbackUrl=${encodeURIComponent(returnPath)}`;
 
-  const session = await auth();
-  const hasSession = Boolean(session?.user);
-
-  if (forceLogin && hasSession) {
-    // Companion linking always requires an explicit credential challenge in the browser.
-    await signOut({ redirectTo: loginUrl });
-  }
-
-  if (!hasSession && !forceLogin) {
-    redirect(loginUrl);
-  }
-  if (!hasSession && forceLogin) {
-    // After signOut redirect, or cold start with prompt=login and no cookie.
-    redirect(loginUrl);
-  }
-
+  // Do not force-signOut mid-authorize — that broke Custom Tabs and dropped PKCE params.
+  // Unauthenticated users go through login with a preserved return path.
+  // Authenticated users must still tap Authorize Companion explicitly.
   const user = await getSessionUser();
   if (!user) {
     redirect(loginUrl);
@@ -104,17 +88,22 @@ export default async function CompanionAuthorizePage({ searchParams }: { searchP
         <XenobiologyHeader
           eyebrow="Companion Bridge"
           title="Field Terminal Authorization"
-          subtitle="Sign in, then explicitly approve Xenobiome Forge companion access."
+          subtitle="Confirm your Hades Watch identity, then approve companion access."
         />
         {errorMessage ? (
           <section className={`${styles.panel} ${styles.panelWarning} max-w-xl`}>
             <h1 className={styles.cardTitle}>Authorization Request Rejected</h1>
             <p className={styles.cardCopy}>{errorMessage}</p>
+            <p className={`${styles.cardCopy} mt-3 text-muted-foreground`}>
+              Start Connect again from Xenobiome Forge. Do not reload this page after a failed handoff —
+              the one-time PKCE request parameters will be missing.
+            </p>
           </section>
         ) : (
           <CompanionAuthorizePanel
             params={request}
             signedInAs={user.name?.trim() || user.email}
+            switchAccountHref={`/login?callbackUrl=${encodeURIComponent(returnPath)}`}
           />
         )}
       </XenobiologyShell>

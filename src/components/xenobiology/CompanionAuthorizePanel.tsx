@@ -10,9 +10,11 @@ import type { AuthorizationRequestParams } from "@/lib/xenobiology/companion/aut
 export function CompanionAuthorizePanel({
   params,
   signedInAs,
+  switchAccountHref,
 }: {
   params: AuthorizationRequestParams;
   signedInAs: string;
+  switchAccountHref?: string;
 }) {
   const scopes = params.scope?.trim()
     ? params.scope.trim().split(/\s+/)
@@ -31,9 +33,15 @@ export function CompanionAuthorizePanel({
           Signed in as <span className="text-foreground">{signedInAs}</span>
         </p>
         <p className="text-muted-foreground">
-          Approving links this Android device only. You must tap Authorize Companion — browsing while
-          already logged in does not complete the link by itself.
+          You must tap <strong>Authorize Companion</strong> to finish linking. Being logged into the website alone
+          does not connect the Android app.
         </p>
+        {switchAccountHref ? (
+          <p className="text-muted-foreground">
+            Wrong account? Use the site menu to <strong>Logout</strong>, then start Connect again from Xenobiome
+            Forge (do not reload this page).
+          </p>
+        ) : null}
         <p className="font-medium">This connection allows the companion to:</p>
         <ul className="list-disc space-y-2 pl-5">
           {scopes.map((scope) => (
