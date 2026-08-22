@@ -38,6 +38,8 @@ export type PublicCompendiumCard = {
   isFirstDiscovererPublication: boolean;
 };
 
+export type CompendiumNamingFilter = "all" | "named" | "unnamed" | "pending";
+
 async function toPublicCard(
   publication: Prisma.XenobiologyPublicationGetPayload<{ include: typeof PUBLIC_PUBLICATION_INCLUDE }>,
 ): Promise<PublicCompendiumCard> {
@@ -67,15 +69,58 @@ async function toPublicCard(
   };
 }
 
+function buildPublicSearchWhere(q: string): Prisma.XenobiologyPublicationWhereInput {
+  const trimmed = q.trim();
+  if (!trimmed) return {};
+  const hexFragment = trimmed.toLowerCase().replace(/[^0-9a-f]/g, "");
+  const or: Prisma.XenobiologyPublicationWhereInput[] = [
+    { publicTitle: { contains: trimmed, mode: "insensitive" } },
+    { publicSummary: { contains: trimmed, mode: "insensitive" } },
+    { publicFieldNote: { contains: trimmed, mode: "insensitive" } },
+    { registryEntry: { canonicalCommonName: { contains: trimmed, mode: "insensitive" } } },
+    { registryEntry: { canonicalScientificName: { contains: trimmed, mode: "insensitive" } } },
+    { registryEntry: { displayFingerprint: { contains: trimmed, mode: "insensitive" } } },
+  ];
+  if (hexFragment.length >= 4) {
+    or.push({ registryEntry: { fullFingerprint: { startsWith: hexFragment } } });
+  }
+  return { OR: or };
+}
+
+function buildNamingWhere(naming: CompendiumNamingFilter | undefined): Prisma.XenobiologyPublicationWhereInput {
+  if (!naming || naming === "all") return {};
+  if (naming === "named") {
+    return { registryEntry: { canonicalCommonName: { not: null } } };
+  }
+  if (naming === "pending") {
+    return {
+      registryEntry: {
+        canonicalCommonName: null,
+        namingProposals: { some: { status: "PENDING" } },
+      },
+    };
+  }
+  return {
+    registryEntry: {
+      canonicalCommonName: null,
+      namingProposals: { none: { status: "PENDING" } },
+    },
+  };
+}
+
 export async function getPublicCompendiumRecords(input: {
   entityType?: XenobiologyEntityType;
   limit?: number;
   cursor?: string;
+  q?: string;
+  naming?: CompendiumNamingFilter;
 }): Promise<{ items: PublicCompendiumCard[]; nextCursor: string | null }> {
   const limit = Math.min(input.limit ?? 24, 50);
   const where: Prisma.XenobiologyPublicationWhereInput = {
     state: "PUBLISHED",
     ...(input.entityType ? { entityType: entityTypeToPrisma(input.entityType) } : {}),
+    ...buildPublicSearchWhere(input.q ?? ""),
+    ...buildNamingWhere(input.naming),
   };
 
   const rows = await prisma.xenobiologyPublication.findMany({
@@ -168,9 +213,11 @@ export async function getPublicRegistryDetail(fullFingerprint: string) {
     entityType: entityTypeFromPrisma(registry.entityType),
     identitySchemaVersion: registry.identitySchemaVersion,
     identityPayload: registry.identityPayload as Record<string, unknown>,
+    generationRecipeHash: registry.generationRecipeHash,
     discoverySource: registry.discoverySource.toLowerCase(),
     registeredAt: registry.discoveryClaim?.registeredAt ?? registry.createdAt,
     firstDiscoverer,
+    discovererUserId: registry.discoveryClaim?.discovererId ?? null,
     canonical,
     nameHistory: registry.nameHistory.map((row) => ({
       id: row.id,
@@ -216,4 +263,77 @@ export async function getDiscovererSummaries(limit = 12) {
       firstRegisteredAt: registeredAt,
     })),
   );
+}
+
+/** Related public observations — same category, excluding current registry entry. */
+export async function getRelatedPublicByCategory(input: {
+  entityType: XenobiologyEntityType;
+  excludeRegistryEntryId: string;
+  limit?: number;
+}): Promise<PublicCompendiumCard[]> {
+  const { items } = await getPublicCompendiumRecords({
+    entityType: input.entityType,
+    limit: (input.limit ?? 4) + 4,
+  });
+  return items
+    .filter((item) => item.registryEntryId !== input.excludeRegistryEntryId)
+    .slice(0, input.limit ?? 4);
+}
+
+/** Related public observations by first discoverer. */
+export async function getRelatedPublicByDiscoverer(input: {
+  discovererId: string;
+  excludeRegistryEntryId: string;
+  limit?: number;
+}): Promise<PublicCompendiumCard[]> {
+  const claims = await prisma.xenobiologyDiscoveryClaim.findMany({
+    where: {
+      discovererId: input.discovererId,
+      registryEntryId: { not: input.excludeRegistryEntryId },
+      registryEntry: { publications: { some: { state: "PUBLISHED" } } },
+    },
+    orderBy: { registeredAt: "desc" },
+    take: input.limit ?? 4,
+    include: {
+      registryEntry: {
+        include: {
+          publications: {
+            where: { state: "PUBLISHED" },
+            orderBy: { publishedAt: "desc" },
+            take: 1,
+            include: PUBLIC_PUBLICATION_INCLUDE,
+          },
+        },
+      },
+    },
+  });
+
+  const cards: PublicCompendiumCard[] = [];
+  for (const claim of claims) {
+    const publication = claim.registryEntry.publications[0];
+    if (!publication) continue;
+    cards.push(await toPublicCard(publication));
+  }
+  return cards;
+}
+
+/** Owner-only lookup for private record linked to a public registry entry. */
+export async function getOwnerPrivateRecordForRegistry(input: {
+  userId: string;
+  registryEntryId: string;
+}): Promise<{ recordId: string } | null> {
+  const record = await prisma.xenobiologyRecord.findFirst({
+    where: {
+      ownerId: input.userId,
+      registryEntryId: input.registryEntryId,
+      deletedAt: null,
+    },
+    select: { id: true },
+    orderBy: { updatedAt: "desc" },
+  });
+  return record ? { recordId: record.id } : null;
+}
+
+export async function countPublishedObservations(): Promise<number> {
+  return prisma.xenobiologyPublication.count({ where: { state: "PUBLISHED" } });
 }

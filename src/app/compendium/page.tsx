@@ -7,10 +7,15 @@ export const metadata = {
     "The Hades Watch Xenobiology Compendium — public archive of registered worlds, organisms, ecosystems, and evolutionary histories.",
 };
 
-export default function CompendiumPage() {
+export default async function CompendiumPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; naming?: string }>;
+}) {
+  const params = await searchParams;
   return (
     <PageShell variant="wide">
-      <CompendiumLanding />
+      <CompendiumLanding q={params.q ?? ""} naming={params.naming ?? "all"} />
     </PageShell>
   );
 }

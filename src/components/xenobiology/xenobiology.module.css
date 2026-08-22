@@ -171,6 +171,71 @@
   color: hsl(280 50% 70%);
 }
 
+.discoveryCard {
+  border: 1px solid hsl(172 40% 35% / 0.35);
+  background: hsl(var(--card) / 0.88);
+  box-shadow:
+    0 0 0 1px hsl(172 50% 40% / 0.06),
+    inset 0 1px 0 hsl(280 40% 50% / 0.05);
+  padding: 1rem 1.15rem;
+  border-radius: 2px;
+  min-height: 100%;
+  transition: border-color 0.15s ease;
+}
+
+.discoveryCard:hover,
+.discoveryCard:focus-within {
+  border-color: hsl(172 55% 45% / 0.55);
+}
+
+.discoveryCardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  min-height: 44px;
+}
+
+.discoveryCardLink:focus-visible {
+  outline: 2px solid hsl(172 55% 48%);
+  outline-offset: 3px;
+}
+
+.browseSubmit {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  border: 1px solid hsl(172 45% 40% / 0.55);
+  background: hsl(var(--background) / 0.55);
+  color: hsl(var(--foreground));
+  cursor: pointer;
+}
+
+.browseSubmit:hover,
+.browseSubmit:focus-visible {
+  border-color: hsl(172 55% 48%);
+  outline: none;
+}
+
+.archiveHero {
+  margin-bottom: 1.5rem;
+  border-color: hsl(172 50% 40% / 0.5);
+  background: linear-gradient(
+    165deg,
+    hsl(var(--card) / 0.96) 0%,
+    hsl(200 25% 14% / 0.4) 100%
+  );
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .secondaryPanel {
   opacity: 0.95;
 }

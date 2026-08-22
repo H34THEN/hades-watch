@@ -30,16 +30,24 @@ export async function generateMetadata({
 
 export default async function CompendiumCategoryRoutePage({
   params,
+  searchParams,
 }: {
   params: Promise<{ category: string }>;
+  searchParams: Promise<{ q?: string; naming?: string; cursor?: string }>;
 }) {
   const { category: segment } = await params;
+  const query = await searchParams;
   const category = getCategoryByRouteSegment(segment);
   if (!category) notFound();
 
   return (
     <PageShell variant="wide">
-      <CompendiumCategoryPage category={category} />
+      <CompendiumCategoryPage
+        category={category}
+        q={query.q ?? ""}
+        naming={query.naming ?? "all"}
+        cursor={query.cursor}
+      />
     </PageShell>
   );
 }
