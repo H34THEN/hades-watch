@@ -10,9 +10,13 @@ import {
 } from "@/lib/xenobiology/companion/auth";
 import { CompanionBridgeError } from "@/lib/xenobiology/companion/errors";
 
-export async function approveCompanionAuthorizationAction(params: AuthorizationRequestParams) {
+export async function approveCompanionAuthorizationAction(
+  params: AuthorizationRequestParams,
+): Promise<void> {
   const auth = await getApprovedUserForAction();
-  if ("error" in auth) return { ok: false as const, error: auth.error };
+  if ("error" in auth) {
+    throw new Error(auth.error);
+  }
 
   try {
     const scopes = validateAuthorizationRequest(params);
@@ -24,22 +28,24 @@ export async function approveCompanionAuthorizationAction(params: AuthorizationR
     redirect(redirectUrl);
   } catch (error) {
     if (error instanceof CompanionBridgeError) {
-      return { ok: false as const, error: error.message };
+      throw new Error(error.message);
     }
     throw error;
   }
 }
 
-export async function denyCompanionAuthorizationAction(params: AuthorizationRequestParams) {
+export async function denyCompanionAuthorizationAction(
+  params: AuthorizationRequestParams,
+): Promise<void> {
   try {
     validateAuthorizationRequest(params);
-    const redirect = new URL(params.redirectUri);
-    redirect.searchParams.set("error", "access_denied");
-    redirect.searchParams.set("state", params.state);
-    redirect(redirect.toString());
+    const callbackUrl = new URL(params.redirectUri);
+    callbackUrl.searchParams.set("error", "access_denied");
+    callbackUrl.searchParams.set("state", params.state);
+    redirect(callbackUrl.toString());
   } catch (error) {
     if (error instanceof CompanionBridgeError) {
-      return { ok: false as const, error: error.message };
+      throw new Error(error.message);
     }
     throw error;
   }

@@ -1,26 +1,26 @@
 # Digital Asset Links (Android App Links)
 
-`assetlinks.json` is scaffolded for future verified app links between:
+`assetlinks.json` is scaffolded for verified app links between:
 
 - `https://hadeswatch.com/...` (web)
-- `com.hadeswatch.app` (Android package)
+- `com.heathen.xenobiomeforge` (Xenobiome Forge Companion)
+- `com.hadeswatch.app` (legacy Capacitor shell, if still used)
 
-## Phase 0 status
+## Phase 8.5B status
 
-**Not production-ready.** The SHA-256 fingerprint is a placeholder.
+**Not production-ready.** SHA-256 fingerprints remain placeholders until a release signing identity is finalized.
+
+For controlled debug QA only, a temporary debug fingerprint may be added with explicit operator approval — it must not become the permanent production association.
 
 ## Before enabling verified app links
 
-1. Finalize Android package name (`com.hadeswatch.app` unless release docs say otherwise).
-2. Build a signed release APK/AAB with the production keystore.
-3. Extract the release certificate SHA-256 fingerprint.
-4. Replace `PLACEHOLDER_REPLACE_WITH_RELEASE_SIGNING_CERT_SHA256` in `assetlinks.json`.
-5. Deploy to production and verify:
+1. Finalize the signing certificate for the build distributed to users (release keystore preferred).
+2. Extract the certificate SHA-256 fingerprint (`./gradlew signingReport` on Android).
+3. Replace `PLACEHOLDER_REPLACE_WITH_RELEASE_SIGNING_CERT_SHA256` for the relevant package entry in `assetlinks.json`.
+4. Deploy Companion Bridge to production and verify:
 
    `https://hadeswatch.com/.well-known/assetlinks.json`
 
-6. Confirm Google Digital Asset Links validation passes.
+5. Confirm Android domain verification on a physical device.
 
 Never commit keystore passwords or private keys. Document fingerprints only.
-
-See also: `/home/heathen/Projects/hades-watch-android/docs/ANDROID_DEEP_LINKS.md`

@@ -447,7 +447,7 @@ export async function pushCompanionSync(input: {
         sessionId: input.auth.sessionId,
         clientMutationId: mutation.clientMutationId,
         requestHash,
-        resultJson: result,
+        resultJson: result as Prisma.InputJsonValue,
         expiresAt: new Date(Date.now() + MUTATION_RECEIPT_TTL_MS),
       },
     });

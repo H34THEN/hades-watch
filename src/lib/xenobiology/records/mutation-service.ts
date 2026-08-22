@@ -1,9 +1,10 @@
 import type { Prisma, XenobiologySyncOperation } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 
-type RecordCreateData = Omit<Prisma.XenobiologyRecordCreateInput, "owner" | "syncRevision"> & {
-  ownerId: string;
-};
+type RecordCreateData = Omit<
+  Prisma.XenobiologyRecordUncheckedCreateInput,
+  "syncRevision" | "id" | "createdAt" | "updatedAt"
+>;
 
 export async function createXenobiologyRecordWithSync(data: RecordCreateData) {
   return prisma.$transaction(async (tx) => {
