@@ -84,19 +84,25 @@ export default async function CompanionAuthorizePage({ searchParams }: { searchP
 
   return (
     <PageShell variant="dashboard" scanlines>
-      <XenobiologyShell backHref="/xenobiology" backLabel="Xenobiome Forge">
+      <XenobiologyShell
+        backHref="/xenobiology/companion"
+        backLabel="Field Uplink"
+        currentPath="/xenobiology/companion/authorize"
+        showWorkshopNav={false}
+      >
         <XenobiologyHeader
-          eyebrow="Companion Bridge"
-          title="Field Terminal Authorization"
-          subtitle="Confirm your Hades Watch identity, then approve companion access."
+          eyebrow="Field Uplink"
+          title="Authorize Field Terminal"
+          subtitle="Confirm your Hades Watch identity, then approve optional companion sync access."
+          intro="This does not publish records or grant Reliquary access. Companion cannot register discoveries, assign names, or moderate."
         />
         {errorMessage ? (
           <section className={`${styles.panel} ${styles.panelWarning} max-w-xl`}>
             <h1 className={styles.cardTitle}>Authorization Request Rejected</h1>
             <p className={styles.cardCopy}>{errorMessage}</p>
             <p className={`${styles.cardCopy} mt-3 text-muted-foreground`}>
-              Start Connect again from Xenobiome Forge. Do not reload this page after a failed handoff —
-              the one-time PKCE request parameters will be missing.
+              Start Connect again from the companion. Do not reload this page after a failed handoff — the
+              one-time authorization parameters will be missing.
             </p>
           </section>
         ) : (

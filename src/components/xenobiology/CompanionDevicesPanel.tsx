@@ -36,8 +36,14 @@ export function CompanionDevicesPanel({ devices }: { devices: CompanionDeviceRow
 
   if (!devices.length) {
     return (
-      <section className={styles.panel}>
-        <p className={styles.cardCopy}>No companion field terminals are connected.</p>
+      <section className={styles.panel} aria-labelledby="uplink-empty">
+        <h2 id="uplink-empty" className={styles.cardTitle}>
+          No connected terminals
+        </h2>
+        <p className={styles.cardCopy}>
+          Approve a connection request from the Xenobiome Forge companion when you want private field sync.
+          The website workshop works fully without any device linked.
+        </p>
       </section>
     );
   }
