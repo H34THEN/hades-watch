@@ -31,6 +31,7 @@ export default async function XenobiomeForgePage() {
         backLabel="Arcane Tools"
         secondaryHref={XENOBIOLOGY_COMPENDIUM_ROUTE}
         secondaryLabel="Compendium"
+        currentPath="/xenobiology"
       >
         <XenobiologyHeader
           eyebrow={XENOBIOME_FORGE_EYEBROW}

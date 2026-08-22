@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { XenobiologyWorkshopNav } from "@/components/xenobiology/XenobiologyWorkshopNav";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 
 export function XenobiologyShell({
@@ -7,12 +8,16 @@ export function XenobiologyShell({
   backLabel,
   secondaryHref,
   secondaryLabel,
+  currentPath,
+  showWorkshopNav = true,
 }: {
   children: React.ReactNode;
   backHref: string;
   backLabel: string;
   secondaryHref?: string;
   secondaryLabel?: string;
+  currentPath?: string;
+  showWorkshopNav?: boolean;
 }) {
   return (
     <div className={styles.shell}>
@@ -25,6 +30,7 @@ export function XenobiologyShell({
           </>
         ) : null}
       </p>
+      {showWorkshopNav ? <XenobiologyWorkshopNav currentPath={currentPath} /> : null}
       {children}
     </div>
   );
@@ -48,5 +54,29 @@ export function XenobiologyHeader({
       {subtitle ? <p className={styles.headerSubtitle}>{subtitle}</p> : null}
       {intro ? <p className={styles.intro}>{intro}</p> : null}
     </header>
+  );
+}
+
+export function XenobiologyWorkflowStrip({
+  steps,
+  current,
+}: {
+  steps: string[];
+  current: string;
+}) {
+  return (
+    <ol className={styles.workflowStrip} aria-label="Workshop workflow">
+      {steps.map((step, index) => {
+        const isCurrent = step === current;
+        return (
+          <li key={step} className="inline-flex items-center gap-2">
+            {index > 0 ? <span className={styles.workflowStepSep} aria-hidden="true">→</span> : null}
+            <span className={isCurrent ? styles.workflowStepCurrent : styles.workflowStep}>
+              {step}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

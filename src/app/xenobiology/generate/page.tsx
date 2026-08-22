@@ -14,12 +14,12 @@ export default async function XenobiologyGeneratePage() {
 
   return (
     <PageShell variant="dashboard" scanlines>
-      <XenobiologyShell backHref="/xenobiology" backLabel="Xenobiome Forge">
+      <XenobiologyShell backHref="/xenobiology" backLabel="Workshop" currentPath="/xenobiology/generate">
         <XenobiologyHeader
           eyebrow="Xenobiology // Synthesis"
-          title="Xenobiology Synthesis Engine"
-          subtitle="Procedural Biosphere Laboratory"
-          intro="Generate reproducible worlds, biomes, organisms, ecosystems, and evolutionary branches from deterministic field recipes. Results remain private until you explicitly save and publish through the field-record workflow."
+          title="Synthesis Engine"
+          subtitle="Deterministic workshop laboratory"
+          intro="Choose what to synthesize, optionally set conditions, then review. Saving creates a private field record — not a Compendium entry."
         />
         <XenobiologySynthesisWorkbench />
       </XenobiologyShell>

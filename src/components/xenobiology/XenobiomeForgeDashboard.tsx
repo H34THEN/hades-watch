@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CommandButton } from "@/components/terminal/CommandButton";
 import { ForgeActionCard } from "@/components/xenobiology/ForgeActionCard";
 import { XenobiologyPrivacyPanel } from "@/components/xenobiology/XenobiologyPrivacyPanel";
 import { ReliquaryBoundaryNotice } from "@/components/xenobiology/ReliquaryBoundaryNotice";
@@ -18,65 +19,96 @@ export function XenobiomeForgeDashboard({
     <>
       <XenobiologyStatusPanel statuses={statuses} />
 
-      <div className={`${styles.grid} mb-6`}>
+      <section className={`${styles.panel} ${styles.hubPrimary}`} aria-labelledby="workshop-primary-heading">
+        <p className={styles.sectionLabel}>Primary</p>
+        <h2 id="workshop-primary-heading" className={styles.hubPrimaryTitle}>
+          Enter the Forge
+        </h2>
+        <p className={styles.cardCopy}>
+          Synthesize fauna, flora, biomes, and worlds with the deterministic engine. Results save as private
+          field records — nothing reaches the Compendium until you deliberately publish.
+        </p>
+        <p className={styles.privacyCallout}>
+          Default state: private workshop record · unsealed · not published
+        </p>
+        <div className={styles.ctaRow}>
+          <Link href="/xenobiology/generate">
+            <CommandButton>Start synthesis</CommandButton>
+          </Link>
+          <Link href="/xenobiology/new">
+            <CommandButton>Blank field record</CommandButton>
+          </Link>
+        </div>
+        <p className={`${styles.cardCopy} mt-3`}>
+          Authoritative generation lives in the synthesis engine. EID0LON remains optional assistance and never
+          publishes on its own.
+        </p>
+      </section>
+
+      <div className={styles.hubSecondaryGrid}>
         <ForgeActionCard
-          title="Synthesis Engine"
-          description="Generate reproducible worlds, biomes, organisms, ecosystems, and evolutionary branches from deterministic field recipes."
-          href="/xenobiology/generate"
-          ctaLabel="Open Synthesis Engine"
-          statusNote="ONLINE — deterministic procedural xenobiology laboratory."
-        />
-        <ForgeActionCard
-          title="New Field Record"
-          description="Begin a specimen, biome, planet, ecosystem, or lineage record."
-          href="/xenobiology/new"
-          ctaLabel="Create Field Record"
-        />
-        <ForgeActionCard
-          title="My Field Records"
-          description="Private and unlisted Xenobiology records associated with your Hades Watch account will appear here."
-          href="/xenobiology/my-records"
-          ctaLabel="Open My Records"
-        />
-        <ForgeActionCard
-          title="Xenobiome Forge Companion"
-          description="The Xenobiome Forge companion is an offline-first field terminal. Connect explicitly to synchronize private field records and generator provenance with Hades Watch."
-          statusNote={
-            connectedCompanionCount > 0
-              ? `BRIDGE ONLINE · ${connectedCompanionCount} field terminal${connectedCompanionCount === 1 ? "" : "s"} connected`
-              : "BRIDGE ONLINE · No companion field terminals are connected."
-          }
-          href="/xenobiology/companion"
-          ctaLabel="Manage Companion Link"
-        />
-        <ForgeActionCard
-          title="Xenobiology Compendium"
-          description="Browse the public archive of registered fauna, flora, biomes, planets, ecosystems, evolutionary clades, and Field Encounters."
+          title="Compendium"
+          description="Browse published discoveries and public provenance across the Underwatch archive."
           href={XENOBIOLOGY_COMPENDIUM_ROUTE}
-          ctaLabel="Enter the Compendium"
+          ctaLabel="Open Compendium"
         />
         <ForgeActionCard
-          title="My Naming Claims"
-          description="Review first-discoverer naming privilege and submit canonical name proposals for registered Compendium identities."
-          href="/xenobiology/my-naming-claims"
-          ctaLabel="Open My Naming Claims"
+          title="Private Records"
+          description="Reopen your saved workshop work — edit notes, seal identity when ready, and continue research."
+          href="/xenobiology/my-records"
+          ctaLabel="Continue private work"
         />
-        <ForgeActionCard
-          title="First Signal Registry"
-          description="Deterministic specimen fingerprints establish stable identity. First-discoverer naming proposals are moderated separately from identity."
-          statusNote="Registry and publication online — canonical naming online."
-        />
+      </div>
+
+      <p className={`${styles.sectionLabel} mb-2`}>Utility</p>
+      <div className={styles.hubUtilityGrid}>
+        <article className={`${styles.panel} ${styles.hubUtilityPanel}`}>
+          <h2 className={styles.cardTitle}>Field Uplink</h2>
+          <p className={styles.cardCopy}>
+            Optional companion terminals for private field sync. Not required for creation, sealing, naming, or
+            publication on the website.
+          </p>
+          <p className={`${styles.cardCopy} mt-2 italic`}>
+            {connectedCompanionCount > 0
+              ? `${connectedCompanionCount} terminal${connectedCompanionCount === 1 ? "" : "s"} connected`
+              : "No field terminals connected"}
+          </p>
+          <div className={styles.ctaRow}>
+            <Link href="/xenobiology/companion" className="text-sm underline-offset-2 hover:underline">
+              Manage uplink
+            </Link>
+          </div>
+        </article>
+        <article className={`${styles.panel} ${styles.hubUtilityPanel}`}>
+          <h2 className={styles.cardTitle}>Naming Claims</h2>
+          <p className={styles.cardCopy}>
+            First-discoverer naming privilege after registry identity exists. Separate from working titles.
+          </p>
+          <div className={styles.ctaRow}>
+            <Link href="/xenobiology/my-naming-claims" className="text-sm underline-offset-2 hover:underline">
+              Open naming claims
+            </Link>
+          </div>
+        </article>
+        <article className={`${styles.panel} ${styles.hubUtilityPanel}`}>
+          <h2 className={styles.cardTitle}>Consult EID0LON</h2>
+          <p className={styles.cardCopy}>
+            Assistive interpretation and recipe ideation. Does not seal identity, publish, or assign canonical
+            names.
+          </p>
+          <div className={styles.ctaRow}>
+            <Link
+              href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2"
+              className="text-sm underline-offset-2 hover:underline"
+            >
+              Open Xenobiologist
+            </Link>
+          </div>
+        </article>
       </div>
 
       <XenobiologyPrivacyPanel />
       <ReliquaryBoundaryNotice />
-
-      <p className="mt-6 text-xs text-muted-foreground">
-        Companion sync API namespace:{" "}
-        <Link href="/api/xenobiology/v1/capabilities" className="text-primary underline-offset-2 hover:underline">
-          /api/xenobiology/v1/capabilities
-        </Link>
-      </p>
     </>
   );
 }

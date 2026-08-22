@@ -20,12 +20,16 @@ export default async function XenobiologyNewRecordPage() {
 
   return (
     <PageShell variant="dashboard" scanlines>
-      <XenobiologyShell backHref={XENOBIOME_FORGE_ROUTE} backLabel="Xenobiome Forge">
+      <XenobiologyShell
+        backHref={XENOBIOME_FORGE_ROUTE}
+        backLabel="Workshop"
+        currentPath="/xenobiology/new"
+      >
         <XenobiologyHeader
           eyebrow={XENOBIOME_FORGE_EYEBROW}
           title="NEW FIELD RECORD"
-          subtitle="Private field record editor"
-          intro="Save private specimen, biome, planet, ecosystem, or lineage notes to your account. Specimen fingerprint sealing and Compendium publishing arrive in later phases."
+          subtitle="Blank private workshop record"
+          intro="Start a private field record without synthesis. Prefer the Synthesis Engine when you want a deterministic specimen dossier. Sealing and publication remain separate actions."
         />
         <XenobiologyRecordCreateForm />
       </XenobiologyShell>

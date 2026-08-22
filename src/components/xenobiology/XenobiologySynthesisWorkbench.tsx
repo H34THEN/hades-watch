@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import styles from "@/components/xenobiology/xenobiology.module.css";
+import { XenobiologyWorkflowStrip } from "@/components/xenobiology/XenobiologyShell";
 import {
   generateSynthesisAction,
   importRecipeHandoffAction,
@@ -16,7 +18,10 @@ import { XENOBIOLOGY_HANDOFF_STORAGE_KEY } from "@/lib/xenobiology/intelligence/
 
 const QUICK_TARGETS = ["fauna", "flora", "biome", "planet", "ecosystem", "clade", "biosphere"] as const;
 
+const WORKFLOW = ["Choose", "Conditions", "Synthesize", "Review", "Save private"];
+
 export function XenobiologySynthesisWorkbench() {
+  const router = useRouter();
   const [scienceMode, setScienceMode] = useState("speculative");
   const [seed, setSeed] = useState("");
   const [target, setTarget] = useState<string>("fauna");
@@ -44,7 +49,7 @@ export function XenobiologySynthesisWorkbench() {
         setSeed(loaded.provenance.seed);
         setScienceMode(loaded.provenance.scienceMode);
         setTarget(loaded.provenance.target);
-        setMessage("Loaded recipe from EID0LON handoff.");
+        setMessage("Loaded recipe from EID0LON handoff. Review the result — it is not published.");
       } catch {
         setMessage("EID0LON handoff recipe could not be loaded.");
       }
@@ -98,9 +103,9 @@ export function XenobiologySynthesisWorkbench() {
       setMessage(response.error);
       return;
     }
-    setMessage(`Saved private field record.`);
+    setMessage("Saved as a private field record.");
     if (response.data?.recordId) {
-      window.location.href = `/xenobiology/record/${response.data.recordId}`;
+      router.push(`/xenobiology/record/${response.data.recordId}`);
     }
   };
 
@@ -118,18 +123,33 @@ export function XenobiologySynthesisWorkbench() {
     }
   };
 
+  const workflowCurrent = result ? "Review" : "Synthesize";
+
   return (
     <div className="space-y-6">
+      <XenobiologyWorkflowStrip steps={WORKFLOW} current={workflowCurrent} />
+
+      <p className={styles.privacyCallout} role="status">
+        Synthesis stays in the workshop. Saving creates a private field record. Identity sealing and Compendium
+        publication are later, explicit steps.
+      </p>
+
       <p className="text-sm text-muted-foreground">
         Prefer describing a specimen in natural language?{" "}
-        <Link href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2">Consult EID0LON</Link> — the
-        Xenobiologist translates concepts into deterministic recipes. This engine remains fully usable without AI.
+        <Link href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2" className="underline">
+          Consult EID0LON
+        </Link>{" "}
+        — assistive recipe ideation only. This engine remains fully usable without AI.
       </p>
-      <section className={styles.panel} aria-labelledby="quick-forge-heading">
+
+      <section className={`${styles.panel} ${styles.hubPrimary}`} aria-labelledby="quick-forge-heading">
+        <p className={styles.sectionLabel}>Primary</p>
         <h2 id="quick-forge-heading" className={styles.cardTitle}>
-          Quick Forge
+          Create a specimen
         </h2>
-        <p className={styles.cardCopy}>One-click deterministic generation. A seed is assigned if none is supplied.</p>
+        <p className={styles.cardCopy}>
+          One-click deterministic generation. A seed is assigned if none is supplied under Advanced.
+        </p>
         <div className={`${styles.grid} mt-4`}>
           {QUICK_TARGETS.map((t) => (
             <CommandButton key={t} disabled={busy} onClick={() => runGenerate(t)}>
@@ -139,10 +159,11 @@ export function XenobiologySynthesisWorkbench() {
         </div>
       </section>
 
-      <section className={styles.panel} aria-labelledby="field-lab-heading">
-        <h2 id="field-lab-heading" className={styles.cardTitle}>
-          Field Lab
-        </h2>
+      <details className={styles.panel}>
+        <summary className={styles.cardTitle}>Science mode &amp; environmental constraints</summary>
+        <p className={`${styles.cardCopy} mt-2`}>
+          Optional controls for grounded, plausible, speculative, or exotic synthesis.
+        </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <label className="flex flex-col gap-1 text-sm">
             Science mode
@@ -201,16 +222,17 @@ export function XenobiologySynthesisWorkbench() {
         </div>
         <div className={styles.ctaRow}>
           <CommandButton disabled={busy} onClick={() => runGenerate()}>
-            Generate
+            Synthesize with conditions
           </CommandButton>
         </div>
-      </section>
+      </details>
 
-      <section className={styles.panel} aria-labelledby="seed-console-heading">
-        <h2 id="seed-console-heading" className={styles.cardTitle}>
-          Seed Console
-        </h2>
-        <p className={styles.cardCopy}>Same generator version + same recipe = same structured generation result.</p>
+      <details className={`${styles.panel} ${styles.hubUtilityPanel}`}>
+        <summary className={styles.cardTitle}>Advanced — seed &amp; recipe</summary>
+        <p className={`${styles.cardCopy} mt-2`}>
+          Same generator version + same recipe = same structured generation result. Protocol IDs belong here,
+          not in the first step.
+        </p>
         <label className="mt-3 flex flex-col gap-1 text-sm">
           Seed
           <input
@@ -239,10 +261,10 @@ export function XenobiologySynthesisWorkbench() {
         </label>
         <div className={styles.ctaRow}>
           <CommandButton disabled={busy || !recipeImport.trim()} onClick={handleImportRecipe}>
-            Import & Regenerate
+            Import &amp; regenerate
           </CommandButton>
         </div>
-      </section>
+      </details>
 
       {message ? (
         <p className="text-sm text-amber-400" role="status">
@@ -250,14 +272,21 @@ export function XenobiologySynthesisWorkbench() {
         </p>
       ) : null}
 
+      {busy && !result ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          Running deterministic synthesis…
+        </p>
+      ) : null}
+
       {result ? (
         <>
           <section className={styles.panel} aria-labelledby="dossier-heading">
+            <p className={styles.sectionLabel}>Private review</p>
             <h2 id="dossier-heading" className={styles.cardTitle}>
-              Generated Dossier
+              Generated dossier
             </h2>
             <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Working designation: {result.provenance.workingDesignation}
+              Working designation: {result.provenance.workingDesignation} · Not published · Unsealed
             </p>
             <pre className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded border border-border bg-background/50 p-3 text-xs">
               {JSON.stringify(result.dossier, null, 2)}
@@ -270,13 +299,13 @@ export function XenobiologySynthesisWorkbench() {
                 Reroll locomotion
               </CommandButton>
               <CommandButton disabled={busy} onClick={handleSave}>
-                Save to Field Record
+                Save private field record
               </CommandButton>
             </div>
           </section>
 
           <section className={styles.panel}>
-            <h2 className={styles.cardTitle}>Plausibility Ledger</h2>
+            <h2 className={styles.cardTitle}>Science ledger</h2>
             <ul className="mt-2 space-y-2 text-sm">
               {result.plausibility.entries.map((entry) => (
                 <li key={`${entry.trait}-${entry.classification}`}>
@@ -293,7 +322,7 @@ export function XenobiologySynthesisWorkbench() {
 
           {result.ecology ? (
             <section className={styles.panel}>
-              <h2 className={styles.cardTitle}>Ecological Relationships</h2>
+              <h2 className={styles.cardTitle}>Ecological relationships</h2>
               <ul className="mt-2 space-y-1 text-sm font-mono">
                 {result.ecology.edges.map((edge) => (
                   <li key={`${edge.from}-${edge.to}-${edge.interaction}`}>
@@ -304,19 +333,19 @@ export function XenobiologySynthesisWorkbench() {
             </section>
           ) : null}
 
-          <section className={styles.panel}>
-            <h2 className={styles.cardTitle}>Visualization Packet</h2>
+          <details className={styles.panel}>
+            <summary className={styles.cardTitle}>Visualization packet</summary>
             <pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap text-xs">
               {JSON.stringify(result.visualization, null, 2)}
             </pre>
-          </section>
+          </details>
         </>
       ) : null}
 
       <p className="text-xs text-muted-foreground">
         Generation does not seal identity, register discovery, publish, or assign canonical names.{" "}
         <Link href="/xenobiology/my-records" className="underline">
-          My Field Records
+          Private field records
         </Link>
       </p>
     </div>

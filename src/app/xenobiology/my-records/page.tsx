@@ -25,16 +25,23 @@ export default async function XenobiologyMyRecordsPage() {
 
   return (
     <PageShell variant="dashboard" scanlines>
-      <XenobiologyShell backHref={XENOBIOME_FORGE_ROUTE} backLabel="Xenobiome Forge">
+      <XenobiologyShell
+        backHref={XENOBIOME_FORGE_ROUTE}
+        backLabel="Workshop"
+        currentPath="/xenobiology/my-records"
+      >
         <XenobiologyHeader
           eyebrow={XENOBIOME_FORGE_EYEBROW}
-          title="MY FIELD RECORDS"
-          subtitle="Owner-scoped private archive"
-          intro="Private and unlisted Xenobiology records associated with your Hades Watch account."
+          title="PRIVATE FIELD RECORDS"
+          subtitle="Continue workshop work"
+          intro="Reopen, edit, and save. Identity sealing and Compendium publication stay separate from ordinary edits."
         />
         <div className={`${styles.ctaRow} mb-6`}>
+          <Link href="/xenobiology/generate">
+            <CommandButton>Start synthesis</CommandButton>
+          </Link>
           <Link href="/xenobiology/new">
-            <CommandButton>Create a Field Record</CommandButton>
+            <CommandButton>Blank field record</CommandButton>
           </Link>
         </div>
         <XenobiologyRecordList records={records} />
