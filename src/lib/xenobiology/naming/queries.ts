@@ -147,25 +147,65 @@ export async function listMyNamingClaims(userId: string) {
       .filter((claim) => claim.registryEntry.publications.length > 0)
       .map(async (claim) => {
         const registry = claim.registryEntry;
+        const pending = registry.namingProposals[0] ?? null;
         const lastRejected = await prisma.xenobiologyNamingProposal.findFirst({
           where: { registryEntryId: registry.id, proposerId: userId, status: "REJECTED" },
           orderBy: { reviewedAt: "desc" },
         });
+        const lastWithdrawn = await prisma.xenobiologyNamingProposal.findFirst({
+          where: { registryEntryId: registry.id, proposerId: userId, status: "WITHDRAWN" },
+          orderBy: { updatedAt: "desc" },
+        });
+        const canonical = toPublicCanonicalName({
+          canonicalCommonName: registry.canonicalCommonName,
+          canonicalScientificName: registry.canonicalScientificName,
+          canonicalPronunciation: registry.canonicalPronunciation,
+          canonicalNameUpdatedAt: registry.canonicalNameUpdatedAt,
+          namingProposals: registry.namingProposals,
+        });
+
+        let claimStatus: "named" | "pending" | "rejected" | "unnamed" | "withdrawn" = "unnamed";
+        let actionRequired = false;
+        if (canonical.publicState === "named") {
+          claimStatus = "named";
+        } else if (pending) {
+          claimStatus = "pending";
+        } else if (lastRejected) {
+          claimStatus = "rejected";
+          actionRequired = true;
+        } else if (lastWithdrawn) {
+          claimStatus = "withdrawn";
+          actionRequired = true;
+        } else {
+          actionRequired = true;
+        }
+
         return {
           registryEntryId: registry.id,
           fullFingerprint: registry.fullFingerprint,
           displayFingerprint: registry.displayFingerprint,
           entityType: entityTypeFromPrisma(registry.entityType),
           registeredAt: claim.registeredAt,
-          canonical: toPublicCanonicalName({
-            canonicalCommonName: registry.canonicalCommonName,
-            canonicalScientificName: registry.canonicalScientificName,
-            canonicalPronunciation: registry.canonicalPronunciation,
-            canonicalNameUpdatedAt: registry.canonicalNameUpdatedAt,
-            namingProposals: registry.namingProposals,
-          }),
-          pendingProposalId: registry.namingProposals[0]?.id ?? null,
-          lastRejected,
+          publicTitle: registry.publications[0]?.publicTitle ?? "Published discovery",
+          canonical,
+          claimStatus,
+          actionRequired,
+          pendingProposal: pending
+            ? {
+                id: pending.id,
+                commonName: pending.commonName,
+                scientificName: pending.scientificName,
+                submittedAt: pending.submittedAt,
+              }
+            : null,
+          pendingProposalId: pending?.id ?? null,
+          lastRejected: lastRejected
+            ? {
+                commonName: lastRejected.commonName,
+                reasonCategory: lastRejected.rejectionReason,
+                reviewedAt: lastRejected.reviewedAt,
+              }
+            : null,
         };
       }),
   );
