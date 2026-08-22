@@ -100,12 +100,18 @@ export function XenobiologyPublishReview({
             )}
           </p>
         ) : null}
+        <p className={styles.cardCopy}>
+          Your public observation is now in the Compendium. Private notes on the field record remain private.
+        </p>
         <div className={`${styles.ctaRow} flex-wrap`}>
           <Link href={detailHref}>
-            <CommandButton>Open Compendium Record</CommandButton>
+            <CommandButton>View in Compendium</CommandButton>
           </Link>
           <Link href={`/xenobiology/record/${record.id}`}>
-            <CommandButton variant="outline">Back to Field Record</CommandButton>
+            <CommandButton>Continue research</CommandButton>
+          </Link>
+          <Link href="/xenobiology">
+            <CommandButton>Return to workshop</CommandButton>
           </Link>
         </div>
       </section>
@@ -115,8 +121,9 @@ export function XenobiologyPublishReview({
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <section className={`${styles.panel} space-y-4`} aria-labelledby="stays-private-heading">
+        <p className={styles.sectionLabel}>Remains private</p>
         <h2 id="stays-private-heading" className={styles.sectionTitle}>
-          Stays Private
+          Owner workshop material
         </h2>
         <ul className="space-y-3 text-sm">
           <li>
@@ -136,8 +143,9 @@ export function XenobiologyPublishReview({
       </section>
 
       <section className={`${styles.panel} space-y-4`} aria-labelledby="will-be-public-heading">
+        <p className={styles.sectionLabel}>Public</p>
         <h2 id="will-be-public-heading" className={styles.sectionTitle}>
-          Will Become Public
+          Enters the Compendium
         </h2>
         <dl className="grid gap-3 text-sm">
           <div>
@@ -220,6 +228,10 @@ export function XenobiologyPublishReview({
           ) : null}
 
           <PublishButton disabled={false} />
+          <p className="text-xs text-muted-foreground">
+            This action registers discovery (if needed) and publishes only the fields above. It is not a
+            casual rename.
+          </p>
         </form>
       </section>
     </div>
