@@ -2,10 +2,12 @@ import { PageShell } from "@/components/layout/PageShell";
 import { CompanionAuthorizePanel } from "@/components/xenobiology/CompanionAuthorizePanel";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
 import styles from "@/components/xenobiology/xenobiology.module.css";
-import { requireApprovedAuth } from "@/lib/auth/session";
+import { auth, signOut } from "@/lib/auth";
+import { getSessionUser, isApprovedUser } from "@/lib/auth/session";
 import { validateAuthorizationRequest } from "@/lib/xenobiology/companion/auth";
 import { CompanionBridgeError } from "@/lib/xenobiology/companion/errors";
 import { isAllowedRedirectUri } from "@/lib/xenobiology/companion/client-registry";
+import { redirect } from "next/navigation";
 
 export const metadata = {
   title: "Authorize Xenobiome Forge Companion",
@@ -20,9 +22,56 @@ function readParam(params: Record<string, string | string[] | undefined>, key: s
   return value ?? "";
 }
 
+function buildAuthorizeReturnPath(params: Record<string, string | string[] | undefined>): string {
+  const qs = new URLSearchParams();
+  const keys = [
+    "client_id",
+    "redirect_uri",
+    "code_challenge",
+    "code_challenge_method",
+    "state",
+    "scope",
+    "device_instance_id",
+    "device_name",
+    "platform",
+  ];
+  for (const key of keys) {
+    const value = readParam(params, key);
+    if (value) qs.set(key, value);
+  }
+  // Never re-apply prompt=login after a successful fresh sign-in.
+  return `/xenobiology/companion/authorize?${qs.toString()}`;
+}
+
 export default async function CompanionAuthorizePage({ searchParams }: { searchParams: SearchParams }) {
-  await requireApprovedAuth();
   const params = await searchParams;
+  const forceLogin = readParam(params, "prompt") === "login";
+  const returnPath = buildAuthorizeReturnPath(params);
+  const loginUrl = `/login?callbackUrl=${encodeURIComponent(returnPath)}`;
+
+  const session = await auth();
+  const hasSession = Boolean(session?.user);
+
+  if (forceLogin && hasSession) {
+    // Companion linking always requires an explicit credential challenge in the browser.
+    await signOut({ redirectTo: loginUrl });
+  }
+
+  if (!hasSession && !forceLogin) {
+    redirect(loginUrl);
+  }
+  if (!hasSession && forceLogin) {
+    // After signOut redirect, or cold start with prompt=login and no cookie.
+    redirect(loginUrl);
+  }
+
+  const user = await getSessionUser();
+  if (!user) {
+    redirect(loginUrl);
+  }
+  if (!isApprovedUser(user)) {
+    redirect("/pending-approval");
+  }
 
   const request = {
     clientId: readParam(params, "client_id"),
@@ -55,7 +104,7 @@ export default async function CompanionAuthorizePage({ searchParams }: { searchP
         <XenobiologyHeader
           eyebrow="Companion Bridge"
           title="Field Terminal Authorization"
-          subtitle="Approve or deny Xenobiome Forge companion access."
+          subtitle="Sign in, then explicitly approve Xenobiome Forge companion access."
         />
         {errorMessage ? (
           <section className={`${styles.panel} ${styles.panelWarning} max-w-xl`}>
@@ -63,7 +112,10 @@ export default async function CompanionAuthorizePage({ searchParams }: { searchP
             <p className={styles.cardCopy}>{errorMessage}</p>
           </section>
         ) : (
-          <CompanionAuthorizePanel params={request} />
+          <CompanionAuthorizePanel
+            params={request}
+            signedInAs={user.name?.trim() || user.email}
+          />
         )}
       </XenobiologyShell>
     </PageShell>

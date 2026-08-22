@@ -6,18 +6,23 @@
 - `com.heathen.xenobiomeforge` (Xenobiome Forge Companion)
 - `com.hadeswatch.app` (legacy Capacitor shell, if still used)
 
-## Phase 8.5B status
+## Temporary debug App Link (Phase 8.5B QA)
 
-**Not production-ready.** SHA-256 fingerprints remain placeholders until a release signing identity is finalized.
+**Status:** Temporary debug association is intentional for live device QA.
 
-For controlled debug QA only, a temporary debug fingerprint may be added with explicit operator approval — it must not become the permanent production association.
+- Package: `com.heathen.xenobiomeforge`
+- Fingerprint: Android **debug** keystore SHA-256 used by local `assembleDebug` builds
+- This must **not** remain the permanent production association
+- Before public distribution, replace with the real **release** signing certificate SHA-256
 
-## Before enabling verified app links
+`com.hadeswatch.app` remains a placeholder until that product publishes a release cert.
 
-1. Finalize the signing certificate for the build distributed to users (release keystore preferred).
-2. Extract the certificate SHA-256 fingerprint (`./gradlew signingReport` on Android).
-3. Replace `PLACEHOLDER_REPLACE_WITH_RELEASE_SIGNING_CERT_SHA256` for the relevant package entry in `assetlinks.json`.
-4. Deploy Companion Bridge to production and verify:
+## Before enabling verified app links for release
+
+1. Build a signed release APK/AAB with the production keystore.
+2. Extract the release certificate SHA-256 fingerprint (`./gradlew signingReport`).
+3. Replace the debug fingerprint for `com.heathen.xenobiomeforge` in `assetlinks.json`.
+4. Deploy and verify:
 
    `https://hadeswatch.com/.well-known/assetlinks.json`
 

@@ -7,7 +7,13 @@ import {
 import { COMPANION_SCOPE_DEFINITIONS } from "@/lib/xenobiology/companion/scopes";
 import type { AuthorizationRequestParams } from "@/lib/xenobiology/companion/auth";
 
-export function CompanionAuthorizePanel({ params }: { params: AuthorizationRequestParams }) {
+export function CompanionAuthorizePanel({
+  params,
+  signedInAs,
+}: {
+  params: AuthorizationRequestParams;
+  signedInAs: string;
+}) {
   const scopes = params.scope?.trim()
     ? params.scope.trim().split(/\s+/)
     : Object.keys(COMPANION_SCOPE_DEFINITIONS);
@@ -21,6 +27,13 @@ export function CompanionAuthorizePanel({ params }: { params: AuthorizationReque
       <p className={styles.headerSubtitle}>Requesting access to your Hades Watch Xenobiology account.</p>
 
       <div className="mt-6 space-y-3 text-sm leading-relaxed">
+        <p className="font-medium">
+          Signed in as <span className="text-foreground">{signedInAs}</span>
+        </p>
+        <p className="text-muted-foreground">
+          Approving links this Android device only. You must tap Authorize Companion — browsing while
+          already logged in does not complete the link by itself.
+        </p>
         <p className="font-medium">This connection allows the companion to:</p>
         <ul className="list-disc space-y-2 pl-5">
           {scopes.map((scope) => (
