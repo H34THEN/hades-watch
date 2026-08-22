@@ -132,27 +132,27 @@ export function XenobiologyRecordDetailForm({
       <div className={`${styles.ctaRow} flex-wrap`}>
         {record.fullFingerprint ? (
           <Link href={`/xenobiology/record/${record.id}/publish`}>
-            <CommandButton>Prepare for Compendium</CommandButton>
+            <CommandButton>Review publication boundary</CommandButton>
           </Link>
         ) : null}
         {record.fullFingerprint && hasActivePublication ? (
           <Link href={`/compendium/specimen/${record.fullFingerprint}`}>
-            <CommandButton variant="outline">View Compendium Record</CommandButton>
+            <CommandButton>View in Compendium</CommandButton>
           </Link>
         ) : null}
         {hasActivePublication ? (
-          <CommandButton variant="outline" type="button" onClick={handleWithdraw}>
+          <CommandButton type="button" onClick={handleWithdraw}>
             Withdraw from Compendium
           </CommandButton>
         ) : null}
         <Link href="/xenobiology/my-records">
-          <CommandButton variant="outline">My Field Records</CommandButton>
+          <CommandButton>Private records</CommandButton>
         </Link>
-        <CommandButton variant="outline" type="button" onClick={handleArchive}>
-          Archive Record
+        <CommandButton type="button" onClick={handleArchive}>
+          Archive record
         </CommandButton>
-        <CommandButton variant="outline" type="button" onClick={handleDelete}>
-          Delete Record
+        <CommandButton type="button" onClick={handleDelete}>
+          Delete record
         </CommandButton>
       </div>
     </div>

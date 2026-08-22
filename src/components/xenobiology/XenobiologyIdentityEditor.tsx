@@ -77,10 +77,19 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
   return (
     <section className={`${styles.panel} space-y-4`}>
       <div>
-        <h2 className={styles.sectionTitle}>Structured Identity</h2>
+        <p className={styles.sectionLabel}>Identity</p>
+        <h2 className={styles.sectionTitle}>Structured identity</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Define stable machine identifiers for this specimen. Labels and working titles are never hashed.
+          Sealing commits deterministic provenance for this record — registration and publication remain
+          separate steps afterward.
         </p>
+        {!sealed && !locked ? (
+          <p className={styles.privacyCallout}>
+            Unsealed record: you can still revise identity-defining fields. Once sealed and later registered
+            into the Compendium, identity locks.
+          </p>
+        ) : null}
       </div>
 
       {sealed ? (

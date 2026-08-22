@@ -35,6 +35,7 @@ export default async function XenobiologyNamingPage({
           eyebrow={XENOBIOME_FORGE_EYEBROW}
           title="CANONICAL NAME PROPOSAL"
           subtitle={`${entityTypeLabel(context.entityType)} · ${context.displayFingerprint}`}
+          intro="Canonical naming is a moderated registry operation for sealed, registered identities — not a working-title rename. Display labels on private records remain separate."
         />
 
         <section className={`${styles.panel} my-6 space-y-4`}>
