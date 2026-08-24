@@ -64,7 +64,12 @@
     "db:seed:gl1tch-lexicon": "tsx prisma/scripts/seed-gl1tch-lexicon.ts",
     "generate:0rvcl3-deck": "tsx scripts/generate-0rvcl3-deck.ts",
     "deploy:verify": "bash scripts/verify-production-deploy.sh",
-    "test:xenobiology": "tsx scripts/test-xenobiology-fingerprint.ts && tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts && tsx scripts/test-xenobiology-registration.ts && tsx scripts/test-xenobiology-naming.ts && tsx scripts/test-xenobiology-integration.ts && tsx scripts/test-xenobiology-intelligence.ts && tsx scripts/test-xenobiology-companion.ts && tsx scripts/test-xenobiology-compendium-public.ts",
+    "test:xenobiology": "tsx scripts/test-xenobiology-fingerprint.ts && tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts && tsx scripts/test-xenobiology-registration.ts && tsx scripts/test-xenobiology-naming.ts && tsx scripts/test-xenobiology-integration.ts && tsx scripts/test-xenobiology-intelligence.ts && tsx scripts/test-xenobiology-companion.ts && tsx scripts/test-xenobiology-compendium-public.ts && tsx scripts/test-xenobiology-e2e-safety.ts",
+    "test:xenobiology:e2e": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/run.ts",
+    "test:xenobiology:e2e:headed": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/run.ts --headed",
+    "test:xenobiology:e2e:ui": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/run.ts --ui",
+    "test:xenobiology:e2e:seed": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/seed.ts",
+    "test:xenobiology:e2e:cleanup": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/cleanup.ts",
     "test:xenobiology:compendium": "tsx scripts/test-xenobiology-compendium-public.ts",
     "test:xenobiology:companion": "tsx scripts/test-xenobiology-companion.ts",
     "test:xenobiology:intelligence": "tsx scripts/test-xenobiology-intelligence.ts",
@@ -97,6 +102,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.55.0",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20.19.43",
