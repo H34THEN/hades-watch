@@ -142,6 +142,26 @@ Console / network policy: unexpected Xenobiology/framework console errors fail t
 
 Safety note: fixture writes still refuse `NODE_ENV=production` in the orchestrator process. Only the Next.js child server runs production mode, still pointed at the isolated E2E database — never production hosts or `hadeswatch_db`. The build child forces `NODE_ENV=production` so an orchestrator shell left in development mode cannot poison `next build`.
 
+## W3.6 release-candidate integration
+
+Release-candidate branch:
+
+```text
+release/xenobiology-w3.6-integration
+```
+
+Based on primary `master` with a `--no-ff` merge of `feature/xenobiology-production-browser-qa` (includes W3.5 + W3.5B lineage).
+
+Wallet concurrency regression (cross-cutting `ensureUserWallet` from W3.5B):
+
+```bash
+npm run test:economy:wallet
+```
+
+Runs against the isolated E2E database only. Asserts concurrent creates converge on one wallet, balances are not reset, and non-uniqueness errors are not swallowed.
+
+`AGENTS.md` retains the Next.js-generated agent-rules block (tool rewrites it on `next dev`); disposition for W3.6 is **retain**.
+
 ## CI
 
 No GitHub Actions workflow exists in this repository. **Local E2E is ready; CI E2E is deferred** until an isolated CI Postgres + Playwright browser install job is added.

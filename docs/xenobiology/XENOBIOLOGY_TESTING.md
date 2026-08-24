@@ -68,3 +68,11 @@ npm run test:xenobiology:e2e:production
 ```
 
 Builds Next with E2E `AUTH_URL`/`NEXTAUTH_URL`/`NEXT_PUBLIC_APP_URL`, serves the standalone production server (`node .next/standalone/server.js`, NODE_ENV=production, port 4173) against the isolated E2E database, then runs the full Chromium suite plus refresh/history/multi-tab hardening.
+
+Wallet concurrency (W3.6):
+
+```bash
+npm run test:economy:wallet
+```
+
+Isolated-DB regression for concurrent `ensureUserWallet` initialization.
