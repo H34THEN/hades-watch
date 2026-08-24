@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 import {
@@ -14,6 +13,10 @@ import {
 import { identityPayloadToEditorDefaults } from "@/lib/xenobiology/identity-editor-schema";
 import { entityTypeFromPrisma } from "@/lib/xenobiology/enums";
 import type { XenobiologyRecord } from "@/generated/prisma/client";
+
+/** Native control classes (same visual as ui/Input) without Base UI Field.Control. */
+const fieldControlClassName =
+  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 function SealButton({ locked }: { locked: boolean }) {
   const { pending } = useFormStatus();
@@ -30,30 +33,46 @@ function Field({
   defaultValue,
   required,
   hint,
+  remountKey,
 }: {
   id: string;
   label: string;
   defaultValue?: string;
   required?: boolean;
   hint?: string;
+  remountKey: string;
 }) {
+  const hintId = hint ? `${id}-hint` : undefined;
   return (
     <div className="space-y-2">
       <Label htmlFor={id} className="font-mono text-xs uppercase">
         {label}
       </Label>
-      <Input id={id} name={id} defaultValue={defaultValue} required={required} />
-      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+      <input
+        key={`${id}:${remountKey}`}
+        id={id}
+        name={id}
+        defaultValue={defaultValue ?? ""}
+        required={required}
+        aria-describedby={hintId}
+        className={fieldControlClassName}
+      />
+      {hint ? (
+        <p id={hintId} className="text-xs text-muted-foreground">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function TraitField({ defaultValue }: { defaultValue?: string }) {
+function TraitField({ defaultValue, remountKey }: { defaultValue?: string; remountKey: string }) {
   return (
     <Field
       id="traits"
       label="Stable Trait IDs"
       defaultValue={defaultValue}
+      remountKey={remountKey}
       hint="Comma-separated machine identifiers (e.g. bioluminescent, segmented_exoskeleton)."
     />
   );
@@ -73,6 +92,8 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
 
   const sealed = Boolean(record.fullFingerprint);
   const locked = record.identityLocked;
+  /** Remount uncontrolled fields when server identity state changes (avoids FieldControl defaultValue warnings). */
+  const remountKey = `${record.fullFingerprint ?? "unsealed"}:${record.identityLocked ? "locked" : "open"}`;
 
   return (
     <section className={`${styles.panel} space-y-4`}>
@@ -111,14 +132,15 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
       <form action={formAction} className="space-y-4">
         {entityType === "fauna" ? (
           <>
-            <Field id="entityKey" label="Species Key" defaultValue={defaults.entityKey} required />
-            <Field id="bodyPlan" label="Body Plan Marker" defaultValue={defaults.bodyPlan} required />
-            <Field id="metabolism" label="Metabolism Marker" defaultValue={defaults.metabolism} required />
-            <TraitField defaultValue={defaults.traits} />
+            <Field id="entityKey" label="Species Key" defaultValue={defaults.entityKey} required remountKey={remountKey} />
+            <Field id="bodyPlan" label="Body Plan Marker" defaultValue={defaults.bodyPlan} required remountKey={remountKey} />
+            <Field id="metabolism" label="Metabolism Marker" defaultValue={defaults.metabolism} required remountKey={remountKey} />
+            <TraitField defaultValue={defaults.traits} remountKey={remountKey} />
             <Field
               id="habitatMarkers"
               label="Habitat Markers"
               defaultValue={defaults.habitatMarkers}
+              remountKey={remountKey}
               hint="Comma-separated habitat marker IDs."
             />
           </>
@@ -126,29 +148,31 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
 
         {entityType === "flora" ? (
           <>
-            <Field id="entityKey" label="Species Key" defaultValue={defaults.entityKey} required />
+            <Field id="entityKey" label="Species Key" defaultValue={defaults.entityKey} required remountKey={remountKey} />
             <Field
               id="primaryProduction"
               label="Energy Source Marker"
               defaultValue={defaults.primaryProduction}
               required
+              remountKey={remountKey}
             />
-            <Field id="morphology" label="Morphology Marker" defaultValue={defaults.morphology} />
-            <Field id="substrate" label="Substrate Marker" defaultValue={defaults.substrate} />
-            <TraitField defaultValue={defaults.traits} />
+            <Field id="morphology" label="Morphology Marker" defaultValue={defaults.morphology} remountKey={remountKey} />
+            <Field id="substrate" label="Substrate Marker" defaultValue={defaults.substrate} remountKey={remountKey} />
+            <TraitField defaultValue={defaults.traits} remountKey={remountKey} />
           </>
         ) : null}
 
         {entityType === "biome" ? (
           <>
-            <Field id="entityKey" label="Biome Key" defaultValue={defaults.entityKey} required />
-            <Field id="atmosphere" label="Atmosphere Marker" defaultValue={defaults.atmosphere} />
-            <Field id="energyFlow" label="Energy Flow Marker" defaultValue={defaults.energyFlow} />
-            <Field id="substrate" label="Substrate Marker" defaultValue={defaults.substrate} />
+            <Field id="entityKey" label="Biome Key" defaultValue={defaults.entityKey} required remountKey={remountKey} />
+            <Field id="atmosphere" label="Atmosphere Marker" defaultValue={defaults.atmosphere} remountKey={remountKey} />
+            <Field id="energyFlow" label="Energy Flow Marker" defaultValue={defaults.energyFlow} remountKey={remountKey} />
+            <Field id="substrate" label="Substrate Marker" defaultValue={defaults.substrate} remountKey={remountKey} />
             <Field
               id="habitatMarkers"
               label="Environmental Markers"
               defaultValue={defaults.habitatMarkers}
+              remountKey={remountKey}
               hint="Comma-separated environmental marker IDs."
             />
           </>
@@ -156,29 +180,31 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
 
         {entityType === "planet" ? (
           <>
-            <Field id="worldKey" label="World Key" defaultValue={defaults.worldKey} required />
-            <Field id="atmosphere" label="Atmosphere Marker" defaultValue={defaults.atmosphere} required />
-            <Field id="starClass" label="Star Class Marker" defaultValue={defaults.starClass} />
-            <Field id="geology" label="Geology Marker" defaultValue={defaults.geology} />
-            <Field id="biosphere" label="Biosphere Marker" defaultValue={defaults.biosphere} />
+            <Field id="worldKey" label="World Key" defaultValue={defaults.worldKey} required remountKey={remountKey} />
+            <Field id="atmosphere" label="Atmosphere Marker" defaultValue={defaults.atmosphere} required remountKey={remountKey} />
+            <Field id="starClass" label="Star Class Marker" defaultValue={defaults.starClass} remountKey={remountKey} />
+            <Field id="geology" label="Geology Marker" defaultValue={defaults.geology} remountKey={remountKey} />
+            <Field id="biosphere" label="Biosphere Marker" defaultValue={defaults.biosphere} remountKey={remountKey} />
           </>
         ) : null}
 
         {entityType === "ecosystem" ? (
           <>
-            <Field id="entityKey" label="Ecosystem Key" defaultValue={defaults.entityKey} required />
+            <Field id="entityKey" label="Ecosystem Key" defaultValue={defaults.entityKey} required remountKey={remountKey} />
             <Field
               id="environmentKey"
               label="Environment Identity"
               defaultValue={defaults.environmentKey}
               required
+              remountKey={remountKey}
             />
-            <Field id="producers" label="Producer Set" defaultValue={defaults.producers} hint="Comma-separated producer IDs." />
-            <Field id="links" label="Ecological Links" defaultValue={defaults.links} hint="Comma-separated link IDs." />
+            <Field id="producers" label="Producer Set" defaultValue={defaults.producers} remountKey={remountKey} hint="Comma-separated producer IDs." />
+            <Field id="links" label="Ecological Links" defaultValue={defaults.links} remountKey={remountKey} hint="Comma-separated link IDs." />
             <Field
               id="interactionMarkers"
               label="Interaction Markers"
               defaultValue={defaults.interactionMarkers}
+              remountKey={remountKey}
               hint="Comma-separated interaction marker IDs."
             />
           </>
@@ -186,15 +212,16 @@ export function XenobiologyIdentityEditor({ record }: { record: XenobiologyRecor
 
         {entityType === "clade" ? (
           <>
-            <Field id="cladeKey" label="Clade Key" defaultValue={defaults.cladeKey} required />
+            <Field id="cladeKey" label="Clade Key" defaultValue={defaults.cladeKey} required remountKey={remountKey} />
             <Field
               id="lineage"
               label="Lineage Sequence"
               defaultValue={defaults.lineage}
               required
+              remountKey={remountKey}
               hint="Comma-separated ordered lineage reference IDs."
             />
-            <TraitField defaultValue={defaults.traits} />
+            <TraitField defaultValue={defaults.traits} remountKey={remountKey} />
           </>
         ) : null}
 
