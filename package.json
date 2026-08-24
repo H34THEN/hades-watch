@@ -70,6 +70,8 @@
     "test:xenobiology:e2e:ui": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/run.ts --ui",
     "test:xenobiology:e2e:seed": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/seed.ts",
     "test:xenobiology:e2e:cleanup": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/cleanup.ts",
+    "test:xenobiology:e2e:production": "XENOBIOLOGY_E2E=1 tsx scripts/xenobiology-e2e/run-production.ts",
+    "test:xenobiology:e2e:production:skip-build": "XENOBIOLOGY_E2E=1 XENOBIOLOGY_E2E_SKIP_BUILD=1 tsx scripts/xenobiology-e2e/run-production.ts",
     "test:xenobiology:compendium": "tsx scripts/test-xenobiology-compendium-public.ts",
     "test:xenobiology:companion": "tsx scripts/test-xenobiology-companion.ts",
     "test:xenobiology:intelligence": "tsx scripts/test-xenobiology-intelligence.ts",

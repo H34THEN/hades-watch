@@ -108,20 +108,29 @@ export function resolveE2EEnv(env: NodeJS.ProcessEnv = process.env): SafeE2EEnv 
     databaseUrl,
     baseUrl,
     authSecret,
-    authUrl: env.AUTH_URL?.trim() || baseUrl,
-    appUrl: env.NEXT_PUBLIC_APP_URL?.trim() || baseUrl,
+    // Always align auth/app URLs with the Playwright origin. Inheriting a
+    // developer .env AUTH_URL (often http://localhost:3000) breaks production-like
+    // CSP + next-auth client redirects when the suite serves on :4173.
+    authUrl: baseUrl,
+    appUrl: baseUrl,
   };
 }
 
-export function e2eWebServerEnv(safe: SafeE2EEnv): NodeJS.ProcessEnv {
+export function e2eWebServerEnv(
+  safe: SafeE2EEnv,
+  options: { mode?: "development" | "production" } = {},
+): NodeJS.ProcessEnv {
+  const mode = options.mode ?? "development";
   return {
     ...process.env,
-    NODE_ENV: "development",
+    NODE_ENV: mode,
     XENOBIOLOGY_E2E: "1",
     DATABASE_URL: safe.databaseUrl,
     AUTH_SECRET: safe.authSecret,
-    AUTH_URL: safe.baseUrl,
-    NEXT_PUBLIC_APP_URL: safe.baseUrl,
+    AUTH_URL: safe.authUrl || safe.baseUrl,
+    // next-auth/react inlines NEXTAUTH_URL into the client bundle (AUTH_URL alone is not enough).
+    NEXTAUTH_URL: safe.authUrl || safe.baseUrl,
+    NEXT_PUBLIC_APP_URL: safe.appUrl || safe.baseUrl,
     RATE_LIMIT_ENABLED: "false",
     PLAYWRIGHT_BASE_URL: safe.baseUrl,
   };

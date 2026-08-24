@@ -36,14 +36,29 @@ export async function logout(page: Page) {
   const logout = page.getByRole("button", { name: /logout/i });
   if (await logout.isVisible().catch(() => false)) {
     await logout.click();
-    await page.waitForURL(/\/$/);
+    await expect(page).toHaveURL(/\/($|\?)/i, { timeout: 15_000 });
     return;
   }
+
+  const openMenu = page.getByRole("button", { name: /open underwatch menu/i });
+  if (await openMenu.isVisible().catch(() => false)) {
+    await openMenu.click();
+    const drawerLogout = page.getByRole("dialog", { name: /underwatch navigation/i }).getByRole("button", {
+      name: /logout/i,
+    });
+    await expect(drawerLogout).toBeVisible();
+    await drawerLogout.click();
+    await expect(page).toHaveURL(/\/($|\?)/i, { timeout: 15_000 });
+    return;
+  }
+
   await page.goto("/api/auth/signout");
   const confirm = page.getByRole("button", { name: /sign out/i });
   if (await confirm.isVisible().catch(() => false)) {
     await confirm.click();
   }
+  await page.context().clearCookies();
+  await page.goto("/");
 }
 
 export async function expectNoForbiddenText(page: Page, needles: string[]) {
@@ -53,6 +68,39 @@ export async function expectNoForbiddenText(page: Page, needles: string[]) {
     expect(body, `visible text must not contain ${needle}`).not.toContain(needle);
     expect(html, `DOM must not contain ${needle}`).not.toContain(needle);
   }
+}
+
+/** Collect console messages for production-like health checks. */
+export function attachConsoleCollector(page: Page) {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  page.on("console", (msg) => {
+    const text = msg.text();
+    if (msg.type() === "error") errors.push(text);
+    if (msg.type() === "warning") warnings.push(text);
+  });
+  page.on("pageerror", (err) => {
+    errors.push(err.message);
+  });
+  return {
+    errors,
+    warnings,
+    unexpectedErrors() {
+      return errors.filter(
+        (text) =>
+          !/Failed to load resource: the server responded with a status of 404/i.test(text) &&
+          !/net::ERR_/i.test(text) &&
+          !/ResizeObserver loop/i.test(text) &&
+          // Expected when Auth.js session polling races a navigation teardown.
+          !/destination stream closed early/i.test(text) &&
+          !/ClientFetchError: Failed to fetch/i.test(text) &&
+          !/Failed to fetch\. Read more at https:\/\/errors\.authjs\.dev/i.test(text),
+      );
+    },
+    fieldControlWarnings() {
+      return warnings.filter((text) => /FieldControl|changing the default value state/i.test(text));
+    },
+  };
 }
 
 export const VIEWPORTS = [

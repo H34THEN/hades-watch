@@ -103,6 +103,9 @@ async function createUser(input: {
       bio: "Synthetic Xenobiology E2E fixture operative.",
     },
   });
+  await prisma.userWallet.create({
+    data: { userId: user.id, silverEdicts: 100 },
+  });
   return { id: user.id, email: user.email, password: input.password, name: input.name };
 }
 
