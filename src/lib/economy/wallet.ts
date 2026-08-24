@@ -1,13 +1,22 @@
 import type { UserWallet } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { DEFAULT_STARTING_SILVER } from "@/lib/economy/edicts";
 import { prisma } from "@/lib/prisma";
 
 export async function ensureUserWallet(userId: string): Promise<UserWallet> {
-  return prisma.userWallet.upsert({
-    where: { userId },
-    create: { userId, silverEdicts: DEFAULT_STARTING_SILVER },
-    update: {},
-  });
+  const existing = await prisma.userWallet.findUnique({ where: { userId } });
+  if (existing) return existing;
+  try {
+    return await prisma.userWallet.create({
+      data: { userId, silverEdicts: DEFAULT_STARTING_SILVER },
+    });
+  } catch (error) {
+    // Concurrent first-login / parallel RSC can race on create; treat as idempotent.
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return prisma.userWallet.findUniqueOrThrow({ where: { userId } });
+    }
+    throw error;
+  }
 }
 
 export async function getUserWallet(userId: string): Promise<UserWallet> {

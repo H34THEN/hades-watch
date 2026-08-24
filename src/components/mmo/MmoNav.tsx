@@ -11,6 +11,7 @@ const links = [
   { href: "/mmo/missions", label: "Missions" },
   { href: "/mmo/dice", label: "Dice" },
   { href: "/ciphers", label: "Ciphers" },
+  { href: "/compendium", label: "Compendium" },
 ];
 
 export function MmoNav({ active }: { active?: string }) {

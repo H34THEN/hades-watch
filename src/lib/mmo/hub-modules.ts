@@ -440,6 +440,22 @@ const modules: HubModuleDefinition[] = [
     ctaLabel: "Browse Lore",
   },
   {
+    slug: "xenobiology-compendium",
+    title: "Xenobiology Compendium",
+    eyebrow: "Archive",
+    description:
+      "Public archive of registered worlds, organisms, ecosystems, naming claims, and discoverer records.",
+    emptyState: "No public signals have entered this archive yet.",
+    route: "/compendium",
+    routeExists: true,
+    status: "live",
+    accessLevel: "public",
+    factionAssociations: ["Dead Index", "Oracular Circuit"],
+    badgeHooks: ["xenobiology-scout"],
+    loreHooks: ["living-worlds-archive"],
+    ctaLabel: "Enter Compendium",
+  },
+  {
     slug: "signal-player",
     title: "Signal Player",
     eyebrow: "Signals",
@@ -665,6 +681,7 @@ export const HUB_SECTIONS: HubSectionDefinition[] = [
       "state-of-affairs",
       "ghost-in-tech",
       "lore-index",
+      "xenobiology-compendium",
     ],
   },
   {

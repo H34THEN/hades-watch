@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "body_bilateral", "label": "Bilateral Symmetry", "weight": 350 },
+    { "id": "body_radial", "label": "Radial Symmetry", "weight": 180 },
+    { "id": "body_segmented", "label": "Segmented Body", "weight": 220 },
+    { "id": "body_hydroid", "label": "Hydroid Form", "weight": 140 },
+    { "id": "body_colonial", "label": "Colonial Aggregate", "weight": 110 }
+  ]
+}

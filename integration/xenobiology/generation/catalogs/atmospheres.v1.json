@@ -1,0 +1,11 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "atmo_earthlike", "label": "Earth-like Mix", "weight": 300, "oxygenAvailable": true, "pressure": "moderate", "density": "moderate" },
+    { "id": "atmo_dense", "label": "Dense Atmosphere", "weight": 200, "oxygenAvailable": true, "pressure": "high", "density": "dense" },
+    { "id": "atmo_thin", "label": "Thin Atmosphere", "weight": 180, "oxygenAvailable": false, "pressure": "low", "density": "thin" },
+    { "id": "atmo_methane_rich", "label": "Methane-rich", "weight": 120, "oxygenAvailable": false, "pressure": "moderate", "density": "moderate" },
+    { "id": "atmo_co2_dominant", "label": "CO2-dominant", "weight": 150, "oxygenAvailable": false, "pressure": "moderate", "density": "moderate" },
+    { "id": "atmo_near_vacuum", "label": "Near Vacuum", "weight": 80, "oxygenAvailable": false, "pressure": "trace", "density": "near_vacuum" }
+  ]
+}

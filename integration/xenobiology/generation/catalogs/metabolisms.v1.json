@@ -1,0 +1,10 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "metabolism_aerobic", "label": "Aerobic", "weight": 300, "requiresOxygen": true },
+    { "id": "metabolism_anaerobic", "label": "Anaerobic", "weight": 200, "requiresOxygen": false },
+    { "id": "metabolism_chemosynthetic", "label": "Chemosynthetic", "weight": 180, "requiresOxygen": false },
+    { "id": "metabolism_phototrophic", "label": "Phototrophic", "weight": 220, "requiresOxygen": false },
+    { "id": "metabolism_hybrid", "label": "Hybrid Metabolism", "weight": 120, "requiresOxygen": false }
+  ]
+}

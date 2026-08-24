@@ -1,0 +1,119 @@
+{
+  "generatorVersion": "xenobiology.generator.v1",
+  "vectors": [
+    {
+      "id": "fauna-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-fauna-speculative",
+        "scienceMode": "speculative",
+        "target": "fauna"
+      },
+      "expectedRecipeHash": "3d8ab1c0b97721780314d07b2398ad460ad30de1ada128f4ba67317d388d1335",
+      "expectedBodyPlan": "body_radial"
+    },
+    {
+      "id": "flora-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-flora-speculative",
+        "scienceMode": "speculative",
+        "target": "flora"
+      },
+      "expectedRecipeHash": "e6016585dd0fcf287d3ed1725598221290d1c10880bd3b9c3ba9b0f185f7f0d4",
+      "expectedPrimaryProduction": "producer_photosynthetic"
+    },
+    {
+      "id": "biome-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-biome-speculative",
+        "scienceMode": "speculative",
+        "target": "biome"
+      },
+      "expectedRecipeHash": "2fae58362789a9d45f160d454a82cbb631758e7199889dcffe693dda25d753cd"
+    },
+    {
+      "id": "planet-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-planet-speculative",
+        "scienceMode": "speculative",
+        "target": "planet"
+      },
+      "expectedRecipeHash": "681c80dec781ad7d87bb3167661470a4a9d4e856a1abe153890810d9d26e247b"
+    },
+    {
+      "id": "ecosystem-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-ecosystem-speculative",
+        "scienceMode": "speculative",
+        "target": "ecosystem"
+      },
+      "expectedRecipeHash": "418178ca454522bc6162a33d11d822c089ea1d2d173a188a1a9397c5284d2106"
+    },
+    {
+      "id": "clade-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-clade-speculative",
+        "scienceMode": "speculative",
+        "target": "clade"
+      },
+      "expectedRecipeHash": "028f6648eaf78ec6ce3d42a54bad91ac30fb23b80a43a6a5e40106f1f195eaa0"
+    },
+    {
+      "id": "biosphere-default-speculative",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-biosphere-speculative",
+        "scienceMode": "speculative",
+        "target": "biosphere"
+      },
+      "expectedRecipeHash": "88640dcbffe9ba11637f11fa3181c9aff3efa1cd713c6b0af6d2a70ae446f238"
+    },
+    {
+      "id": "conservative-fauna",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-fauna-conservative",
+        "scienceMode": "conservative",
+        "target": "fauna"
+      },
+      "expectedRecipeHash": "1f769f20fc89769127af22af81f3be268b45d7795b1edf195eac62a36f56bc78"
+    },
+    {
+      "id": "wild-fauna",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "vector-fauna-wild",
+        "scienceMode": "wild",
+        "target": "fauna"
+      },
+      "expectedRecipeHash": "11fc59bc8d93a06d4aa305310a63f678370563b5a8e7105498bf53cc3b5f7d77"
+    },
+    {
+      "id": "trait-lock-body-plan",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "reroll-lock-test",
+        "scienceMode": "speculative",
+        "target": "fauna",
+        "locks": ["bodyPlan"],
+        "context": { "biome": { "bodyPlan": "body_segmented" } }
+      },
+      "expectedBodyPlan": "body_segmented"
+    },
+    {
+      "id": "unicode-text-seed",
+      "recipe": {
+        "generatorVersion": "xenobiology.generator.v1",
+        "seed": "café-xeno-🔬",
+        "scienceMode": "speculative",
+        "target": "fauna"
+      },
+      "deterministic": true
+    }
+  ]
+}

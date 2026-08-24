@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "sensory": [
+    { "id": "sense_visible_vision", "label": "Visible-spectrum Vision", "weight": 250 },
+    { "id": "sense_chemical_gradient", "label": "Chemical Gradient Sensing", "weight": 220 },
+    { "id": "sense_acoustic", "label": "Acoustic Sensing", "weight": 180 },
+    { "id": "sense_vibration", "label": "Substrate Vibration", "weight": 160 },
+    { "id": "sense_polarization", "label": "Polarization Sensitivity", "weight": 90 },
+    { "id": "sense_electroreception", "label": "Electroreception", "weight": 80 },
+    { "id": "sense_thermal", "label": "Thermal Gradient", "weight": 100 }
+  ],
+  "microhabitats": [
+    { "id": "niche_canopy", "label": "Canopy Analogue", "weight": 150 },
+    { "id": "niche_substrate", "label": "Substrate Interface", "weight": 180 },
+    { "id": "niche_shallow_margin", "label": "Shallow Solvent Margin", "weight": 160 },
+    { "id": "niche_vent_field", "label": "Vent Field", "weight": 120 },
+    { "id": "niche_deep_sediment", "label": "Deep Sediment", "weight": 110 },
+    { "id": "niche_exposed_ridge", "label": "Exposed Ridge", "weight": 100 }
+  ],
+  "pigments": [
+    { "id": "pigment_chlorophyll_analogue", "label": "Chlorophyll Analogue", "weight": 200 },
+    { "id": "pigment_carotenoid_analogue", "label": "Carotenoid Analogue", "weight": 180 },
+    { "id": "pigment_phycobilin_analogue", "label": "Phycobilin Analogue", "weight": 140 },
+    { "id": "pigment_black_absorber", "label": "Broad Absorber", "weight": 100 },
+    { "id": "pigment_reflective_silver", "label": "Reflective Silver", "weight": 80 }
+  ],
+  "interactions": [
+    { "id": "interaction_predation", "label": "Predation", "weight": 200 },
+    { "id": "interaction_herbivory", "label": "Herbivory", "weight": 220 },
+    { "id": "interaction_mutualism", "label": "Mutualism", "weight": 150 },
+    { "id": "interaction_competition", "label": "Competition", "weight": 180 },
+    { "id": "interaction_decomposition", "label": "Decomposition", "weight": 160 },
+    { "id": "interaction_dispersal", "label": "Dispersal Symbiosis", "weight": 90 }
+  ]
+}

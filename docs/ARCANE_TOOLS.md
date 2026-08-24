@@ -15,6 +15,12 @@ Private utilities and companion systems for approved operatives.
 - **SIGILVEIN** — `/arcane-tools/sigilvein` — Elder Futhark rune scanner, glyph archive, Daily Glyph, Signal Ledger, private signal casting (reflective tool, not prophecy)
 - **ASCLEPIAN ATLAS** — `/arcane-tools/asclepian-atlas` — private full-body check-ins, sensation mapping, body signal journal (**not diagnosis**; standalone from CIRCE)
 - **K0R34D3R** — `/arcane-tools/k0r34d3r` — RSVP focused reading for pasted text, PDFs, EPUBs, article links, and a private 5-item reader shelf
+- **XENOBIOME FORGE** — `/xenobiology` (alias `/arcane-tools/xenobiome-forge`) — Underwatch Xenobiology Field Terminal: chart worlds, draft specimen dossiers, prepare Compendium publication (**private by default**)
+
+## Xenobiology / field science
+
+- XENOBIOME FORGE — see `docs/xenobiology/XENOBIOLOGY_PRODUCT_SPEC.md`, `docs/xenobiology/XENOBIOLOGY_ARCHITECTURE.md`, `docs/xenobiology/XENOBIOLOGY_PRIVACY.md`
+- Public Compendium — `/compendium` (MMO navigation)
 
 ## Body tracking
 
@@ -46,4 +52,4 @@ Tool list is centralized in `src/lib/arcane-tools/registry.ts`:
 - `getArcaneToolsForHub()` — `/arcane-tools` hub cards
 - `getArcaneToolsForHomepage()` — homepage quick links
 
-Active nav tools (2026-07-12): Arcane Tools Hub, CIRCE, SIGILVEIN, 0RVCL3, AUXILIARY PANZER, GL1TCH LEXICON, ASCLEPIAN ATLAS, K0R34D3R.
+Active nav tools (2026-08-21): Arcane Tools Hub, CIRCE, SIGILVEIN, 0RVCL3, AUXILIARY PANZER, GL1TCH LEXICON, ASCLEPIAN ATLAS, K0R34D3R, XENOBIOME FORGE.

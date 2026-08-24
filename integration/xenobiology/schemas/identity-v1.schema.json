@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hadeswatch.com/integration/xenobiology/schemas/identity-v1.schema.json",
+  "title": "Xenobiology Identity Envelope v1",
+  "type": "object",
+  "required": ["schema", "entityType", "identity"],
+  "additionalProperties": false,
+  "properties": {
+    "schema": { "const": "xenobiology.identity.v1" },
+    "entityType": {
+      "enum": ["fauna", "flora", "biome", "planet", "ecosystem", "clade"]
+    },
+    "identity": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "locomotion_walking", "label": "Walking", "weight": 300, "requiresAtmosphere": "moderate" },
+    { "id": "locomotion_swimming", "label": "Swimming", "weight": 250, "requiresAtmosphere": "any" },
+    { "id": "locomotion_burrowing", "label": "Burrowing", "weight": 180, "requiresAtmosphere": "any" },
+    { "id": "locomotion_gliding", "label": "Gliding", "weight": 120, "requiresAtmosphere": "moderate" },
+    { "id": "locomotion_flight_powered", "label": "Powered Flight", "weight": 90, "requiresAtmosphere": "dense" },
+    { "id": "locomotion_buoyant_float", "label": "Buoyant Floating", "weight": 100, "requiresAtmosphere": "dense" },
+    { "id": "locomotion_sessile", "label": "Sessile / Anchored", "weight": 160, "requiresAtmosphere": "any" },
+    { "id": "locomotion_hopping", "label": "Hopping", "weight": 140, "requiresAtmosphere": "moderate" }
+  ]
+}

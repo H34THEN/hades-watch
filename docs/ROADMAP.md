@@ -283,6 +283,44 @@
 - **Deploy:** see [DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md](DEPLOYMENT_MIGRATION_REPAIR_20260629220000.md), [arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md](arcane-tools/ASCLEPIAN_ATLAS_DEPLOYMENT_CHECK.md)
 - **Docs:** [arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md](arcane-tools/ASCLEPIAN_ATLAS_FULL_BODY_CHECK_IN.md)
 
+## Xenobiology Phase 2 — Fingerprint + Private Records (in progress)
+
+- **Migration:** `20260821100000_xenobiology_discovery_foundation`
+- **Fingerprint protocol v1** — SHA-256, NFC, deterministic canonicalization
+- **Private field records** — `/xenobiology/new`, `/xenobiology/my-records`, `/xenobiology/record/[id]`
+- **Registry foundation** — `XenobiologyRegistryEntry` (global fingerprint uniqueness), `XenobiologyDiscoveryClaim`
+- **Tests:** `npm run test:xenobiology`
+- **Next:** Atomic first-discovery registration + Compendium publication (Phase 3)
+
+## Xenobiology Phase 1 — Foundation (complete)
+
+- **XENOBIOME FORGE** — `/xenobiology` — Arcane field terminal (approved users); private-by-default copy; Reliquary boundary
+- **XENOBIOLOGY COMPENDIUM** — `/compendium` — public archive foundation; six category scaffolds
+- Shared domain: `src/lib/xenobiology/`
+- Capabilities API: `GET /api/xenobiology/v1/capabilities`
+- **No Prisma migration** in Phase 1 (UX + contracts before schema freeze)
+- Docs: `docs/xenobiology/*`, `integration/xenobiology/`
+- **Next:** Fingerprint protocol + Prisma discovery foundation (Phase 2)
+
+## Underwatch Intelligence Phase 1A — EID0LON scaffolding (complete)
+
+- **EID0LON** — `/arcane-tools/eidolon`
+- Shared domain: `src/lib/ai/` (agents, skills, templates, providers)
+- API: `/api/ai/v1/*`
+
+## Underwatch Intelligence Phase 1B — Live Ollama gateway (complete)
+
+- Qwen3 4B Instruct 2507 default; reasoning + creative profiles retained
+- Buffered streaming, FIFO generation queue, model discovery, normalized errors
+- Admin diagnostics: `/admin/intelligence` (read-only)
+- **Next:** permissioned tool contracts (Phase 6 Xenobiology integration)
+
+## Xenobiology Phase 7 — Companion Bridge (complete on branch)
+
+- PKCE authorization + opaque tokens + device sessions
+- Revision-based private record sync + generator provenance sync
+- **Next:** Phase 8 Native Android companion port + offline-first sync client
+
 ## Future Lore
 
 Planned archive entries and mission chains from the origin dossier:

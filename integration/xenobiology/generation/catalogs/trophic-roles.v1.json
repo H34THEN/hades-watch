@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "trophic_primary_producer", "label": "Primary Producer", "weight": 200 },
+    { "id": "trophic_grazer", "label": "Grazer", "weight": 180 },
+    { "id": "trophic_filter_feeder", "label": "Filter Feeder", "weight": 140 },
+    { "id": "trophic_predator", "label": "Predator", "weight": 160 },
+    { "id": "trophic_scavenger", "label": "Scavenger", "weight": 120 },
+    { "id": "trophic_detritivore", "label": "Detritivore", "weight": 130 },
+    { "id": "trophic_omnivore", "label": "Omnivore", "weight": 150 },
+    { "id": "trophic_parasite", "label": "Parasite", "weight": 70 }
+  ]
+}

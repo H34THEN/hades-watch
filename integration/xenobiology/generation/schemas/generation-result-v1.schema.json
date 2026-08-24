@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xenobiology.generation-result.v1",
+  "type": "object",
+  "required": ["schema", "generatorVersion", "recipe", "recipeHash", "entityType", "provenance"],
+  "additionalProperties": true,
+  "properties": {
+    "schema": { "const": "xenobiology.generation-result.v1" },
+    "generatorVersion": { "const": "xenobiology.generator.v1" },
+    "recipe": { "type": "object" },
+    "recipeHash": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "entityType": { "type": "string" },
+    "identityCandidate": { "type": "object" },
+    "provenance": { "type": "object" }
+  }
+}

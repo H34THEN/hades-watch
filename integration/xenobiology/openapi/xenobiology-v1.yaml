@@ -1,0 +1,215 @@
+openapi: 3.1.0
+info:
+  title: Hades Watch Xenobiology API
+  version: 1.0.0
+  description: |
+    Live Xenobiology website API (Phase 3–7). Companion PKCE authorization and revisioned sync are active under `/companion/*`. Field Encounter verification is not active.
+servers:
+  - url: /api/xenobiology/v1
+paths:
+  /capabilities:
+    get:
+      summary: Public capability and feature flags
+      responses:
+        "200":
+          description: Capability payload
+  /discovery/register:
+    post:
+      summary: Register discovery and publish observation (session auth)
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DiscoveryRegisterRequest"
+      responses:
+        "200": { description: Registration outcome }
+        "429": { description: Rate limited }
+  /discovery/resolve/{fullFingerprint}:
+    get:
+      summary: Resolve public registry entry by full SHA-256 fingerprint
+      parameters:
+        - in: path
+          name: fullFingerprint
+          required: true
+          schema: { type: string, pattern: "^[0-9a-f]{64}$" }
+      responses:
+        "200": { description: Public registry resolution }
+        "404": { description: Not found }
+  /compendium:
+    get:
+      summary: List active public Compendium publications
+      parameters:
+        - in: query
+          name: entityType
+          schema: { type: string }
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer }
+      responses:
+        "200": { description: Paginated compendium records }
+  /registry/{registryEntryId}/naming/proposals:
+    get:
+      summary: Public naming state for a registry identity
+      parameters:
+        - in: path
+          name: registryEntryId
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Canonical naming public state }
+    post:
+      summary: Submit canonical naming proposal (first discoverer, session auth)
+      parameters:
+        - in: path
+          name: registryEntryId
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NamingProposalRequest"
+      responses:
+        "200": { description: Proposal submitted (pending review) }
+        "403": { description: Not eligible }
+  /generation/manifest:
+    get:
+      summary: Public generation engine manifest (catalog checksums, versions)
+      responses:
+        "200": { description: Generation manifest }
+  /generation/generate:
+    post:
+      summary: Run deterministic synthesis (approved session auth required)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerationRequest"
+      responses:
+        "200": { description: Generation result envelope v1 }
+        "401": { description: Authentication required }
+        "429": { description: Rate limited }
+  /generation/validate:
+    post:
+      summary: Validate generation recipe and return recipe hash (session auth)
+      responses:
+        "200": { description: Valid recipe }
+        "400": { description: Invalid recipe }
+  /companion/manifest:
+    get:
+      summary: Public companion bridge manifest (versions, limits, catalog checksums)
+      responses:
+        "200": { description: Companion manifest v1 }
+  /companion/token:
+    post:
+      summary: Exchange authorization code or refresh companion tokens (PKCE)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grant_type]
+              properties:
+                grant_type: { type: string, enum: [authorization_code, refresh_token] }
+                client_id: { type: string }
+                code: { type: string }
+                redirect_uri: { type: string }
+                code_verifier: { type: string }
+                refresh_token: { type: string }
+      responses:
+        "200": { description: Bearer access + rotating refresh token }
+        "400": { description: Invalid grant }
+        "401": { description: Invalid or expired token }
+  /companion/revoke:
+    post:
+      summary: Revoke current companion session
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Session revoked }
+  /companion/sync:
+    get:
+      summary: Pull revisioned sync changes
+      security: [{ companionBearer: [] }]
+      parameters:
+        - in: query
+          name: cursor
+          schema: { type: string }
+        - in: query
+          name: limit
+          schema: { type: integer, maximum: 100 }
+      responses:
+        "200": { description: Sync pull page }
+  /companion/sync/push:
+    post:
+      summary: Push bounded sync mutation batch
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Mutation results }
+        "409": { description: Sync conflict }
+  /companion/generation/verify:
+    post:
+      summary: Verify generator/recipe parity (companion scope)
+      security: [{ companionBearer: [] }]
+      responses:
+        "200": { description: Compatibility result }
+components:
+  securitySchemes:
+    companionBearer:
+      type: http
+      scheme: bearer
+      description: Opaque Xenobiome Forge companion access token
+  schemas:
+    DiscoveryRegisterRequest:
+      type: object
+      required: [recordId, fullFingerprint, idempotencyKey, publication]
+      properties:
+        recordId: { type: string }
+        fullFingerprint: { type: string, pattern: "^[0-9a-f]{64}$" }
+        idempotencyKey: { type: string }
+        publication:
+          type: object
+          required: [publicTitle, publicationConsent, attributionConsent]
+          properties:
+            publicTitle: { type: string }
+            publicSummary: { type: string }
+            publicFieldNote: { type: string }
+            publicationConsent: { const: true }
+            attributionConsent: { const: true }
+    NamingProposalRequest:
+      type: object
+      required: [commonName]
+      properties:
+        commonName: { type: string, minLength: 2, maxLength: 80 }
+        scientificName: { type: string, maxLength: 120 }
+        pronunciation: { type: string, maxLength: 160 }
+        proposalNote: { type: string, maxLength: 1000 }
+    CanonicalName:
+      type: object
+      properties:
+        commonName: { type: string, nullable: true }
+        scientificName: { type: string, nullable: true }
+        pronunciation: { type: string, nullable: true }
+        publicState:
+          type: string
+          enum: [unnamed, pending_review, named]
+    GenerationRequest:
+      type: object
+      properties:
+        seed: { type: string }
+        scienceMode: { type: string, enum: [conservative, speculative, wild] }
+        target:
+          type: string
+          enum: [planet, biome, flora, fauna, ecosystem, clade, biosphere]
+        constraints: { type: object, additionalProperties: { type: string } }
+        locks: { type: array, items: { type: string } }

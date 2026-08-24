@@ -55,6 +55,12 @@ export const NAV_GROUPS: NavGroupConfig[] = [
       { href: "/mmo/character", label: "Character", access: "approved" },
       { href: "/ciphers", label: "Ciphers", access: "approved" },
       { href: "/dead-drops", label: "Dead Drops", access: "approved" },
+      {
+        href: "/compendium",
+        label: "Compendium",
+        access: "open",
+        description: "Registered worlds, species, ecosystems, naming claims, and discoverer records.",
+      },
     ],
   },
   {
@@ -183,7 +189,8 @@ export function getActiveNavSection(pathname: string): NavSectionId | null {
   if (
     pathname.startsWith("/mmo") ||
     pathname.startsWith("/ciphers") ||
-    pathname.startsWith("/dead-drops")
+    pathname.startsWith("/dead-drops") ||
+    pathname.startsWith("/compendium")
   ) {
     return "mmo";
   }
@@ -196,7 +203,7 @@ export function getActiveNavSection(pathname: string): NavSectionId | null {
   if (pathname.startsWith("/archive")) {
     return "archive";
   }
-  if (pathname.startsWith("/arcane-tools")) {
+  if (pathname.startsWith("/arcane-tools") || pathname.startsWith("/xenobiology")) {
     return "arcane";
   }
   if (pathname === "/profile" || pathname.startsWith("/profile/") || pathname.startsWith("/pending-approval")) {

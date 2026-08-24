@@ -42,6 +42,16 @@ Implementation follows **`docs/MMO_HUB_EXPANSION_LORE.md`** as the canonical lor
 | `src/app/mmo/page.tsx` | Replaced compact hub with expanded command dashboard |
 | `src/components/mmo/MmoNav.tsx` | Added Ciphers nav link |
 
+| Lore Index / Unlocks | `/archive/lore` |
+| Xenobiology Compendium | `/compendium` |
+
+## Xenobiology (Phase 1)
+
+- MMO nav: Compendium link in `src/lib/navigation/config.ts`
+- MMO hub: `xenobiology-compendium` module in Archive section
+- Arcane: XENOBIOME FORGE in `src/lib/arcane-tools/registry.ts` → `/xenobiology`
+- See `docs/xenobiology/XENOBIOLOGY_STATUS.md`
+
 ## Modules — Live (linked)
 
 | Module | Route |

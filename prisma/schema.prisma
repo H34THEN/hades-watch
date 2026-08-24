@@ -358,6 +358,16 @@ model User {
   asclepianAtlasSettings       AsclepianAtlasSettings?
   asclepianAtlasExports        AsclepianAtlasExport[]
   k0r34d3rReadingItems         K0R34D3RReadingItem[]
+  xenobiologyRecords           XenobiologyRecord[]
+  xenobiologyDiscoveryClaims   XenobiologyDiscoveryClaim[]
+  xenobiologyPublications      XenobiologyPublication[]
+  xenobiologyIdempotencyKeys   XenobiologyIdempotencyKey[]
+  xenobiologyNamingProposals   XenobiologyNamingProposal[] @relation("XenoNamingProposer")
+  xenobiologyNamingReviews     XenobiologyNamingProposal[] @relation("XenoNamingReviewer")
+  xenobiologyCompanionAuthCodes XenobiologyCompanionAuthorizationCode[]
+  xenobiologyCompanionSessions  XenobiologyCompanionSession[]
+  xenobiologyCompanionRecordAliases XenobiologyCompanionRecordAlias[]
+  xenobiologySyncChanges       XenobiologySyncChange[]
   @@index([createdAt])
   @@index([accountStatus])
 }
@@ -3543,4 +3553,367 @@ model K0R34D3RReadingItem {
   @@index([userId])
   @@index([sourceType])
   @@index([createdAt])
+}
+
+enum XenobiologyEntityType {
+  FAUNA
+  FLORA
+  BIOME
+  PLANET
+  ECOSYSTEM
+  CLADE
+}
+
+enum XenobiologyVisibility {
+  PRIVATE
+  UNLISTED
+  PUBLIC
+}
+
+enum XenobiologyDiscoverySource {
+  WORKSHOP
+  FIELD_ENCOUNTER
+}
+
+enum XenobiologyRecordState {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model XenobiologyRecord {
+  id                    String                     @id @default(cuid())
+  ownerId               String
+  entityType            XenobiologyEntityType
+  title                 String
+  fieldNotes            String                     @default("") @db.Text
+  visibility            XenobiologyVisibility      @default(PRIVATE)
+  discoverySource       XenobiologyDiscoverySource @default(WORKSHOP)
+  recordState           XenobiologyRecordState     @default(ACTIVE)
+  identitySchemaVersion String?
+  identityPayload       Json?
+  canonicalIdentity     String?                    @db.Text
+  fullFingerprint       String?
+  displayFingerprint    String?
+  generationRecipeHash  String?
+  generatorVersion              String?
+  generationRecipe              Json?
+  generationResultSchemaVersion String?
+  generationProvenance          Json?
+  generationProvenanceStatus    String?
+  registryEntryId       String?
+  identityLocked        Boolean                    @default(false)
+  identitySealedAt      DateTime?
+  syncRevision          Int                        @default(1)
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+  deletedAt             DateTime?
+
+  owner         User                      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  registryEntry XenobiologyRegistryEntry? @relation(fields: [registryEntryId], references: [id], onDelete: SetNull)
+  publications  XenobiologyPublication[]
+  companionAliases XenobiologyCompanionRecordAlias[]
+
+  @@index([ownerId])
+  @@index([ownerId, deletedAt])
+  @@index([entityType])
+  @@index([fullFingerprint])
+  @@index([visibility])
+  @@index([recordState])
+}
+
+model XenobiologyRegistryEntry {
+  id                    String                     @id @default(cuid())
+  identitySchemaVersion String
+  entityType            XenobiologyEntityType
+  fullFingerprint       String
+  displayFingerprint    String
+  canonicalIdentity     String                     @db.Text
+  identityPayload       Json
+  generationRecipeHash  String?
+  discoverySource       XenobiologyDiscoverySource @default(WORKSHOP)
+  canonicalCommonName             String?
+  canonicalCommonNameNormalized   String?
+  canonicalScientificName         String?
+  canonicalScientificNameNormalized String?
+  canonicalPronunciation            String?
+  canonicalNameUpdatedAt          DateTime?
+  createdAt             DateTime                   @default(now())
+  updatedAt             DateTime                   @updatedAt
+
+  records           XenobiologyRecord[]
+  publications      XenobiologyPublication[]
+  discoveryClaim    XenobiologyDiscoveryClaim?
+  namingProposals   XenobiologyNamingProposal[]
+  nameHistory       XenobiologyNameHistory[]
+
+  @@unique([identitySchemaVersion, fullFingerprint])
+  @@index([entityType])
+  @@index([fullFingerprint])
+  @@index([canonicalCommonNameNormalized])
+  @@index([canonicalScientificNameNormalized])
+}
+
+model XenobiologyDiscoveryClaim {
+  id              String                     @id @default(cuid())
+  registryEntryId String                     @unique
+  discovererId    String
+  discoverySource XenobiologyDiscoverySource
+  registeredAt    DateTime                   @default(now())
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  discoverer    User                     @relation(fields: [discovererId], references: [id], onDelete: Restrict)
+
+  @@index([discovererId])
+}
+
+enum XenobiologyPublicationState {
+  DRAFT
+  PUBLISHED
+  WITHDRAWN
+}
+
+model XenobiologyPublication {
+  id               String                      @id @default(cuid())
+  recordId         String
+  registryEntryId  String
+  publisherId      String
+  entityType       XenobiologyEntityType
+  publicTitle      String
+  publicSummary    String?                     @db.Text
+  publicFieldNote  String?                     @db.Text
+  state            XenobiologyPublicationState @default(DRAFT)
+  publishedAt      DateTime?
+  withdrawnAt      DateTime?
+  createdAt        DateTime                    @default(now())
+  updatedAt        DateTime                    @updatedAt
+
+  record        XenobiologyRecord        @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  publisher     User                     @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+
+  @@index([registryEntryId, state])
+  @@index([publisherId])
+  @@index([entityType, state, publishedAt])
+  @@index([state, publishedAt])
+}
+
+model XenobiologyIdempotencyKey {
+  id          String   @id @default(cuid())
+  userId      String
+  operation   String
+  key         String
+  requestHash String
+  resultJson  Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, operation, key])
+  @@index([expiresAt])
+}
+
+enum XenobiologyNamingProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  WITHDRAWN
+  SUPERSEDED
+}
+
+enum XenobiologyNamingRejectionReason {
+  inappropriate_content
+  misleading_or_impersonating
+  reserved_terminology
+  confusing_duplicate
+  formatting_or_quality
+  rights_concern
+  lore_conflict
+  other
+}
+
+model XenobiologyNamingProposal {
+  id                         String                           @id @default(cuid())
+  registryEntryId            String
+  proposerId                 String
+  commonName                 String
+  commonNameNormalized       String
+  scientificName             String?
+  scientificNameNormalized   String?
+  pronunciation              String?
+  proposalNote               String?                          @db.Text
+  status                     XenobiologyNamingProposalStatus  @default(PENDING)
+  activeSlotKey              String?                          @unique
+  submittedAt                DateTime                         @default(now())
+  reviewedAt                 DateTime?
+  reviewedById               String?
+  rejectionReason            XenobiologyNamingRejectionReason?
+  rejectionFeedback          String?                          @db.Text
+  internalModeratorNote      String?                          @db.Text
+  createdAt                  DateTime                         @default(now())
+  updatedAt                  DateTime                         @updatedAt
+
+  registryEntry XenobiologyRegistryEntry @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  proposer      User                     @relation("XenoNamingProposer", fields: [proposerId], references: [id], onDelete: Cascade)
+  reviewedBy    User?                    @relation("XenoNamingReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  nameHistory   XenobiologyNameHistory[]
+
+  @@index([registryEntryId, status])
+  @@index([proposerId])
+  @@index([status, submittedAt])
+}
+
+model XenobiologyNameHistory {
+  id                       String    @id @default(cuid())
+  registryEntryId          String
+  proposalId               String?
+  commonName               String
+  scientificName           String?
+  pronunciation            String?
+  effectiveAt              DateTime  @default(now())
+  supersededAt             DateTime?
+  reasonCategory           String?
+  createdAt                DateTime  @default(now())
+
+  registryEntry XenobiologyRegistryEntry   @relation(fields: [registryEntryId], references: [id], onDelete: Cascade)
+  proposal      XenobiologyNamingProposal? @relation(fields: [proposalId], references: [id], onDelete: SetNull)
+
+  @@index([registryEntryId, effectiveAt])
+}
+
+enum XenobiologySyncOperation {
+  CREATED
+  UPDATED
+  ARCHIVED
+  RESTORED
+  DELETED
+}
+
+model XenobiologyCompanionAuthorizationCode {
+  id                  String    @id @default(cuid())
+  codeHash            String    @unique
+  userId              String
+  clientId            String
+  redirectUri         String
+  codeChallenge       String
+  codeChallengeMethod String    @default("S256")
+  scopes              String[]
+  deviceInstanceId    String
+  deviceName          String
+  platform            String?
+  state               String
+  createdAt           DateTime  @default(now())
+  expiresAt           DateTime
+  consumedAt          DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model XenobiologyCompanionSession {
+  id               String    @id @default(cuid())
+  userId           String
+  clientId         String
+  deviceInstanceId String
+  deviceName       String
+  platform         String?
+  scopes           String[]
+  refreshFamilyId  String
+  createdAt        DateTime  @default(now())
+  lastUsedAt       DateTime  @default(now())
+  expiresAt        DateTime?
+  revokedAt        DateTime?
+  revocationReason String?
+
+  user             User                              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessTokens     XenobiologyCompanionAccessToken[]
+  refreshTokens    XenobiologyCompanionRefreshToken[]
+  mutationReceipts XenobiologySyncMutationReceipt[]
+
+  @@unique([userId, clientId, deviceInstanceId])
+  @@index([userId])
+  @@index([revokedAt])
+}
+
+model XenobiologyCompanionAccessToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  sessionId String
+  scopes    String[]
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  session XenobiologyCompanionSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([expiresAt])
+}
+
+model XenobiologyCompanionRefreshToken {
+  id            String    @id @default(cuid())
+  tokenHash     String    @unique
+  sessionId     String
+  familyId      String
+  parentTokenId String?
+  createdAt     DateTime  @default(now())
+  expiresAt     DateTime
+  consumedAt    DateTime?
+  revokedAt     DateTime?
+
+  session XenobiologyCompanionSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([familyId])
+  @@index([expiresAt])
+}
+
+model XenobiologyCompanionRecordAlias {
+  id             String   @id @default(cuid())
+  userId         String
+  clientRecordId String
+  recordId       String
+  createdAt      DateTime @default(now())
+
+  user   User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  record XenobiologyRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientRecordId])
+  @@index([recordId])
+}
+
+model XenobiologySyncChange {
+  id        String                   @id @default(cuid())
+  sequence  BigInt                   @unique @default(autoincrement())
+  userId    String
+  recordId  String
+  revision  Int
+  operation XenobiologySyncOperation
+  createdAt DateTime                 @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sequence])
+  @@index([userId, recordId])
+}
+
+model XenobiologySyncMutationReceipt {
+  id               String   @id @default(cuid())
+  userId           String
+  sessionId        String
+  clientMutationId String
+  requestHash      String
+  resultJson       Json
+  createdAt        DateTime @default(now())
+  expiresAt        DateTime
+
+  session XenobiologyCompanionSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, clientMutationId])
+  @@index([expiresAt])
 }

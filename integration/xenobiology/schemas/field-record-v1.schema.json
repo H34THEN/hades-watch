@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hadeswatch.com/integration/xenobiology/schemas/field-record-v1.schema.json",
+  "title": "Xenobiology Field Record Transport v1",
+  "type": "object",
+  "required": ["entityType", "title"],
+  "properties": {
+    "entityType": {
+      "enum": ["fauna", "flora", "biome", "planet", "ecosystem", "clade"]
+    },
+    "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "fieldNotes": { "type": "string", "maxLength": 50000 },
+    "discoverySource": { "enum": ["workshop", "field_encounter"], "default": "workshop" },
+    "visibility": { "enum": ["private"], "const": "private" }
+  },
+  "additionalProperties": false
+}

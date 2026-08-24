@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "gravity_low", "label": "Low Gravity", "weight": 180, "regime": "low", "flightBias": 250 },
+    { "id": "gravity_earthlike", "label": "Earth-like Gravity", "weight": 350, "regime": "moderate", "flightBias": 120 },
+    { "id": "gravity_high", "label": "High Gravity", "weight": 200, "regime": "high", "flightBias": 40 },
+    { "id": "gravity_micro", "label": "Microgravity", "weight": 70, "regime": "micro", "flightBias": 300 }
+  ]
+}

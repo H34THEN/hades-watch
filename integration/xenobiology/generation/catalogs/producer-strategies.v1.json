@@ -1,0 +1,9 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "producer_photosynthetic", "label": "Photosynthetic Producer", "weight": 300 },
+    { "id": "producer_chemosynthetic", "label": "Chemosynthetic Producer", "weight": 220 },
+    { "id": "producer_radiotrophic", "label": "Radiotrophic Speculation", "weight": 60 },
+    { "id": "producer_symbiotic", "label": "Symbiotic Energy Acquisition", "weight": 100 }
+  ]
+}

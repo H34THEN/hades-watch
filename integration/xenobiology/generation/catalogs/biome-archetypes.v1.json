@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "items": [
+    { "id": "biome_forest_analogue", "label": "Vertical Canopy Analogue", "weight": 200 },
+    { "id": "biome_grassland_analogue", "label": "Open Plains Analogue", "weight": 180 },
+    { "id": "biome_desert_analogue", "label": "Arid Expanse", "weight": 160 },
+    { "id": "biome_reef_analogue", "label": "Solvent-Rich Margin", "weight": 150 },
+    { "id": "biome_tundra_analogue", "label": "Cryogenic Plains", "weight": 120 },
+    { "id": "biome_hydrothermal", "label": "Hydrothermal Zone", "weight": 140 },
+    { "id": "biome_terminator_band", "label": "Terminator Band", "weight": 90 },
+    { "id": "biome_subsurface_ocean", "label": "Subsurface Ocean", "weight": 110 },
+    { "id": "biome_floating_atmosphere", "label": "Floating Atmosphere Ecosystem", "weight": 80 },
+    { "id": "biome_cryogenic_surface", "label": "Cryogenic Surface", "weight": 100 }
+  ]
+}
