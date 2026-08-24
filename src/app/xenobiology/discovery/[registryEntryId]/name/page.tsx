@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
@@ -109,9 +108,9 @@ export default async function XenobiologyNamingPage({
         ) : null}
 
         <div className={styles.ctaRow}>
-          <Link href={`/compendium/specimen/${context.fullFingerprint}`}>
-            <CommandButton variant="outline">View Compendium Record</CommandButton>
-          </Link>
+          <CommandButton href={`/compendium/specimen/${context.fullFingerprint}`} variant="outline">
+            View Compendium Record
+          </CommandButton>
         </div>
       </XenobiologyShell>
     </PageShell>

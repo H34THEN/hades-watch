@@ -1,7 +1,6 @@
 "use client";
 
 import { useActionState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
@@ -60,9 +59,9 @@ export function XenobiologyNamingModerationPanel({ queue }: { queue: QueueItem[]
               ) : null}
             </div>
             <div className={`${styles.ctaRow} flex-col items-stretch`}>
-              <Link href={`/compendium/specimen/${item.registryEntry.fullFingerprint}`}>
-                <CommandButton variant="outline">Compendium</CommandButton>
-              </Link>
+              <CommandButton variant="outline" href={`/compendium/specimen/${item.registryEntry.fullFingerprint}`}>
+                Compendium
+              </CommandButton>
               <CommandButton type="button" onClick={() => handleApprove(item.id)}>
                 Approve
               </CommandButton>

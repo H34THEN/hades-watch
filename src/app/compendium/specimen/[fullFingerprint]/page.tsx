@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
@@ -186,12 +185,8 @@ export default async function CompendiumSpecimenPage({
         </div>
 
         <div className={styles.ctaRow}>
-          <Link href={XENOBIOLOGY_COMPENDIUM_ROUTE}>
-            <CommandButton>Back to Compendium</CommandButton>
-          </Link>
-          <Link href="/xenobiology">
-            <CommandButton>Workshop</CommandButton>
-          </Link>
+          <CommandButton href={XENOBIOLOGY_COMPENDIUM_ROUTE}>Back to Compendium</CommandButton>
+          <CommandButton href="/xenobiology">Workshop</CommandButton>
         </div>
       </XenobiologyShell>
     </PageShell>

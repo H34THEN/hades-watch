@@ -3,10 +3,8 @@
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
-import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 import { XenobiologyIdentityEditor } from "@/components/xenobiology/XenobiologyIdentityEditor";
@@ -24,6 +22,9 @@ import {
   visibilityFromPrisma,
 } from "@/lib/xenobiology/enums";
 import type { XenobiologyRecord } from "@/generated/prisma/client";
+
+const fieldControlClassName =
+  "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30";
 
 function SaveButton() {
   const { pending } = useFormStatus();
@@ -110,7 +111,15 @@ export function XenobiologyRecordDetailForm({
           <Label htmlFor="title" className="font-mono text-xs uppercase">
             Working Title
           </Label>
-          <Input id="title" name="title" required maxLength={160} defaultValue={record.title} />
+          <input
+            key={`title:${record.title}`}
+            id="title"
+            name="title"
+            required
+            maxLength={160}
+            defaultValue={record.title}
+            className={fieldControlClassName}
+          />
         </div>
         <div className="space-y-2">
           <Label htmlFor="fieldNotes" className="font-mono text-xs uppercase">
@@ -135,9 +144,7 @@ export function XenobiologyRecordDetailForm({
             Withdraw from Compendium
           </CommandButton>
         ) : null}
-        <Link href="/xenobiology/my-records">
-          <CommandButton>Private records</CommandButton>
-        </Link>
+        <CommandButton href="/xenobiology/my-records">Private records</CommandButton>
         <CommandButton type="button" onClick={handleArchive}>
           Archive record
         </CommandButton>

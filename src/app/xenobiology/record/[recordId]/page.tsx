@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { XenobiologyFieldRecordDossier } from "@/components/xenobiology/XenobiologyFieldRecordDossier";
@@ -89,22 +88,16 @@ export default async function XenobiologyRecordPage({
               Identity is unsealed. Complete structured identity below when ready.
             </p>
           ) : !activePublication ? (
-            <Link href={`/xenobiology/record/${record.id}/publish`}>
-              <CommandButton>Review publication boundary</CommandButton>
-            </Link>
+            <CommandButton href={`/xenobiology/record/${record.id}/publish`}>
+              Review publication boundary
+            </CommandButton>
           ) : (
-            <Link href={`/compendium/specimen/${record.fullFingerprint}`}>
-              <CommandButton>View in Compendium</CommandButton>
-            </Link>
+            <CommandButton href={`/compendium/specimen/${record.fullFingerprint}`}>View in Compendium</CommandButton>
           )}
           {registry && !hasCanonicalName ? (
-            <Link href={`/xenobiology/discovery/${registry.id}/name`}>
-              <CommandButton>Propose canonical name</CommandButton>
-            </Link>
+            <CommandButton href={`/xenobiology/discovery/${registry.id}/name`}>Propose canonical name</CommandButton>
           ) : null}
-          <Link href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2">
-            <CommandButton>Consult EID0LON</CommandButton>
-          </Link>
+          <CommandButton href="/arcane-tools/eidolon?agent=underwatch.xenobiologist.v2">Consult EID0LON</CommandButton>
         </div>
 
         <div className="mb-6">

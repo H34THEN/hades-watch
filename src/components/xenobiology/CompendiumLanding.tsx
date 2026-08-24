@@ -246,9 +246,7 @@ export async function CompendiumLanding({
       </section>
 
       <div className={`${styles.ctaRow} mt-6`}>
-        <Link href="/xenobiology">
-          <CommandButton>Enter workshop</CommandButton>
-        </Link>
+        <CommandButton href="/xenobiology">Enter workshop</CommandButton>
       </div>
     </XenobiologyShell>
   );

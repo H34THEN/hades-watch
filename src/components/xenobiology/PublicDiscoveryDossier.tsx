@@ -207,23 +207,15 @@ export function DiscoveryOwnerActions({
       <p className={styles.cardCopy}>Visible only to you as an authorized owner of this discovery.</p>
       <div className={styles.ctaRow}>
         {privateRecordId ? (
-          <Link href={`/xenobiology/record/${privateRecordId}`}>
-            <CommandButton>Open private record</CommandButton>
-          </Link>
+          <CommandButton href={`/xenobiology/record/${privateRecordId}`}>Open private record</CommandButton>
         ) : null}
         {privateRecordId ? (
-          <Link href={`/xenobiology/record/${privateRecordId}/publish`}>
-            <CommandButton>Manage publication</CommandButton>
-          </Link>
+          <CommandButton href={`/xenobiology/record/${privateRecordId}/publish`}>Manage publication</CommandButton>
         ) : null}
         {canManageNaming ? (
-          <Link href={`/xenobiology/discovery/${registryEntryId}/name`}>
-            <CommandButton>Naming status</CommandButton>
-          </Link>
+          <CommandButton href={`/xenobiology/discovery/${registryEntryId}/name`}>Naming status</CommandButton>
         ) : null}
-        <Link href="/xenobiology">
-          <CommandButton>Continue research</CommandButton>
-        </Link>
+        <CommandButton href="/xenobiology">Continue research</CommandButton>
       </div>
     </section>
   );

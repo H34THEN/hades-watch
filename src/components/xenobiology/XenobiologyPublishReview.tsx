@@ -4,7 +4,6 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { SystemAlert } from "@/components/terminal/SystemAlert";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import styles from "@/components/xenobiology/xenobiology.module.css";
 import {
@@ -104,15 +103,9 @@ export function XenobiologyPublishReview({
           Your public observation is now in the Compendium. Private notes on the field record remain private.
         </p>
         <div className={`${styles.ctaRow} flex-wrap`}>
-          <Link href={detailHref}>
-            <CommandButton>View in Compendium</CommandButton>
-          </Link>
-          <Link href={`/xenobiology/record/${record.id}`}>
-            <CommandButton>Continue research</CommandButton>
-          </Link>
-          <Link href="/xenobiology">
-            <CommandButton>Return to workshop</CommandButton>
-          </Link>
+          <CommandButton href={detailHref}>View in Compendium</CommandButton>
+          <CommandButton href={`/xenobiology/record/${record.id}`}>Continue research</CommandButton>
+          <CommandButton href="/xenobiology">Return to workshop</CommandButton>
         </div>
       </section>
     );
@@ -170,12 +163,14 @@ export function XenobiologyPublishReview({
             <Label htmlFor="publicTitle" className="font-mono text-xs uppercase">
               Public Title
             </Label>
-            <Input
+            <input
+              key={`publicTitle:${activePublication?.publicTitle ?? record.title}`}
               id="publicTitle"
               name="publicTitle"
               required
               maxLength={160}
               defaultValue={activePublication?.publicTitle ?? record.title}
+              className="h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 md:text-sm"
             />
             <p className="text-xs text-muted-foreground">
               Public title is descriptive presentation text and does not establish canonical naming rights.

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { CompendiumBrowseControls } from "@/components/xenobiology/CompendiumBrowseControls";
 import { CompendiumPublicationCard } from "@/components/xenobiology/CompendiumPublicationCard";
@@ -89,17 +88,9 @@ export async function CompendiumCategoryPage({
       </section>
 
       <div className={`${styles.ctaRow} mt-6`}>
-        {nextHref ? (
-          <Link href={nextHref}>
-            <CommandButton>Load more</CommandButton>
-          </Link>
-        ) : null}
-        <Link href={XENOBIOLOGY_COMPENDIUM_ROUTE}>
-          <CommandButton>Back to Compendium</CommandButton>
-        </Link>
-        <Link href="/xenobiology">
-          <CommandButton>Workshop</CommandButton>
-        </Link>
+        {nextHref ? <CommandButton href={nextHref}>Load more</CommandButton> : null}
+        <CommandButton href={XENOBIOLOGY_COMPENDIUM_ROUTE}>Back to Compendium</CommandButton>
+        <CommandButton href="/xenobiology">Workshop</CommandButton>
       </div>
     </XenobiologyShell>
   );

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { XenobiologyCanonicalName } from "@/components/xenobiology/XenobiologyCanonicalName";
@@ -104,18 +103,16 @@ export default async function MyNamingClaimsPage() {
                     Discovery registered {claim.registeredAt.toLocaleDateString()}
                   </p>
                   <div className={styles.ctaRow}>
-                    <Link href={`/xenobiology/discovery/${claim.registryEntryId}/name`}>
-                      <CommandButton>
-                        {claim.canonical.publicState === "named"
-                          ? "Propose rename"
-                          : claim.claimStatus === "pending"
-                            ? "View proposal"
-                            : "Propose name"}
-                      </CommandButton>
-                    </Link>
-                    <Link href={`/compendium/specimen/${claim.fullFingerprint}`}>
-                      <CommandButton>View in Compendium</CommandButton>
-                    </Link>
+                    <CommandButton href={`/xenobiology/discovery/${claim.registryEntryId}/name`}>
+                      {claim.canonical.publicState === "named"
+                        ? "Propose rename"
+                        : claim.claimStatus === "pending"
+                          ? "View proposal"
+                          : "Propose name"}
+                    </CommandButton>
+                    <CommandButton href={`/compendium/specimen/${claim.fullFingerprint}`}>
+                      View in Compendium
+                    </CommandButton>
                   </div>
                 </article>
               );
@@ -126,9 +123,7 @@ export default async function MyNamingClaimsPage() {
             No published first discoveries eligible for naming yet. Publish a sealed identity from your workshop
             to receive naming privilege.
             <div className="mt-4">
-              <Link href="/xenobiology/my-records">
-                <CommandButton>Private records</CommandButton>
-              </Link>
+              <CommandButton href="/xenobiology/my-records">Private records</CommandButton>
             </div>
           </div>
         )}

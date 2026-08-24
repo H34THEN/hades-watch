@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
@@ -37,12 +36,8 @@ export default async function XenobiologyMyRecordsPage() {
           intro="Reopen, edit, and save. Identity sealing and Compendium publication stay separate from ordinary edits."
         />
         <div className={`${styles.ctaRow} mb-6`}>
-          <Link href="/xenobiology/generate">
-            <CommandButton>Start synthesis</CommandButton>
-          </Link>
-          <Link href="/xenobiology/new">
-            <CommandButton>Blank field record</CommandButton>
-          </Link>
+          <CommandButton href="/xenobiology/generate">Start synthesis</CommandButton>
+          <CommandButton href="/xenobiology/new">Blank field record</CommandButton>
         </div>
         <XenobiologyRecordList records={records} />
       </XenobiologyShell>

@@ -36,12 +36,8 @@ export function XenobiomeForgeDashboard({
           Default state: private workshop record · unsealed · not published
         </p>
         <div className={styles.ctaRow}>
-          <Link href="/xenobiology/generate">
-            <CommandButton>Start synthesis</CommandButton>
-          </Link>
-          <Link href="/xenobiology/new">
-            <CommandButton>Blank field record</CommandButton>
-          </Link>
+          <CommandButton href="/xenobiology/generate">Start synthesis</CommandButton>
+          <CommandButton href="/xenobiology/new">Blank field record</CommandButton>
         </div>
         <p className={`${styles.cardCopy} mt-3`}>
           Authoritative generation lives in the synthesis engine. EID0LON remains optional assistance and never

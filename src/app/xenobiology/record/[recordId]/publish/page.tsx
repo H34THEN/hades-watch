@@ -1,6 +1,5 @@
 import { randomUUID } from "crypto";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { PageShell } from "@/components/layout/PageShell";
 import { CommandButton } from "@/components/terminal/CommandButton";
 import { XenobiologyHeader, XenobiologyShell } from "@/components/xenobiology/XenobiologyShell";
@@ -70,9 +69,7 @@ export default async function XenobiologyPublishPage({
             registry identity or historical first-discovery attribution.
           </p>
           <div className={styles.ctaRow}>
-            <Link href={`/xenobiology/record/${record.id}`}>
-              <CommandButton>Cancel — keep private</CommandButton>
-            </Link>
+            <CommandButton href={`/xenobiology/record/${record.id}`}>Cancel — keep private</CommandButton>
           </div>
         </section>
 

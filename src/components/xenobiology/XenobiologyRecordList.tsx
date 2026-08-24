@@ -10,12 +10,8 @@ export function XenobiologyRecordList({ records }: { records: XenobiologyRecordS
       <div className={styles.zeroState} role="status">
         No private field records yet. Start with synthesis or a blank workshop record.
         <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <Link href="/xenobiology/generate">
-            <CommandButton>Start synthesis</CommandButton>
-          </Link>
-          <Link href="/xenobiology/new">
-            <CommandButton>Blank field record</CommandButton>
-          </Link>
+          <CommandButton href="/xenobiology/generate">Start synthesis</CommandButton>
+          <CommandButton href="/xenobiology/new">Blank field record</CommandButton>
         </div>
       </div>
     );
