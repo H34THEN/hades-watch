@@ -111,6 +111,37 @@ Navigation CTAs use `CommandButton href="…"` which renders a single Next.js `<
 
 Identity and workshop title fields use native labelled `<input>` controls (not Base UI `Field.Control`) with remount keys when server identity state changes, eliminating the “uncontrolled FieldControl defaultValue” console warning during seal/save. Hints use `aria-describedby`.
 
+## Production-like browser QA (W3.5B)
+
+Topology:
+
+1. Fail-closed safety + isolated `hadeswatch_xeno_e2e`
+2. Disposable fixture seed (orchestrator remains non-production)
+3. `npm run build` with `NODE_ENV=production` (never inherit an orchestrator `NODE_ENV=development`) and with `AUTH_URL`, **`NEXTAUTH_URL`**, and `NEXT_PUBLIC_APP_URL` forced to the E2E Playwright base (`http://localhost:4173`). The safety helper never inherits a developer `.env` `AUTH_URL` on `:3000` for the E2E server — that mismatch previously caused CSP `connect-src 'self'` failures and logout `ERR_CONNECTION_REFUSED` under production serving.
+4. Playwright starts the **standalone** server (`node .next/standalone/server.js`, `NODE_ENV=production`, `PORT=4173`) — same topology as systemd production, not `next start`
+5. Full Chromium suite + production-hardening specs
+6. Fixture cleanup
+
+Skip-build reuse is allowed only after a marked E2E production build for the same base URL (`.next/xenobiology-e2e-production.marker`).
+
+Canonical command:
+
+```bash
+npm run test:xenobiology:e2e:production
+```
+
+Reuse an existing `.next` build for a second stability pass:
+
+```bash
+npm run test:xenobiology:e2e:production:skip-build
+```
+
+Production-hardening coverage includes hard refresh / direct URL entry, browser history around publication cancel, multi-tab stale coherence, anonymous public dossier refresh, console FieldControl silence, and the four-viewport critical-surface matrix.
+
+Console / network policy: unexpected Xenobiology/framework console errors fail the hardening specs. Expected noise is filtered — resource 404s from deliberately denied routes, `ResizeObserver` loops, Auth.js `ClientFetchError` during navigation teardown, and Next “destination stream closed early” digests. Server `UniqueConstraint` races on first wallet create were hardened in `ensureUserWallet` and E2E fixtures now seed wallets.
+
+Safety note: fixture writes still refuse `NODE_ENV=production` in the orchestrator process. Only the Next.js child server runs production mode, still pointed at the isolated E2E database — never production hosts or `hadeswatch_db`. The build child forces `NODE_ENV=production` so an orchestrator shell left in development mode cannot poison `next build`.
+
 ## CI
 
 No GitHub Actions workflow exists in this repository. **Local E2E is ready; CI E2E is deferred** until an isolated CI Postgres + Playwright browser install job is added.
@@ -122,6 +153,7 @@ No GitHub Actions workflow exists in this repository. **Local E2E is ready; CI E
 - Related archive is category/discoverer only — no ecological graph.
 - Playwright Chromium only (not Firefox/WebKit).
 - Host OS may use Playwright's Ubuntu fallback Chromium build.
+- App-wide nested `Link`+`CommandButton` outside Xenobiology remains deferred.
 
 ## Operator checklist
 
@@ -140,3 +172,6 @@ No GitHub Actions workflow exists in this repository. **Local E2E is ready; CI E
 13. Naming claims statuses
 14. Withdrawal listing/route behavior
 15. Responsive + keyboard/label checks
+16. Production-like hard refresh / direct entry
+17. Browser history around publication cancel
+18. Multi-tab stale coherence sanity check

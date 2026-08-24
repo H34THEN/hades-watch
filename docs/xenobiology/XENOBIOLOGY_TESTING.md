@@ -60,3 +60,11 @@ npm run test:xenobiology:e2e
 See `docs/xenobiology/XENOBIOLOGY_BROWSER_QA.md`. Domain `ownerId` scoping remains enforced in queries and mutations.
 
 W3.5 extends the Playwright suite with workshop accessibility regression coverage (accessible names, nested interactive absence in `main`, identity labels).
+
+Production-like validation (W3.5B):
+
+```bash
+npm run test:xenobiology:e2e:production
+```
+
+Builds Next with E2E `AUTH_URL`/`NEXTAUTH_URL`/`NEXT_PUBLIC_APP_URL`, serves the standalone production server (`node .next/standalone/server.js`, NODE_ENV=production, port 4173) against the isolated E2E database, then runs the full Chromium suite plus refresh/history/multi-tab hardening.
