@@ -9,13 +9,27 @@ export function loadManifest(): XenobiologyFixtureManifest {
 }
 
 export async function login(page: Page, email: string, password: string) {
-  await page.goto("/login");
-  const emailField = page.getByRole("textbox", { name: /email or codename/i });
-  await expect(emailField).toBeVisible();
-  await emailField.fill(email);
-  await page.getByRole("textbox", { name: /^password$/i }).fill(password);
-  await page.getByRole("button", { name: /authenticate/i }).click();
-  await expect(page).not.toHaveURL(/\/login/, { timeout: 20_000 });
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.goto("/login");
+    const emailField = page.getByRole("textbox", { name: /email or codename/i });
+    await expect(emailField).toBeVisible();
+    await emailField.click();
+    await emailField.fill("");
+    await emailField.fill(email);
+    await expect(emailField).toHaveValue(email);
+    const passwordField = page.getByRole("textbox", { name: /^password$/i });
+    await passwordField.click();
+    await passwordField.fill("");
+    await passwordField.fill(password);
+    await expect(passwordField).toHaveValue(password);
+    await page.getByRole("button", { name: /^authenticate$/i }).click();
+    try {
+      await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 });
+      return;
+    } catch (error) {
+      if (attempt === 1) throw error;
+    }
+  }
 }
 
 export async function logout(page: Page) {

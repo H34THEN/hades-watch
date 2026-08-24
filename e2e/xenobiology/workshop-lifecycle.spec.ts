@@ -17,10 +17,10 @@ test.describe.serial("workshop lifecycle", () => {
     await expect(page.getByText(/consult eid0lon|open xenobiologist/i).first()).toBeVisible();
     await expect(page.getByText(/eid0lon generated canonical/i)).toHaveCount(0);
 
-    await page.getByRole("button", { name: /start synthesis/i }).click();
+    await page.getByRole("link", { name: /start synthesis/i }).click();
     await expect(page).toHaveURL(/\/xenobiology\/generate/);
     await expect(page.getByRole("status")).toContainText(/saving creates a private/i);
-    await page.getByRole("button", { name: /> fauna/i }).click();
+    await page.getByRole("button", { name: /^fauna$/i }).click();
     await expect(page.getByRole("heading", { name: /generated dossier/i })).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText(/not published/i).first()).toBeVisible();
     await expect(page.getByText(/unsealed/i).first()).toBeVisible();
