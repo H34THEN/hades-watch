@@ -51,4 +51,10 @@ npx prisma migrate status
 
 ## Authorization QA
 
-Cross-user browser QA requires two approved test accounts — report as NOT RUN if unavailable. Code enforces `ownerId` scoping on all record queries and mutations.
+Cross-user and anonymous public-archive browser QA is automated:
+
+```bash
+npm run test:xenobiology:e2e
+```
+
+See `docs/xenobiology/XENOBIOLOGY_BROWSER_QA.md`. Domain `ownerId` scoping remains enforced in queries and mutations.

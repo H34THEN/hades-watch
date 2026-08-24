@@ -109,6 +109,8 @@ Public helpers must not serialize:
 
 Regression: `scripts/test-xenobiology-compendium-public.ts`
 
+Browser-level privacy and ownership checks: `npm run test:xenobiology:e2e` (see `XENOBIOLOGY_BROWSER_QA.md`).
+
 ## Deferred
 
 - Per-specimen public science ledger publication

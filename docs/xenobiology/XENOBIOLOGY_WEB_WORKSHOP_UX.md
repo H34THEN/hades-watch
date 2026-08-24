@@ -79,6 +79,14 @@ After explicit publication review and consent, owners should land in the public 
 Public dossiers show only published fields. Private notes, Companion metadata, and Reliquary data remain out of the archive.
 See `XENOBIOLOGY_COMPENDIUM_UX.md` for public dossier IA.
 
+## Browser QA
+
+Interactive workshop → publication → Compendium validation is automated in W3.
+
+See `docs/xenobiology/XENOBIOLOGY_BROWSER_QA.md`.
+
+Run: `npm run test:xenobiology:e2e`
+
 ## Deferred
 
 - Android App Link completion / release certificate

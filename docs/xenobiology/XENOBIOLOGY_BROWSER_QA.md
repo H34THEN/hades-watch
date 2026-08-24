@@ -1,0 +1,127 @@
+# Xenobiology Browser QA (Phase W3)
+
+Reusable Chromium Playwright harness for the private workshop → publication → public Compendium lifecycle.
+
+## Purpose
+
+Close the W1/W2 gap: actually drive the website in a browser against disposable scientific fixtures. This is test infrastructure, not a product expansion.
+
+## Safety guarantees
+
+The harness **fails closed** unless all of the following are true:
+
+- `XENOBIOLOGY_E2E=1`
+- `NODE_ENV` is not `production`
+- `XENOBIOLOGY_E2E_DATABASE_URL` points at a **local loopback** Postgres database whose name contains `e2e` or `test`
+- The database name is **not** `hadeswatch_db`, `hadeswatch_next`, or other production names
+- `PLAYWRIGHT_BASE_URL` is loopback (default `http://localhost:4173`)
+- The target is never `hadeswatch.com`
+
+If `XENOBIOLOGY_E2E_DATABASE_URL` is unset, `npm run test:xenobiology:e2e` may create **localhost** database `hadeswatch_xeno_e2e` only when `XENOBIOLOGY_E2E_CREATE_LOCAL_DB=1` (default in the runner when the E2E URL is missing). It reuses local `.env` credentials solely to `CREATE DATABASE` / migrate that isolated database.
+
+## How to run
+
+Canonical command:
+
+```bash
+npm run test:xenobiology:e2e
+```
+
+This verifies the environment, prepares the isolated DB, seeds fixtures, starts Next on port 4173 against that DB, runs Chromium tests, then deletes disposable fixture rows.
+
+Headed / UI:
+
+```bash
+npm run test:xenobiology:e2e:headed
+npm run test:xenobiology:e2e:ui
+```
+
+Keep fixtures after a failure:
+
+```bash
+XENOBIOLOGY_E2E_KEEP=1 npm run test:xenobiology:e2e
+```
+
+Manual seed / cleanup:
+
+```bash
+npm run test:xenobiology:e2e:seed
+npm run test:xenobiology:e2e:cleanup
+```
+
+## Authentication
+
+Tests log in through `/login` with disposable `isTestAccount` users. Passwords are random per run and written only to gitignored `e2e/.auth/xenobiology-fixtures.json`. No production credentials are stored.
+
+The Next test server is started with `RATE_LIMIT_ENABLED=false` so login/naming bursts do not flake.
+
+## Fixture users
+
+| Role | Display name | Purpose |
+|------|----------------|---------|
+| Owner | Test Xenobiologist | Ordinary approved operative; workshop + naming |
+| Observer | Archive Observer | Second user; no owner controls |
+| Moderator | E2E Naming Moderator | Seed-only naming moderation (not the primary browser actor) |
+
+## Fixture states
+
+Unsealed private, sealed unpublished, publishable sealed, public unnamed, pending naming, canonical named (with history), minimal dossier, rich dossier, withdrawn publication, privacy sentinel, rejected proposal, withdrawn proposal.
+
+Email prefix: `xeno-e2e-` / `@operative.hadeswatch.local`.
+
+## Artifacts
+
+- traces / screenshots / video: `test-results/` (gitignored, retain-on-failure)
+- HTML report: `playwright-report/`
+- fixture manifest: `e2e/.auth/xenobiology-fixtures.json`
+
+## Viewport coverage
+
+Responsive specs render:
+
+- 1440×900
+- 1024×768
+- 768×1024
+- 390×844
+
+## Suites
+
+1. Workshop lifecycle (create → save → edit → seal → publication cancel/publish → anonymous dossier)
+2. Public dossiers (named / unnamed / minimal / rich)
+3. Privacy sentinel + forbidden categories in DOM/text
+4. Owner vs second user vs anonymous; direct private-route denial
+5. Withdrawal (listings + public specimen 404)
+6. Search (name, fingerprint prefix, no-results) and naming filters
+7. Naming claims (accepted, pending, rejected with claimant category, withdrawn)
+8. Responsive overflow checks at four viewports
+9. Landmark / labelled search / login field accessibility
+
+## CI
+
+No GitHub Actions workflow exists in this repository. **Local E2E is ready; CI E2E is deferred** until an isolated CI Postgres + Playwright browser install job is added.
+
+## Known limitations / product gaps (not bugs)
+
+- Public dossiers do not persist per-specimen science-ledger scores (W2 contract).
+- Public EID0LON assistance is not a stored public field.
+- Related archive is category/discoverer only — no ecological graph.
+- Playwright Chromium only (not Firefox/WebKit).
+- Host OS may use Playwright's Ubuntu fallback Chromium build.
+
+## Operator checklist
+
+1. Workshop hub hierarchy
+2. Forge / synthesis
+3. Private save
+4. Reopen + edit
+5. Dossier + advanced disclosure
+6. Seal identity
+7. Publication review
+8. Cancel → still private
+9. Publish → View in Compendium
+10. Named / unnamed / minimal / rich dossiers
+11. Owner vs other-user vs anonymous
+12. Search + naming filters
+13. Naming claims statuses
+14. Withdrawal listing/route behavior
+15. Responsive + keyboard/label checks
