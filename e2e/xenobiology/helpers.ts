@@ -37,28 +37,29 @@ export async function logout(page: Page) {
   if (await logout.isVisible().catch(() => false)) {
     await logout.click();
     await expect(page).toHaveURL(/\/($|\?)/i, { timeout: 15_000 });
-    return;
+  } else {
+    const openMenu = page.getByRole("button", { name: /open underwatch menu/i });
+    if (await openMenu.isVisible().catch(() => false)) {
+      await openMenu.click();
+      const drawerLogout = page.getByRole("dialog", { name: /underwatch navigation/i }).getByRole("button", {
+        name: /logout/i,
+      });
+      await expect(drawerLogout).toBeVisible();
+      await drawerLogout.click();
+      await expect(page).toHaveURL(/\/($|\?)/i, { timeout: 15_000 });
+    } else {
+      await page.goto("/api/auth/signout");
+      const confirm = page.getByRole("button", { name: /sign out/i });
+      if (await confirm.isVisible().catch(() => false)) {
+        await confirm.click();
+      }
+    }
   }
 
-  const openMenu = page.getByRole("button", { name: /open underwatch menu/i });
-  if (await openMenu.isVisible().catch(() => false)) {
-    await openMenu.click();
-    const drawerLogout = page.getByRole("dialog", { name: /underwatch navigation/i }).getByRole("button", {
-      name: /logout/i,
-    });
-    await expect(drawerLogout).toBeVisible();
-    await drawerLogout.click();
-    await expect(page).toHaveURL(/\/($|\?)/i, { timeout: 15_000 });
-    return;
-  }
-
-  await page.goto("/api/auth/signout");
-  const confirm = page.getByRole("button", { name: /sign out/i });
-  if (await confirm.isVisible().catch(() => false)) {
-    await confirm.click();
-  }
+  // Auth.js client signOut can race with navigation on narrow viewports; force a clean anonymous context.
   await page.context().clearCookies();
   await page.goto("/");
+  await expect(page.getByRole("button", { name: /logout/i })).toHaveCount(0);
 }
 
 export async function expectNoForbiddenText(page: Page, needles: string[]) {

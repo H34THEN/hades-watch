@@ -453,11 +453,12 @@ async function main() {
       "invalid client",
     );
 
-    // revoke session
-    const session = await prisma.xenobiologyCompanionSession.findFirstOrThrow({
-      where: { userId: userA.id, revokedAt: null },
+    // revoke session belonging to flow2's access token (not an arbitrary leftover session)
+    const flow2Access = await prisma.xenobiologyCompanionAccessToken.findUniqueOrThrow({
+      where: { tokenHash: hashOpaqueToken(flow2.tokens.accessToken) },
+      select: { sessionId: true },
     });
-    await revokeCompanionSessionForUser(session.id, userA.id);
+    await revokeCompanionSessionForUser(flow2Access.sessionId, userA.id);
     await expectCompanionError(
       () => requireCompanionAccessTokenFromValue(flow2.tokens.accessToken),
       "COMPANION_ACCESS_TOKEN_INVALID",

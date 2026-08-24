@@ -77,7 +77,8 @@
     "test:xenobiology:intelligence": "tsx scripts/test-xenobiology-intelligence.ts",
     "test:xenobiology:generation": "tsx scripts/test-xenobiology-prng.ts && tsx scripts/test-xenobiology-generation.ts",
     "test:intelligence": "tsx scripts/test-intelligence.ts && tsx scripts/test-intelligence-stream-parser.ts && tsx scripts/test-intelligence-queue.ts",
-    "test:intelligence:live": "tsx scripts/test-intelligence-live.ts"
+    "test:intelligence:live": "tsx scripts/test-intelligence-live.ts",
+    "test:economy:wallet": "XENOBIOLOGY_E2E=1 tsx scripts/test-wallet-concurrency.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
