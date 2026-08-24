@@ -196,7 +196,11 @@ export function DiscoveryOwnerActions({
 }) {
   if (!privateRecordId && !canManageNaming) return null;
   return (
-    <section className={`${styles.panel} ${styles.hubUtilityPanel} space-y-3`} aria-labelledby="owner-actions">
+    <section
+      className={`${styles.panel} ${styles.hubUtilityPanel} space-y-3`}
+      aria-labelledby="owner-actions"
+      data-testid="xeno-owner-actions"
+    >
       <h2 id="owner-actions" className={styles.sectionTitle}>
         Your research
       </h2>

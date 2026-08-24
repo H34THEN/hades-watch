@@ -19,7 +19,11 @@ export function XenobiomeForgeDashboard({
     <>
       <XenobiologyStatusPanel statuses={statuses} />
 
-      <section className={`${styles.panel} ${styles.hubPrimary}`} aria-labelledby="workshop-primary-heading">
+      <section
+        className={`${styles.panel} ${styles.hubPrimary}`}
+        aria-labelledby="workshop-primary-heading"
+        data-testid="xeno-workshop-primary"
+      >
         <p className={styles.sectionLabel}>Primary</p>
         <h2 id="workshop-primary-heading" className={styles.hubPrimaryTitle}>
           Enter the Forge

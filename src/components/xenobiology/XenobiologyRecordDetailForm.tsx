@@ -130,16 +130,6 @@ export function XenobiologyRecordDetailForm({
       </form>
 
       <div className={`${styles.ctaRow} flex-wrap`}>
-        {record.fullFingerprint ? (
-          <Link href={`/xenobiology/record/${record.id}/publish`}>
-            <CommandButton>Review publication boundary</CommandButton>
-          </Link>
-        ) : null}
-        {record.fullFingerprint && hasActivePublication ? (
-          <Link href={`/compendium/specimen/${record.fullFingerprint}`}>
-            <CommandButton>View in Compendium</CommandButton>
-          </Link>
-        ) : null}
         {hasActivePublication ? (
           <CommandButton type="button" onClick={handleWithdraw}>
             Withdraw from Compendium
