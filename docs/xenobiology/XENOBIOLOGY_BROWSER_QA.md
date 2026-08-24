@@ -95,6 +95,21 @@ Responsive specs render:
 7. Naming claims (accepted, pending, rejected with claimant category, withdrawn)
 8. Responsive overflow checks at four viewports
 9. Landmark / labelled search / login field accessibility
+10. Workshop UX repair (CommandButton names, single-root CTAs, identity labels, FieldControl console silence)
+
+## Workshop UX repair (W3.5)
+
+### CommandButton accessible names
+
+`CommandButton` still shows a decorative `>` (or custom `prefix`) visually. The prefix span is `aria-hidden="true"`, so accessible names resolve to the action text only (e.g. `FAUNA`, `Authenticate`, `Start synthesis`).
+
+### Link / button composition
+
+Navigation CTAs use `CommandButton href="…"` which renders a single Next.js `<Link>` with shared button visual classes — one interactive root with real link semantics (modifier-click / open-in-new-tab preserved). Nested `<a><button>` was removed from Xenobiology / Compendium workshop surfaces. Site-wide non-Xenobiology `Link`+`CommandButton` nesting (for example site header Login) may still exist outside this phase’s migration scope.
+
+### Identity FieldControl
+
+Identity and workshop title fields use native labelled `<input>` controls (not Base UI `Field.Control`) with remount keys when server identity state changes, eliminating the “uncontrolled FieldControl defaultValue” console warning during seal/save. Hints use `aria-describedby`.
 
 ## CI
 

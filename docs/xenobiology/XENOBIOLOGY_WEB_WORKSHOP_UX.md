@@ -83,6 +83,8 @@ See `XENOBIOLOGY_COMPENDIUM_UX.md` for public dossier IA.
 
 Interactive workshop → publication → Compendium validation is automated in W3.
 
+W3.5 adds browser accessibility regression coverage for CommandButton names, single-root CTAs, and identity form labels (not a full WCAG audit claim).
+
 See `docs/xenobiology/XENOBIOLOGY_BROWSER_QA.md`.
 
 Run: `npm run test:xenobiology:e2e`

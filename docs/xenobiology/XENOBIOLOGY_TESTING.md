@@ -58,3 +58,5 @@ npm run test:xenobiology:e2e
 ```
 
 See `docs/xenobiology/XENOBIOLOGY_BROWSER_QA.md`. Domain `ownerId` scoping remains enforced in queries and mutations.
+
+W3.5 extends the Playwright suite with workshop accessibility regression coverage (accessible names, nested interactive absence in `main`, identity labels).
